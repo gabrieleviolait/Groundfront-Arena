@@ -56,3 +56,6 @@ Separate hipfire and ADS viewmodel poses; ADS orientation calculated from front/
 
 ## Alpha 0.7.3 — Support Grip
 Refines only the first-person carbine hipfire support hand: moves its anchor forward and closer to the handguard, adjusts wrist orientation and curls finger geometry. Smoothly fades the correction to zero in ADS and during magazine handling. Existing sight alignment, remote operator poses, bot, combat rules and protocol 3 unchanged. Visual grip fit still needs a browser check.
+
+## Alpha 0.7.4 — Knife Animation
+Cosmetic upright knife carry with subtle movement bob and a 420 ms keyframed diagonal screen-space attack (upper left to lower right, then return to ready). First- and third-person visuals share the animation curve and the weapon hand follows the handle. Carbine/ADS, hit detection, 100 knife damage, +25% movement speed, cooldown and protocol 3 are unchanged. Visual verification in browser remains necessary. Frontend-only deployment.
