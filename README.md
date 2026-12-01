@@ -44,3 +44,6 @@ Replaces the cartoon soldier with an original adult-proportioned tactical operat
 
 ## Alpha 0.6.1 — One Shot
 Knife damage increased from 50 to 100: one valid close-range hit eliminates a full-health opponent. Movement bonus (+25%), reach (1.8 game units), cooldown (0.55 s), spawn protection and team rules unchanged. Rifle damage unchanged. Protocol 3 requires the updated Worker (`npm run deploy:server`) and frontend; practice uses the new rules locally.
+
+## Alpha 0.7 — Combat Animation
+Weapon-only models and a shared two-hand articulated rig with finger/palm geometry, anchored to the imported carbine's named GLB rig nodes. Magazine bone (or separate fallback magazine) animates through reach, withdrawal, insertion and return to grip using the authoritative reload timer. The operator uses the same weapon and hand anchors, with articulated knees, weapon-dependent ready stance, aiming, reload and shot poses. Improved viewmodel lighting and knife shape. Combat values/protocol 3 unchanged; no additional Worker redeploy if 0.6.1 is already installed. Browser testing still required for visual fit and imported skin weights.

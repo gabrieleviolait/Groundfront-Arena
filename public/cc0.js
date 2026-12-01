@@ -15,13 +15,17 @@ function bonePos(T,o,n){const b=o.getObjectByName(n);return b?b.getWorldPosition
 export function applyWeapon(T,group,id){if(id===1)return false;const model=instance('carbine');if(!model)return false;const pivot=new T.Group();pivot.add(model);try{
  let box=bounds(T,pivot);if(!validBox(box))return false;
  let size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3()),muzzle=bonePos(T,model,'Attach_Muzzle');
- // GLTF is Y-up; rotate about Y so the named muzzle faces camera-forward (-Z).
  if(muzzle){let d=muzzle.clone().sub(center);if(Math.hypot(d.x,d.z)>.001)pivot.rotation.y=Math.atan2(d.x,-d.z);}else if(size.x>size.z)pivot.rotation.y=Math.PI/2;
  box=bounds(T,pivot);size=box.getSize(new T.Vector3());if(!validBox(box)||size.z<.001)return false;
- pivot.scale.setScalar(1.02/size.z);box=bounds(T,pivot);center=box.getCenter(new T.Vector3());muzzle=bonePos(T,model,'Attach_Muzzle');let rear=bonePos(T,model,'Rear Sights');
- pivot.position.set(-center.x,rear?.y!==undefined?.16-rear.y:.145-box.max.y,-.87-(muzzle?.z??box.min.z));pivot.updateMatrixWorld(true);
- // Hide only the original weapon geometry, preserving the existing gloves and animated flash.
- for(const part of group.userData.weaponParts||[])part.visible=false;group.add(pivot);
+ pivot.scale.setScalar(.91/size.z);box=bounds(T,pivot);center=box.getCenter(new T.Vector3());muzzle=bonePos(T,model,'Attach_Muzzle');let rear=bonePos(T,model,'Rear Sights');
+ pivot.position.set(-center.x,rear?.y!==undefined?.145-rear.y:.13-box.max.y,-.78-(muzzle?.z??box.min.z));pivot.updateMatrixWorld(true);
+ // Find the rig anchors in the actual asset, before attaching it to a moving parent.
+ const local=(name,fallback)=>bonePos(T,model,name)||new T.Vector3(...fallback);
+ const trigger=local('Trigger',[0,-.015,-.09]),rail=local('Attach_Rail.Bottom',[0,-.04,-.48]),mag=local('Magazine',[0,-.08,-.24]);
+ const magBone=model.getObjectByName('Magazine');
+ const points={right:trigger.clone().add(new T.Vector3(.028,-.062,.037)),left:rail.clone().add(new T.Vector3(-.024,-.025,-.06)),mag:mag.clone().add(new T.Vector3(0,-.07,0))};
+ for(const part of group.userData.weaponParts||[])part.visible=false;
+ group.add(pivot);group.userData.grips=points;group.userData.magazine=magBone||null;group.userData.magRest=magBone?.position.clone();group.userData.imported=true;
  muzzle=bonePos(T,model,'Attach_Muzzle');if(muzzle){group.updateMatrixWorld(true);group.userData.flash.position.copy(group.worldToLocal(muzzle));}
  return true;
  }catch(e){console.warn('Weapon alignment fallback',e);return false;}}

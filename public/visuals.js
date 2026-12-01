@@ -47,19 +47,27 @@ function kit(T,g){let mats=new Map();const get=(color,rough=.72,metal=.12)=>{let
  function mesh(geo,m,x,y,z){let a=new T.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;g.add(a);return a;}
  return {box:(w,h,d,c,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),get(c),x,y,z),ell:(w,h,d,c,x,y,z)=>{let a=mesh(new T.SphereGeometry(1,12,8),get(c),x,y,z);a.scale.set(w,h,d);return a;},tube:(r1,r2,h,c,x,y,z,rx=0)=>{let a=mesh(new T.CylinderGeometry(r1,r2,h,12),get(c,.48,.42),x,y,z);a.rotation.x=rx;return a;}};
 }
-export function makeWeapon(T,id){if(id===1)return makeKnife(T);let g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g),dark=0x292c2b,metal=0x4b504d,poly=0x454c3c,black=0x151918,long=id===0;let length=long?.55:.29;
- b(.125,.14,length,dark,0,0,-length*.5);b(.13,.045,length,metal,0,.085,-length*.5);b(.105,.075,.19,black,0,.08,-.13);b(.10,.18,.12,poly,0,-.12,-.07).rotation.x=.20;
- c(.027,.027,long?.34:.105,metal,0,.025,-length-.08,Math.PI/2);c(.041,.041,.08,black,0,.025,-length-(long?.25:.12),Math.PI/2);
- if(long){b(.13,.125,.23,poly,0,0,.15);b(.14,.16,.045,black,0,0,.28);b(.11,.23,.145,metal,0,-.175,-.25).rotation.x=.14;for(let j=0;j<8;j++){b(.15,.024,.022,black,0,.12,-.18-j*.042);b(.012,.065,.028,black,.068,.015,-.19-j*.04);}c(.047,.047,.12,black,0,.16,-.23,Math.PI/2);c(.035,.035,.01,0x667f75,0,.16,-.295,Math.PI/2);}
- else{b(.125,.065,.29,metal,0,.08,-.14);for(let j=0;j<5;j++)b(.006,.045,.009,black,.064,.08,-.025-j*.017);}
- // Additional receiver, grip, stock and sight details (original fictional models).
- if(long){b(.133,.025,.32,poly,0,-.045,-.31);for(let j=0;j<7;j++){b(.135,.012,.014,black,0,-.061,-.19-j*.04);b(.013,.035,.025,black,-.067,.01,-.19-j*.04);}b(.11,.055,.19,metal,0,.03,.13);b(.035,.05,.08,metal,.078,.035,-.09);b(.11,.025,.15,black,0,-.29,-.225);for(let j=0;j<4;j++)b(.113,.012,.10,black,0,-.12-j*.035,-.245);b(.09,.04,.06,metal,0,.12,-.06);}else{b(.128,.025,.25,dark,0,.035,-.14);b(.10,.033,.1,black,0,-.21,-.055);for(let j=0;j<6;j++)b(.006,.035,.007,black,-.064,.075,-.025-j*.017);}
- b(.055,.055,.04,black,0,.125,-length+.04);b(.012,.014,.017,0x9eae83,0,.16,-length+.04);b(.055,.05,.025,black,0,.13,-.035);b(.08,.03,.13,black,0,-.09,-.18);
+// Weapon-only viewmodels. Hands are independent articulated rigs.
+export function makeWeapon(T,id){
+ if(id===1)return makeKnife(T);
+ const g=new T.Group(),{box:b,tube:c}=kit(T,g),dark=0x303632,metal=0x555b56,poly=0x454b3e,black=0x202420;
+ b(.105,.12,.43,dark,0,.015,-.19);b(.112,.044,.43,metal,0,.093,-.19);
+ b(.092,.10,.32,poly,0,.005,-.51);c(.021,.021,.24,metal,0,.025,-.75,Math.PI/2);
+ c(.033,.033,.075,black,0,.025,-.86,Math.PI/2);
+ b(.085,.17,.095,poly,0,-.11,-.065).rotation.x=.20;
+ b(.09,.10,.23,poly,0,.015,.14);b(.10,.145,.035,black,0,.01,.25);
+ for(let j=0;j<9;j++){b(.105,.022,.021,black,0,.073,-.33-j*.035);b(.009,.044,.025,black,.05,.01,-.36-j*.028);}
+ b(.055,.058,.043,black,0,.135,-.61);b(.055,.045,.045,black,0,.139,-.04);
+ b(.012,.017,.016,0xa5ad91,0,.166,-.61);
+ const mag=new T.Group();mag.position.set(0,-.10,-.225);g.add(mag);
+ const m=kit(T,mag);m.box(.08,.18,.12,metal,0,-.085,0).rotation.x=.12;
+ m.box(.085,.025,.13,black,0,-.177,.012);
+ for(let j=0;j<4;j++)m.box(.085,.012,.09,black,0,-.035-j*.032,0);
  g.userData.weaponParts=g.children.slice();
- // Rounded gloves and sleeves replace the original rectangular hands.
- e(.084,.071,.11,black,.055,-.125,-.04);e(.085,.075,.105,0x41483e,-.045,-.145,-.12);let sleeve=e(.10,.095,.25,poly,.16,-.22,.14);sleeve.rotation.y=.35;sleeve.rotation.x=-.25;
- if(long){e(.085,.065,.13,black,-.055,-.075,-.41);let left=e(.093,.08,.23,poly,-.15,-.17,-.16);left.rotation.y=-.32;left.rotation.x=.22;}
- for(let j=0;j<4;j++){let finger=e(.023,.037,.062,black,.075,-.143+j*.016,-.11);finger.rotation.x=.25;}if(long)for(let j=0;j<4;j++)e(.022,.035,.056,black,-.078,-.069,-.46+j*.025);let flash=new T.Group();for(let i=0;i<3;i++){let a=new T.Mesh(new T.ConeGeometry(.075,.35,5),new T.MeshBasicMaterial({color:i===0?0xfff2c6:0xffad43,transparent:true,opacity:.85}));a.rotation.x=-Math.PI/2;a.rotation.z=i*Math.PI/3;a.position.z=-.12;flash.add(a);}flash.position.set(0,.025,-length-(long?.29:.16));flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
+ g.userData.grips={right:new T.Vector3(.025,-.105,-.075),left:new T.Vector3(-.015,-.043,-.49),mag:new T.Vector3(0,-.20,-.225)};
+ g.userData.magazine=mag;g.userData.magRest=mag.position.clone();
+ const flash=new T.Group();for(let i=0;i<3;i++){let a=new T.Mesh(new T.ConeGeometry(.06,.27,5),new T.MeshBasicMaterial({color:i===0?0xfff2c6:0xffad43,transparent:true,opacity:.85}));a.rotation.x=-Math.PI/2;a.rotation.z=i*Math.PI/3;a.position.z=-.10;flash.add(a);}
+ flash.position.set(0,.025,-.91);flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
 }
 export function makeSoldier(T,color){let g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g),olive=0x696d52,dark=0x343b32,cloth=0x555b49,skin=0xa39373;
  e(.23,.34,.15,olive,0,1.15,0);e(.26,.26,.18,dark,0,1.29,-.018);b(.39,.085,.29,color,0,1.43,-.04);e(.15,.19,.15,skin,0,1.66,0);e(.19,.16,.19,olive,0,1.77,.018);e(.16,.065,.041,0x292f2f,0,1.69,-.137);e(.135,.09,.07,cloth,0,1.59,-.10);b(.30,.29,.15,olive,0,1.26,.19);for(let j=-1;j<=1;j++){b(.108,.17,.085,cloth,j*.126,1.16,-.19);b(.11,.027,.09,dark,j*.126,1.225,-.193);}b(.40,.07,.29,dark,0,.92,0);
@@ -70,15 +78,14 @@ export function makeSoldier(T,color){let g=new T.Group(),{box:b,ell:e,tube:c}=ki
  b(.095,.12,.49,dark,.15,1.20,-.41);b(.115,.05,.25,0x43483f,.15,1.285,-.39);b(.085,.18,.12,0x3c4139,.15,1.08,-.43).rotation.x=.12;b(.085,.08,.19,cloth,.15,1.19,-.12);b(.075,.035,.08,dark,.15,1.33,-.37);c(.025,.025,.25,0x424944,.15,1.22,-.76,Math.PI/2);g.userData.legs=legs;return g;}
 
 export function knifeGeometry(T){
- const shape=new T.Shape();shape.moveTo(-.035,0);shape.lineTo(-.039,.14);shape.quadraticCurveTo(-.03,.22,0,.29);shape.lineTo(.027,.19);shape.lineTo(.035,0);shape.closePath();
+ const shape=new T.Shape();shape.moveTo(-.035,0);shape.lineTo(-.035,.18);shape.quadraticCurveTo(-.022,.27,0,.33);shape.lineTo(.026,.22);shape.lineTo(.035,0);shape.closePath();
  const geo=new T.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1,steps:1});geo.rotateX(-Math.PI/2);return geo;
 }
 export function makeKnife(T){const g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g);
- let blade=new T.Mesh(knifeGeometry(T),new T.MeshStandardMaterial({color:0x9ca5a5,metalness:.65,roughness:.36}));blade.position.set(0,.015,-.09);g.add(blade);
+ let blade=new T.Mesh(knifeGeometry(T),new T.MeshStandardMaterial({color:0xb8c1be,metalness:.48,roughness:.31}));blade.position.set(0,.015,-.09);g.add(blade);
  b(.095,.035,.038,0x30342f,0,.015,-.085);b(.057,.048,.155,0x262b26,0,.015,-.005);
  for(let j=0;j<6;j++)b(.061,.052,.009,0x40473c,0,.015,-.062+j*.021);
  b(.06,.05,.025,0x565e57,0,.015,.082);g.userData.weaponParts=g.children.slice();
- e(.075,.067,.095,0x292d28,.035,-.028,.01);let sleeve=e(.095,.08,.23,0x555b45,.13,-.11,.16);sleeve.rotation.y=.35;sleeve.rotation.x=-.25;
- for(let j=0;j<4;j++)e(.023,.037,.04,0x30362e,-.026,-.012,-.04+j*.025);
+ g.userData.grips={right:new T.Vector3(.022,-.018,.0),left:new T.Vector3(-.20,-.12,.08),mag:new T.Vector3()};
  const flash=new T.Group();flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
 }
