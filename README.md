@@ -1,5 +1,8 @@
 # Groundfront Arena
 
+**[Play online](https://groundfront-arena.pages.dev/) · [Gioca online](https://groundfront-arena.pages.dev/)**
+
+
 Browser-based 3D FPS, exclusively human PvP. Inspired by classic arena shooters and the multiplayer architecture of [Starfront Arena](https://github.com/gabrieleviolait/starfront-arena). Original procedural assets. Project by [Gabriele Viola](https://www.gabrieleviola.it/).
 
 Alpha 0.1: Team Deathmatch and Free-for-All, four rooms per mode, up to 16 players per room, no bots. Requires at least two players. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.

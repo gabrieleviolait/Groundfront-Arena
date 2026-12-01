@@ -13,5 +13,7 @@
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
-  }
+  },
+  "description": "Browser-based 3D multiplayer FPS, human PvP only, Team Deathmatch and Free-for-All. Alpha for desktop browsers.",
+  "homepage": "https://groundfront-arena.pages.dev/"
 }
