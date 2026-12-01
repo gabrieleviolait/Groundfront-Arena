@@ -6,3 +6,5 @@
 - Quaternius Toon Shooter soldier: same Shooter Asset Library revision, CC0 per upstream. Loaded from pinned jsDelivr URL; procedural fallback if unavailable. The binary exceeds the current repository connector's transfer limit.
 
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The models are stylized, not photorealistic. Only visual assets/audio are used, not upstream game logic.
+
+Alpha 0.6: Toon Shooter soldier and Full Pistol no longer loaded. The new operator and knife use original procedural meshes. Flat Guns carbine and other previously credited resources remain active.

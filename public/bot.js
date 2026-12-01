@@ -1,4 +1,4 @@
-import {BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=4';
+import {BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=6';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function visible(a,b){
@@ -28,7 +28,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  let z=canSee?(dist>11?-1:dist<5?.45:0):-1,x=canSee&&dist<22?state.strafe*.65:0;
  if(Math.abs(delta)>1.1){z=0;x=0;}
  const fire=canSee&&dist<32&&Math.abs(delta)<.075&&world.time-state.seenAt>.42&&!target.protected&&target.shield<=world.time&&random()>.25;
- const input=cleanInput({x,z,yaw,pitch:canSee?Math.atan2((target.y||0)-(bot.y||0),Math.max(.01,dist))+(fire?(random()-.5)*.045:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:!canSee,gun:0});
+ const input=cleanInput({x,z,yaw,pitch:canSee?Math.atan2((target.y||0)-(bot.y||0)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.06:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:!canSee,gun:0});
  let p={x:bot.x,z:bot.z};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.8;input.z=0;}
  bot.input=input;bot.lastInput=world.time;
 }

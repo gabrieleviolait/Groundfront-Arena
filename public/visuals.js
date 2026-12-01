@@ -47,7 +47,7 @@ function kit(T,g){let mats=new Map();const get=(color,rough=.72,metal=.12)=>{let
  function mesh(geo,m,x,y,z){let a=new T.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;g.add(a);return a;}
  return {box:(w,h,d,c,x,y,z)=>mesh(new T.BoxGeometry(w,h,d),get(c),x,y,z),ell:(w,h,d,c,x,y,z)=>{let a=mesh(new T.SphereGeometry(1,12,8),get(c),x,y,z);a.scale.set(w,h,d);return a;},tube:(r1,r2,h,c,x,y,z,rx=0)=>{let a=mesh(new T.CylinderGeometry(r1,r2,h,12),get(c,.48,.42),x,y,z);a.rotation.x=rx;return a;}};
 }
-export function makeWeapon(T,id){let g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g),dark=0x292c2b,metal=0x4b504d,poly=0x454c3c,black=0x151918,long=id===0;let length=long?.55:.29;
+export function makeWeapon(T,id){if(id===1)return makeKnife(T);let g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g),dark=0x292c2b,metal=0x4b504d,poly=0x454c3c,black=0x151918,long=id===0;let length=long?.55:.29;
  b(.125,.14,length,dark,0,0,-length*.5);b(.13,.045,length,metal,0,.085,-length*.5);b(.105,.075,.19,black,0,.08,-.13);b(.10,.18,.12,poly,0,-.12,-.07).rotation.x=.20;
  c(.027,.027,long?.34:.105,metal,0,.025,-length-.08,Math.PI/2);c(.041,.041,.08,black,0,.025,-length-(long?.25:.12),Math.PI/2);
  if(long){b(.13,.125,.23,poly,0,0,.15);b(.14,.16,.045,black,0,0,.28);b(.11,.23,.145,metal,0,-.175,-.25).rotation.x=.14;for(let j=0;j<8;j++){b(.15,.024,.022,black,0,.12,-.18-j*.042);b(.012,.065,.028,black,.068,.015,-.19-j*.04);}c(.047,.047,.12,black,0,.16,-.23,Math.PI/2);c(.035,.035,.01,0x667f75,0,.16,-.295,Math.PI/2);}
@@ -68,3 +68,17 @@ export function makeSoldier(T,color){let g=new T.Group(),{box:b,ell:e,tube:c}=ki
  let legs=[];for(let s of [-1,1]){let leg=new T.Group();leg.position.set(s*.115,.85,0);g.add(leg);let l=kit(T,leg);l.ell(.113,.24,.117,olive,0,-.21,0);l.ell(.112,.13,.078,dark,0,-.44,-.07);l.ell(.09,.20,.095,cloth,0,-.59,0);l.ell(.106,.09,.165,dark,0,-.76,-.04);l.box(.17,.035,.25,0x222522,0,-.825,-.045);l.box(.13,.11,.09,cloth,s*.07,-.20,.04);l.box(.13,.035,.10,dark,0,-.43,-.10);for(let j=0;j<3;j++)l.box(.13,.017,.025,dark,0,-.64-j*.032,-.077);legs.push(leg);
  let arm=e(.105,.20,.108,olive,s*.26,1.34,-.065);arm.rotation.x=-.78;e(.083,.11,.16,cloth,s*.23,1.16,-.22);e(.07,.07,.09,dark,s*.19,1.17,-.34);b(.14,.07,.16,color,s*.26,1.43,-.05);}
  b(.095,.12,.49,dark,.15,1.20,-.41);b(.115,.05,.25,0x43483f,.15,1.285,-.39);b(.085,.18,.12,0x3c4139,.15,1.08,-.43).rotation.x=.12;b(.085,.08,.19,cloth,.15,1.19,-.12);b(.075,.035,.08,dark,.15,1.33,-.37);c(.025,.025,.25,0x424944,.15,1.22,-.76,Math.PI/2);g.userData.legs=legs;return g;}
+
+export function knifeGeometry(T){
+ const shape=new T.Shape();shape.moveTo(-.035,0);shape.lineTo(-.039,.14);shape.quadraticCurveTo(-.03,.22,0,.29);shape.lineTo(.027,.19);shape.lineTo(.035,0);shape.closePath();
+ const geo=new T.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1,steps:1});geo.rotateX(-Math.PI/2);return geo;
+}
+export function makeKnife(T){const g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g);
+ let blade=new T.Mesh(knifeGeometry(T),new T.MeshStandardMaterial({color:0x9ca5a5,metalness:.65,roughness:.36}));blade.position.set(0,.015,-.09);g.add(blade);
+ b(.095,.035,.038,0x30342f,0,.015,-.085);b(.057,.048,.155,0x262b26,0,.015,-.005);
+ for(let j=0;j<6;j++)b(.061,.052,.009,0x40473c,0,.015,-.062+j*.021);
+ b(.06,.05,.025,0x565e57,0,.015,.082);g.userData.weaponParts=g.children.slice();
+ e(.075,.067,.095,0x292d28,.035,-.028,.01);let sleeve=e(.095,.08,.23,0x555b45,.13,-.11,.16);sleeve.rotation.y=.35;sleeve.rotation.x=-.25;
+ for(let j=0;j<4;j++)e(.023,.037,.04,0x30362e,-.026,-.012,-.04+j*.025);
+ const flash=new T.Group();flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
+}
