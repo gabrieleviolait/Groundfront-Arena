@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {hipSupportWeight} from '../public/fp-arms.js';
+test('support correction affects hipfire but not ADS, reload grip, knife or remote actors',()=>{assert.equal(hipSupportWeight(),1);for(const o of [{aim:1},{reloadHand:1},{id:1},{world:true}])assert.equal(hipSupportWeight(o),0);});
+test('support correction fades smoothly into ADS and reload',()=>{assert.equal(hipSupportWeight({aim:.5}),.5);assert.equal(hipSupportWeight({aim:.5,reloadHand:.5}),.25);for(let n=0;n<100;n++)assert.ok(hipSupportWeight({aim:n/100})>=hipSupportWeight({aim:(n+1)/100}));});

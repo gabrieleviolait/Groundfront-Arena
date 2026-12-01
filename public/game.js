@@ -2,10 +2,10 @@ import {SERVER_URL} from './config.js';
 import {PROTOCOL,BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=61';
 import {makeBotState,updateBot} from './bot.js?v=71';
 import {decorateArena,makeWeapon} from './visuals.js?v=72';
-import {makeOperator,equipOperator,animateOperator} from './operator.js?v=72';
+import {makeOperator,equipOperator,animateOperator} from './operator.js?v=73';
 import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=72';
 let headUntil=0,slashUntil=0;
-import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=72';
+import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=73';
 import {poseViewmodel} from './view-pose.js?v=72';
 let fpArms,snapshotAt=0;
 function reloadProgress(p,t){if(!p.reload||p.gun!==0)return 0;let elapsed=localWorld&&!locked?0:Math.min(100,Math.max(0,t-snapshotAt))/1000;return Math.max(0,Math.min(1,1-(p.reload-elapsed)/GUNS[0].reload));}

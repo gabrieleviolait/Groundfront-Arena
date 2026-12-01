@@ -53,3 +53,6 @@ Practice bot no longer sprints, moves at reduced input magnitude, takes 0.78 s t
 
 ## Alpha 0.7.2 — Sight Alignment
 Separate hipfire and ADS viewmodel poses; ADS orientation calculated from front/rear sight anchors and a stock-clearance offset, not just a fixed translation. Refined grip anchors, support wrist orientation and reload grip interpolation; continuous closed sleeve geometry, elbow and shoulder connections, subtler remote-player stance. Existing reload, bot and combat rules/protocol 3 unchanged. Optical alignment uses a small visual offset above GLB anchor nodes; final aperture alignment and clipping need browser verification.
+
+## Alpha 0.7.3 — Support Grip
+Refines only the first-person carbine hipfire support hand: moves its anchor forward and closer to the handguard, adjusts wrist orientation and curls finger geometry. Smoothly fades the correction to zero in ADS and during magazine handling. Existing sight alignment, remote operator poses, bot, combat rules and protocol 3 unchanged. Visual grip fit still needs a browser check.
