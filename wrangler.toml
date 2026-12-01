@@ -1,10 +1,8 @@
-name = "groundfront-arena"
+name = "groundfront-arena-server"
 main = "server/worker.js"
 compatibility_date = "2026-11-30"
-[assets]
-directory = "./public"
-binding = "ASSETS"
-run_worker_first = ["/socket", "/health"]
+[vars]
+ALLOWED_ORIGINS = "https://groundfront-arena.pages.dev,http://localhost:8788,http://127.0.0.1:8788"
 [[durable_objects.bindings]]
 name = "ARENA_ROOM"
 class_name = "ArenaRoom"

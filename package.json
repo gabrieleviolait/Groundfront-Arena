@@ -1,1 +1,17 @@
-{"name":"groundfront-arena","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js","dev":"wrangler dev --port 8787","deploy":"wrangler deploy"},"devDependencies":{"wrangler":"^4.0.0"}}
+{
+  "name": "groundfront-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler pages dev public --port 8788",
+    "server": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "deploy:server": "wrangler deploy",
+    "deploy:pages": "wrangler pages deploy public --project-name groundfront-arena"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

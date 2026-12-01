@@ -5,9 +5,19 @@ Browser-based 3D FPS, exclusively human PvP. Inspired by classic arena shooters 
 Alpha 0.1: Team Deathmatch and Free-for-All, four rooms per mode, up to 16 players per room, no bots. Requires at least two players. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.
 
 ## Local development
-Node.js 22+; run `npm install`, `npm test`, `npm run dev`, then open http://localhost:8787 in two browsers. Join the same room and mode.
+Node.js 22+; run `npm install` and `npm test`. In one terminal run `npm run server` (port 8787), and in another run `npm run dev` (port 8788). Open http://localhost:8788 in two browsers, join the same room and mode.
 
 ## Deployment
-Run `npx wrangler login` and `npm run deploy`. A single Worker serves static assets and WebSockets with one SQLite Durable Object per room. No separate Pages project is required. Use the actual URL returned by Wrangler. Monitor free-tier quotas. Live multiplayer, GPU compatibility and latency require testing.
+Two independent Cloudflare deployments, one GitHub repository.
+
+1. Run `npx wrangler login` if needed, then `npm run deploy:server`. This creates the dedicated Worker `groundfront-arena-server` with SQLite-backed Durable Objects. The expected URL is https://groundfront-arena-server.spettro.workers.dev; verify the actual URL in Wrangler output and check its /health endpoint.
+2. If the Worker URL differs, update `public/config.js` and commit the change.
+3. In Cloudflare Workers & Pages, create a Pages project using Git integration, select this repository and branch main. Project name: groundfront-arena; framework preset: None; build command: empty; output directory: public.
+4. Expected frontend URL: https://groundfront-arena.pages.dev. If it differs, update ALLOWED_ORIGINS in wrangler.toml and redeploy the Worker. Only listed origins can open game WebSockets. The backend does not serve the frontend.
+5. Open the Pages URL in two browser windows and join the same room and mode with different nicknames.
+
+Alternatively, for a Direct Upload Pages project, create it with `npx wrangler pages project create groundfront-arena --production-branch main` and deploy via `npm run deploy:pages`. Do not choose this alternative if you want Git-based automatic deployment.
+
+Both production URLs are expected, not verified until deployed. Monitor free-tier quotas. Live multiplayer, GPU compatibility and latency require testing.
 
 Controls: WASD, mouse (click to capture), left click to fire, Shift sprint, R reload, 1/2 weapon, Tab scoreboard, Esc release mouse. Desktop first. No accounts, bots or persistent ranking. The pinned Three.js client module is loaded from jsDelivr. The early alpha is not production-grade anti-cheat.
