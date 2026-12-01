@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {makeWorld,spawn,step,blocked} from '../public/sim.js';import {visible,route,makeBotState,updateBot} from '../public/bot.js';
+test('bot cannot see through solid cover',()=>{assert.equal(visible({x:0,z:-10},{x:0,z:0}),false);assert.equal(visible({x:0,z:20},{x:0,z:15}),true);});
+test('route navigates around obstacles',()=>{let p=route({x:0,z:-10},{x:0,z:0});assert.ok(p.length>0);assert.ok(p.every(q=>!blocked(q.x,q.z)));});
+test('bot participates in local simulation and moves',()=>{let w=makeWorld('ffa'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');step(w);let start=[b.x,b.z],s=makeBotState();for(let i=0;i<200;i++){updateBot(w,b,a,s,.05,()=>.9);step(w);}assert.ok(Math.hypot(b.x-start[0],b.z-start[1])>1);assert.equal(w.players.size,2);});
+test('bot does not fire through cover',()=>{let w=makeWorld('ffa'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');Object.assign(a,{x:0,z:0,shield:0});Object.assign(b,{x:0,z:-10,yaw:Math.PI});updateBot(w,b,a,makeBotState(),.05,()=>.9);assert.equal(b.input.fire,false);});

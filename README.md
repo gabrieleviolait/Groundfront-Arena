@@ -1,11 +1,13 @@
 # Groundfront Arena
 
+**[Play online · Gioca online](https://groundfront-arena.pages.dev/)**
+
 **[Play online](https://groundfront-arena.pages.dev/) · [Gioca online](https://groundfront-arena.pages.dev/)**
 
 
-Browser-based 3D FPS, exclusively human PvP. Inspired by classic arena shooters and the multiplayer architecture of [Starfront Arena](https://github.com/gabrieleviolait/starfront-arena). Original procedural assets. Project by [Gabriele Viola](https://www.gabrieleviola.it/).
+Browser-based 3D FPS, human-only online PvP and separate local bot practice. Inspired by classic arena shooters and the multiplayer architecture of [Starfront Arena](https://github.com/gabrieleviolait/starfront-arena). Original procedural assets. Project by [Gabriele Viola](https://www.gabrieleviola.it/).
 
-Alpha 0.1: Team Deathmatch and Free-for-All, four rooms per mode, up to 16 players per room, no bots. Requires at least two players. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.
+Alpha 0.2: Team Deathmatch and Free-for-All, four rooms per mode, up to 16 players per room, no bots online. Online requires at least two players; practice is local 1v1. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.
 
 ## Local development
 Node.js 22+; run `npm install` and `npm test`. In one terminal run `npm run server` (port 8787), and in another run `npm run dev` (port 8788). Open http://localhost:8788 in two browsers, join the same room and mode.
@@ -23,4 +25,7 @@ Alternatively, for a Direct Upload Pages project, create it with `npx wrangler p
 
 Both production URLs are expected, not verified until deployed. Monitor free-tier quotas. Live multiplayer, GPU compatibility and latency require testing.
 
-Controls: WASD, mouse (click to capture), left click to fire, Shift sprint, R reload, 1/2 weapon, Tab scoreboard, Esc release mouse. Desktop first. No accounts, bots or persistent ranking. The pinned Three.js client module is loaded from jsDelivr. The early alpha is not production-grade anti-cheat.
+Controls: WASD, mouse (click to capture), left click to fire, Shift sprint, R reload, 1/2 weapon, Tab scoreboard, Esc release mouse. Desktop first. No accounts, online bots or persistent ranking. The pinned Three.js client module is loaded from jsDelivr. The early alpha is not production-grade anti-cheat.
+
+## Alpha 0.2 — Tactical update
+Military-style briefing and HUD, procedural environment and soldier/weapon models, mouse sensitivity, sprint FOV, recoil, muzzle flash, footsteps, hit/damage feedback, team-only minimap, client movement prediction with server reconciliation. Practice is a separate local 1v1 simulation using the same game rules and map; the bot routes around obstacles and checks line of sight. After 12 seconds alone online the client offers an optional switch to practice. Esc pauses local simulation. Online remains human-only and protocol 1; no Worker redeploy required for this client update. The Three.js module is still loaded from CDN, so initial practice loading requires internet access. No real armor system; HUD displays spawn protection only. Actual GPU/browser performance and balance need live testing.

@@ -1,0 +1,34 @@
+import {BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js';
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function visible(a,b){
+  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+  if(d<.001)return true;
+  return !BOXES.some(([x,z,w,l,h])=>rayBox([a.x,EYE,a.z],[dx/d,0,dz/d],[x-w/2,0,z-l/2],[x+w/2,h,z+l/2])<d);
+}
+const N=32,S=2;const coord=i=>-HALF+S/2+i*S;
+const valid=(x,z)=>x>=0&&z>=0&&x<N&&z<N&&!blocked(coord(x),coord(z));
+function nearest(p){let best=-1,d=Infinity;for(let z=0;z<N;z++)for(let x=0;x<N;x++){if(!valid(x,z))continue;const q=Math.hypot(p.x-coord(x),p.z-coord(z));if(q<d){best=z*N+x;d=q;}}return best;}
+export function route(a,b){
+ const start=nearest(a),goal=nearest(b);if(start<0||goal<0||start===goal)return [];
+ const prev=new Int32Array(N*N).fill(-1),queue=[start];prev[start]=start;
+ for(let h=0;h<queue.length;h++){const i=queue[h];if(i===goal)break;const x=i%N,z=Math.floor(i/N);
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,j=nz*N+nx;if(!valid(nx,nz)||prev[j]>=0||blocked((coord(x)+coord(nx))/2,(coord(z)+coord(nz))/2))continue;prev[j]=i;queue.push(j);}}
+ if(prev[goal]<0)return [];let out=[];for(let i=goal;i!==start;i=prev[i])out.push({x:coord(i%N),z:coord(Math.floor(i/N))});return out.reverse();
+}
+export function makeBotState(){return {path:[],nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,wasDead:false};}
+export function updateBot(world,bot,target,state,dt,random=Math.random){
+ if(!bot.hp||!target.hp){state.path=[];state.nextRoute=0;state.seenAt=Infinity;bot.input=cleanInput({yaw:bot.yaw});bot.lastInput=world.time;return;}
+ const dx=target.x-bot.x,dz=target.z-bot.z,dist=Math.hypot(dx,dz),canSee=visible(bot,target);
+ if(canSee){if(!Number.isFinite(state.seenAt))state.seenAt=world.time;state.path=[];}else{state.seenAt=Infinity;if(world.time>=state.nextRoute){state.path=route(bot,target);state.nextRoute=world.time+.65;}}
+ while(state.path.length&&Math.hypot(state.path[0].x-bot.x,state.path[0].z-bot.z)<.65)state.path.shift();
+ const dest=canSee?target:state.path[0]||target;
+ const aim=Math.atan2(bot.x-dest.x,bot.z-dest.z),delta=wrap(aim-bot.yaw),yaw=wrap(bot.yaw+clamp(delta,-3*dt,3*dt));
+ if(world.time>=state.nextStrafe){state.strafe=random()>.5?1:-1;state.nextStrafe=world.time+.7+random()*.8;}
+ let z=canSee?(dist>11?-1:dist<5?.45:0):-1,x=canSee&&dist<22?state.strafe*.65:0;
+ if(Math.abs(delta)>1.1){z=0;x=0;}
+ const fire=canSee&&dist<32&&Math.abs(delta)<.075&&world.time-state.seenAt>.42&&!target.protected&&target.shield<=world.time&&random()>.25;
+ const input=cleanInput({x,z,yaw,pitch:fire?(random()-.5)*.045:0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:!canSee,gun:0});
+ let p={x:bot.x,z:bot.z};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.8;input.z=0;}
+ bot.input=input;bot.lastInput=world.time;
+}
