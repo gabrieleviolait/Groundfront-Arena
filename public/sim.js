@@ -1,6 +1,6 @@
-export const PROTOCOL=2, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=1.65;
+export const PROTOCOL=3, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=1.65;
 export const BOXES=[[-15,-8,8,2,3],[-15,8,8,2,3],[15,-8,8,2,3],[15,8,8,2,3],[-9,-19,5,11,3.8],[9,19,5,11,3.8],[-23,0,3,13,4],[23,0,3,13,4],[0,-5,4,4,2.4],[0,9,7,3,2.4],[-8,4,2,2,1.3],[8,-4,2,2,1.3],[-23,-23,6,6,2.5],[23,23,6,6,2.5],[-5,24,7,2,2.5],[5,-24,7,2,2.5]];
-export const GUNS=[{name:'CARBINE',damage:25,interval:.18,mag:30,reload:1.55,range:75},{name:'KNIFE',damage:50,interval:.55,mag:0,reload:0,range:1.8,melee:true}];
+export const GUNS=[{name:'CARBINE',damage:25,interval:.18,mag:30,reload:1.55,range:75},{name:'KNIFE',damage:100,interval:.55,mag:0,reload:0,range:1.8,melee:true}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)); const num=(v,d=0)=>typeof v==='number'&&Number.isFinite(v)?v:d;
 export function cleanInput(i={}){i=i&&typeof i==='object'?i:{};return {x:clamp(num(i.x),-1,1),z:clamp(num(i.z),-1,1),yaw:Math.atan2(Math.sin(num(i.yaw)),Math.cos(num(i.yaw))),pitch:clamp(num(i.pitch),-1.42,1.42),fire:i.fire===true,reload:i.reload===true,sprint:i.sprint===true,aim:i.aim===true,jump:i.jump===true,gun:i.gun===1?1:0};}
 export function blocked(x,z){return Math.abs(x)>HALF-RADIUS||Math.abs(z)>HALF-RADIUS||BOXES.some(([a,b,w,d])=>Math.abs(x-a)<w/2+RADIUS&&Math.abs(z-b)<d/2+RADIUS)}

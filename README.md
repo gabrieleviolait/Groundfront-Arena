@@ -41,3 +41,6 @@ Imported Flat Guns West rifle/pistol (local GLB), Quaternius Toon Shooter soldie
 
 ## Alpha 0.6 — Operator Update
 Replaces the cartoon soldier with an original adult-proportioned tactical operator, camouflaged fabric, helmet, goggles, vest and articulated legs/arms. Actual imported carbine is visible in both first and third person; slot 2 is now a visually distinct knife. Knife has +25% walking/sprinting speed, 50 game damage, short range, no ammo/reload/ADS. Rifle headshots deal 100 damage; body hits remain 25. Hit volumes follow jumping targets; walls, friendly blocking and spawn protection remain authoritative. Bot aims primarily at the torso. **Redeploy the Worker** (`git pull --ff-only`, `npm test`, `npx wrangler deploy`); protocol 2 isolates old rooms and client rejects old servers. Practice works independently. Models are original semi-realistic procedural art, not scanned human assets; actual rendering and hand fit require visual testing.
+
+## Alpha 0.6.1 — One Shot
+Knife damage increased from 50 to 100: one valid close-range hit eliminates a full-health opponent. Movement bonus (+25%), reach (1.8 game units), cooldown (0.55 s), spawn protection and team rules unchanged. Rifle damage unchanged. Protocol 3 requires the updated Worker (`npm run deploy:server`) and frontend; practice uses the new rules locally.

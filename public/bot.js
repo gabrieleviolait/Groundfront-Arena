@@ -1,4 +1,4 @@
-import {BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=6';
+import {BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=61';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function visible(a,b){
