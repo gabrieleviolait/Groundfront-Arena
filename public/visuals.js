@@ -66,6 +66,7 @@ export function makeWeapon(T,id){
  g.userData.weaponParts=g.children.slice();
  g.userData.grips={right:new T.Vector3(.025,-.105,-.075),left:new T.Vector3(-.015,-.043,-.49),mag:new T.Vector3(0,-.20,-.225)};
  g.userData.magazine=mag;g.userData.magRest=mag.position.clone();
+ g.userData.sights={rear:new T.Vector3(0,.162,-.04),front:new T.Vector3(0,.162,-.61),back:.268};
  const flash=new T.Group();for(let i=0;i<3;i++){let a=new T.Mesh(new T.ConeGeometry(.06,.27,5),new T.MeshBasicMaterial({color:i===0?0xfff2c6:0xffad43,transparent:true,opacity:.85}));a.rotation.x=-Math.PI/2;a.rotation.z=i*Math.PI/3;a.position.z=-.10;flash.add(a);}
  flash.position.set(0,.025,-.91);flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
 }

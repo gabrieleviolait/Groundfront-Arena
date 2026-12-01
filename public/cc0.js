@@ -23,9 +23,12 @@ export function applyWeapon(T,group,id){if(id===1)return false;const model=insta
  const local=(name,fallback)=>bonePos(T,model,name)||new T.Vector3(...fallback);
  const trigger=local('Trigger',[0,-.015,-.09]),rail=local('Attach_Rail.Bottom',[0,-.04,-.48]),mag=local('Magazine',[0,-.08,-.24]);
  const magBone=model.getObjectByName('Magazine');
- const points={right:trigger.clone().add(new T.Vector3(.019,-.063,.052)),left:rail.clone().add(new T.Vector3(-.026,-.049,-.045)),mag:mag.clone().add(new T.Vector3(0,-.07,0))};
+ const points={right:trigger.clone().add(new T.Vector3(.016,-.058,.048)),left:rail.clone().add(new T.Vector3(-.020,-.030,-.035)),mag:mag.clone().add(new T.Vector3(0,-.07,0))};
  for(const part of group.userData.weaponParts||[])part.visible=false;
  group.add(pivot);group.userData.grips=points;group.userData.magazine=magBone||null;group.userData.magRest=magBone?.position.clone();group.userData.imported=true;
+ // Use both authored sight anchors rather than guessing the ADS screen position.
+ const rs=bonePos(T,model,'Rear Sights'),fs=bonePos(T,model,'Front Sights');
+ if(rs&&fs){rs.y+=.018;fs.y+=.018;const hull=bounds(T,pivot);group.userData.sights={rear:rs,front:fs,back:hull.max.z};}
  muzzle=bonePos(T,model,'Attach_Muzzle');if(muzzle){group.updateMatrixWorld(true);group.userData.flash.position.copy(group.worldToLocal(muzzle));}
  return true;
  }catch(e){console.warn('Weapon alignment fallback',e);return false;}}

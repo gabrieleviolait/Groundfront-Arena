@@ -1,7 +1,7 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
-import {makeWeapon} from './visuals.js?v=71';
-import {applyWeapon} from './cc0.js?v=71';
-import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=71';
+import {makeWeapon} from './visuals.js?v=72';
+import {applyWeapon} from './cc0.js?v=72';
+import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=72';
 let clothTexture;
 function camo(T){if(clothTexture)return clothTexture;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let seed=917;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;x.fillStyle='#777b60';x.fillRect(0,0,256,256);for(let i=0;i<110;i++){x.fillStyle=['#505741','#9a9272','#3f493e','#656a50'][i%4];let a=rand()*256,b=rand()*256;x.beginPath();for(let j=0;j<9;j++){let t=j/9*Math.PI*2,r=8+rand()*18;x.lineTo(a+Math.cos(t)*r,b+Math.sin(t)*r);}x.closePath();x.fill();}for(let i=0;i<7500;i++){x.fillStyle=rand()<.5?'#00000012':'#ffffff12';x.fillRect(rand()*256,rand()*256,1,1);}clothTexture=new T.CanvasTexture(c);clothTexture.colorSpace=T.SRGBColorSpace;return clothTexture;}
 function build(T,root){const mats={cloth:new T.MeshStandardMaterial({map:camo(T),roughness:.96}),vest:new T.MeshStandardMaterial({color:0x535846,roughness:.95}),dark:new T.MeshStandardMaterial({color:0x242925,roughness:.9}),helmet:new T.MeshStandardMaterial({color:0x545c4b,roughness:.87}),glass:new T.MeshStandardMaterial({color:0x202a2d,roughness:.27,metalness:.22}),skin:new T.MeshStandardMaterial({color:0x9a8064,roughness:.94}),tan:new T.MeshStandardMaterial({color:0x807961,roughness:.95})};
@@ -33,18 +33,18 @@ export function makeOperator(T,color){let g=new T.Group(),upper=new T.Group();up
 }
 function clear(root){for(const c of [...root.children]){c.traverse(o=>{if(o.userData.sharedAsset)return;o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});c.removeFromParent();}}
 export function equipOperator(T,g,id){if(g.userData.equipped===id)return;const root=g.userData.weaponRig;clear(root);
- const model=makeWeapon(T,id);applyWeapon(T,model,id);model.userData.flash.visible=false;model.scale.setScalar(id===1?.92:.77);root.add(model);g.userData.weapon=model;g.userData.equipped=id;
+ const model=makeWeapon(T,id);applyWeapon(T,model,id);model.userData.flash.visible=false;model.scale.setScalar(id===1?.92:.75);root.add(model);g.userData.weapon=model;g.userData.equipped=id;
  poseArmsForWeapon(T,g.userData.armRoot,model,{id});
 }
 export function animateOperator(T,g,p,{dt,t,distance,reload=0}){
  const u=g.userData,gun=u.weapon;if(!gun)return;const id=u.equipped,air=(p.y||0)>.05;
  const speed=Math.min(1,distance*6),smooth=1-Math.exp(-dt*12);u.motion+=(speed-u.motion)*smooth;u.phase+=dt*(id===1?10:8)*(u.motion+.1);
  const walking=air?0:u.motion;
- for(let j=0;j<u.legs.length;j++){let leg=u.legs[j],phase=u.phase+j*Math.PI;let stride=Math.sin(phase)*walking;leg.rotation.x+=(stride*.33-leg.rotation.x)*smooth;leg.userData.shin.rotation.x+=(Math.max(0,-stride)*.48-leg.userData.shin.rotation.x)*smooth;}
+ for(let j=0;j<u.legs.length;j++){let leg=u.legs[j],phase=u.phase+j*Math.PI;let stride=Math.sin(phase)*walking;leg.rotation.x+=(stride*.30-leg.rotation.x)*smooth;leg.userData.shin.rotation.x+=(Math.max(0,-stride)*.43-leg.userData.shin.rotation.x)*smooth;}
  const lean=(id===1?.13:.045)*walking,aim=p.aim&&id===0?1:0,c=reloadCurve(reload),shot=Math.max(0,1-(t-u.shotAt)/160);
  u.upper.rotation.x+=(Math.max(-.30,Math.min(.30,-p.pitch*.28+lean))-u.upper.rotation.x)*smooth;
  u.upper.position.y=1.03+Math.sin(u.phase*2)*.012*walking;
- const readyX=id===1?.20:.125,readyY=id===1?.10:.30+aim*.045;
+ const readyX=id===1?.20:.11,readyY=id===1?.10:.285+aim*.04;
  u.weaponRig.position.set(readyX,readyY-.055*c.tilt,-.095+.035*shot);
  u.weaponRig.rotation.set(id===1?.27*walking:.09*(1-aim)+.24*c.tilt-shot*.055,0,id===1?-.22:-.32*c.tilt);
  if(id===1){const slash=Math.sin(Math.PI*Math.max(0,1-(t-u.shotAt)/320));u.weaponRig.rotation.y=-slash*.9;u.weaponRig.rotation.x+=slash*.45;}

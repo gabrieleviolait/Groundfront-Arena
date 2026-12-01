@@ -50,3 +50,6 @@ Weapon-only models and a shared two-hand articulated rig with finger/palm geomet
 
 ## Alpha 0.7.1 — Field Refinement
 Practice bot no longer sprints, moves at reduced input magnitude, takes 0.78 s to react, and pauses after three shots. Rifle/knife damage and PvP rules unchanged. Tapered fabric sleeves with camouflage, compact curled gloves and lower support-hand grip, wrist-to-palm continuity and reduced viewmodel fill lighting. More substantial operator helmet, vest and limbs, compact weapon pose and reduced walking exaggeration. Browser visual checks still needed. Frontend only; protocol 3 unchanged.
+
+## Alpha 0.7.2 — Sight Alignment
+Separate hipfire and ADS viewmodel poses; ADS orientation calculated from front/rear sight anchors and a stock-clearance offset, not just a fixed translation. Refined grip anchors, support wrist orientation and reload grip interpolation; continuous closed sleeve geometry, elbow and shoulder connections, subtler remote-player stance. Existing reload, bot and combat rules/protocol 3 unchanged. Optical alignment uses a small visual offset above GLB anchor nodes; final aperture alignment and clipping need browser verification.
