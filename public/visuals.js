@@ -55,6 +55,7 @@ export function makeWeapon(T,id){let g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,
  // Additional receiver, grip, stock and sight details (original fictional models).
  if(long){b(.133,.025,.32,poly,0,-.045,-.31);for(let j=0;j<7;j++){b(.135,.012,.014,black,0,-.061,-.19-j*.04);b(.013,.035,.025,black,-.067,.01,-.19-j*.04);}b(.11,.055,.19,metal,0,.03,.13);b(.035,.05,.08,metal,.078,.035,-.09);b(.11,.025,.15,black,0,-.29,-.225);for(let j=0;j<4;j++)b(.113,.012,.10,black,0,-.12-j*.035,-.245);b(.09,.04,.06,metal,0,.12,-.06);}else{b(.128,.025,.25,dark,0,.035,-.14);b(.10,.033,.1,black,0,-.21,-.055);for(let j=0;j<6;j++)b(.006,.035,.007,black,-.064,.075,-.025-j*.017);}
  b(.055,.055,.04,black,0,.125,-length+.04);b(.012,.014,.017,0x9eae83,0,.16,-length+.04);b(.055,.05,.025,black,0,.13,-.035);b(.08,.03,.13,black,0,-.09,-.18);
+ g.userData.weaponParts=g.children.slice();
  // Rounded gloves and sleeves replace the original rectangular hands.
  e(.084,.071,.11,black,.055,-.125,-.04);e(.085,.075,.105,0x41483e,-.045,-.145,-.12);let sleeve=e(.10,.095,.25,poly,.16,-.22,.14);sleeve.rotation.y=.35;sleeve.rotation.x=-.25;
  if(long){e(.085,.065,.13,black,-.055,-.075,-.41);let left=e(.093,.08,.23,poly,-.15,-.17,-.16);left.rotation.y=-.32;left.rotation.x=.22;}
