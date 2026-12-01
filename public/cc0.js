@@ -23,7 +23,7 @@ export function applyWeapon(T,group,id){if(id===1)return false;const model=insta
  const local=(name,fallback)=>bonePos(T,model,name)||new T.Vector3(...fallback);
  const trigger=local('Trigger',[0,-.015,-.09]),rail=local('Attach_Rail.Bottom',[0,-.04,-.48]),mag=local('Magazine',[0,-.08,-.24]);
  const magBone=model.getObjectByName('Magazine');
- const points={right:trigger.clone().add(new T.Vector3(.028,-.062,.037)),left:rail.clone().add(new T.Vector3(-.024,-.025,-.06)),mag:mag.clone().add(new T.Vector3(0,-.07,0))};
+ const points={right:trigger.clone().add(new T.Vector3(.019,-.063,.052)),left:rail.clone().add(new T.Vector3(-.026,-.049,-.045)),mag:mag.clone().add(new T.Vector3(0,-.07,0))};
  for(const part of group.userData.weaponParts||[])part.visible=false;
  group.add(pivot);group.userData.grips=points;group.userData.magazine=magBone||null;group.userData.magRest=magBone?.position.clone();group.userData.imported=true;
  muzzle=bonePos(T,model,'Attach_Muzzle');if(muzzle){group.updateMatrixWorld(true);group.userData.flash.position.copy(group.worldToLocal(muzzle));}

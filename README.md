@@ -47,3 +47,6 @@ Knife damage increased from 50 to 100: one valid close-range hit eliminates a fu
 
 ## Alpha 0.7 — Combat Animation
 Weapon-only models and a shared two-hand articulated rig with finger/palm geometry, anchored to the imported carbine's named GLB rig nodes. Magazine bone (or separate fallback magazine) animates through reach, withdrawal, insertion and return to grip using the authoritative reload timer. The operator uses the same weapon and hand anchors, with articulated knees, weapon-dependent ready stance, aiming, reload and shot poses. Improved viewmodel lighting and knife shape. Combat values/protocol 3 unchanged; no additional Worker redeploy if 0.6.1 is already installed. Browser testing still required for visual fit and imported skin weights.
+
+## Alpha 0.7.1 — Field Refinement
+Practice bot no longer sprints, moves at reduced input magnitude, takes 0.78 s to react, and pauses after three shots. Rifle/knife damage and PvP rules unchanged. Tapered fabric sleeves with camouflage, compact curled gloves and lower support-hand grip, wrist-to-palm continuity and reduced viewmodel fill lighting. More substantial operator helmet, vest and limbs, compact weapon pose and reduced walking exaggeration. Browser visual checks still needed. Frontend only; protocol 3 unchanged.

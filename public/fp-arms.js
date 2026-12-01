@@ -3,17 +3,26 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
 export function reloadCurve(p){p=clamp(p);const reach=smooth(p/.24),returnTo=smooth((p-.78)/.22);const pull=smooth((p-.24)/.23)*(1-smooth((p-.56)/.20));return {hand:reach*(1-returnTo),mag:pull,tilt:smooth(p/.18)*(1-smooth((p-.78)/.22))};}
 function mesh(T,geo,mat,parent){const m=new T.Mesh(geo,mat);parent.add(m);m.castShadow=true;m.receiveShadow=true;return m;}
+// Compact rounded glove built around a grip axis. Fingers curl into the palm
+// instead of projecting upwards through the weapon.
 function glove(T,parent,side,mats){const g=new T.Group();parent.add(g);
- const ell=(x,y,z,rx,ry,rz,m)=>{let o=mesh(T,new T.SphereGeometry(1,12,8),m,g);o.position.set(x,y,z);o.scale.set(rx,ry,rz);return o;};
- // Flattened palm, individual curled fingers, thumb and knuckle protection.
- ell(side*.019,-.002,.013,.032,.047,.021,mats.glove);
- for(let i=0;i<4;i++){const y=.027-i*.018;let f=ell(-side*.004,y,-.022,.029,.010,.013,mats.glove);f.rotation.y=side*.28;ell(-side*.029,y,-.006,.010,.010,.020,mats.glove);ell(side*.041,y,.003,.008,.007,.012,mats.pad);}
- let thumb=ell(side*.025,.032,-.023,.014,.026,.014,mats.glove);thumb.rotation.z=-side*.60;
- ell(side*.043,.008,.012,.008,.028,.022,mats.pad);ell(side*.018,-.042,.016,.028,.013,.024,mats.cuff);return g;
+ const ell=(x,y,z,rx,ry,rz,m)=>{let o=mesh(T,new T.SphereGeometry(1,16,10),m,g);o.position.set(x,y,z);o.scale.set(rx,ry,rz);return o;};
+ ell(side*.025,-.002,.016,.027,.043,.023,mats.glove);
+ ell(side*.037,.001,.017,.016,.033,.020,mats.pad);
+ for(let i=0;i<4;i++){let y=.025-i*.016;ell(side*.004,y,-.021,.025,.009,.012,mats.glove);ell(-side*.016,y,-.011,.010,.009,.018,mats.glove);ell(side*.026,y,-.012,.013,.008,.008,mats.pad);}
+ let thumb=ell(side*.015,.028,.002,.013,.022,.014,mats.glove);thumb.rotation.z=-side*.6;
+ ell(side*.020,-.040,.022,.025,.013,.022,mats.cuff);return g;
 }
+let fabric=null;
+function fabricMap(T){if(fabric)return fabric;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let seed=331;const r=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;x.fillStyle='#777b68';x.fillRect(0,0,256,256);for(let i=0;i<95;i++){let a=r()*256,b=r()*256;x.fillStyle=['#545c4b','#8b8b73','#444c40','#686e59'][i%4];x.beginPath();for(let j=0;j<7;j++){let t=j/7*Math.PI*2,k=10+r()*21;x.lineTo(a+Math.cos(t)*k,b+Math.sin(t)*k);}x.closePath();x.fill();}for(let i=0;i<13000;i++){x.fillStyle=r()<.5?'#00000018':'#ffffff14';x.fillRect(r()*256,r()*256,1,1);}fabric=new T.CanvasTexture(c);fabric.colorSpace=T.SRGBColorSpace;return fabric;}
+function sleeve(T,profile,mat,root){return mesh(T,new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y-.5)),16),mat,root);}
 export function makeFirstPersonArms(T,{world=false,clothMap=null}={}){
- const root=new T.Group(),mats={cloth:new T.MeshStandardMaterial({color:0x626956,map:clothMap,roughness:.95}),glove:new T.MeshStandardMaterial({color:0x353a34,roughness:.95}),pad:new T.MeshStandardMaterial({color:0x50574c,roughness:.88}),cuff:new T.MeshStandardMaterial({color:0x41483c,roughness:.95})};
- const pair=[];for(const side of [-1,1]){const upper=mesh(T,new T.CylinderGeometry(.056,.067,1,14,3),mats.cloth,root),lower=mesh(T,new T.CylinderGeometry(.040,.054,1,14,3),mats.cloth,root),elbow=mesh(T,new T.SphereGeometry(.052,12,8),mats.cloth,root),cuff=mesh(T,new T.CylinderGeometry(.043,.047,1,12),mats.cuff,root),hand=glove(T,root,side,mats);pair.push({side,upper,lower,elbow,cuff,hand});}
+ const root=new T.Group(),mats={cloth:new T.MeshStandardMaterial({color:world?0x999c8e:0xa0a293,map:clothMap||fabricMap(T),roughness:.98}),glove:new T.MeshStandardMaterial({color:0x30352f,roughness:.96}),pad:new T.MeshStandardMaterial({color:0x42483d,roughness:.93}),cuff:new T.MeshStandardMaterial({color:0x333b30,roughness:.97})};
+ const pair=[];for(const side of [-1,1]){
+ const upper=sleeve(T,[[.045,0],[.058,.08],[.065,.27],[.067,.47],[.061,.68],[.054,.87],[.049,1]],mats.cloth,root);
+ const lower=sleeve(T,[[.048,0],[.055,.10],[.051,.20],[.054,.32],[.047,.43],[.049,.60],[.041,.78],[.037,.91],[.036,1]],mats.cloth,root);
+ const elbow=mesh(T,new T.SphereGeometry(.049,14,10),mats.cloth,root),cuff=sleeve(T,[[.037,0],[.044,.14],[.043,.85],[.036,1]],mats.cuff,root),hand=glove(T,root,side,mats);
+ if(!world){upper.visible=false;elbow.visible=false;}pair.push({side,upper,lower,elbow,cuff,hand});}
  root.userData.pair=pair;root.userData.world=world;return root;
 }
 function segment(T,obj,a,b){const dir=b.clone().sub(a);obj.position.copy(a).lerp(b,.5);obj.scale.set(1,Math.max(.001,dir.length()),1);obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());}
@@ -31,10 +40,11 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
  const q=arms.getWorldQuaternion(new T.Quaternion()).invert().multiply(weapon.getWorldQuaternion(new T.Quaternion()));
  for(const arm of arms.userData.pair){const s=arm.side,isRight=s===1;let target=rel(T,weapon,arms,isRight?right:leftTarget);
  if(id===1&&!isRight){target=world?new T.Vector3(-.22,.13,-.14):new T.Vector3(-.29,-.29,-.36);target.y+=Math.sin(phase)*.018*sprint;}
- const shoulder=world?new T.Vector3(s*.225,.39,0):new T.Vector3(s*.22,-.38,.13);
- const wrist=target.clone().add(new T.Vector3(s*.026,-.034,.052).applyQuaternion(q));
- const elbow=shoulder.clone().lerp(wrist,.49).add(new T.Vector3(s*(world?.078:.10),world?-.12:-.14,.055));
+ const shoulder=world?new T.Vector3(s*.22,.38,.015):new T.Vector3(s*.21,-.31,-.12);
+ const handQ=q.clone();if(!isRight)handQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(id===0?-.63:-.30,0,id===0?.85:.30)));else if(id===1)handQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-.30,0,0)));
+ const wrist=target.clone().add(new T.Vector3(s*.020,-.042,.022).applyQuaternion(handQ));
+ const elbow=world?shoulder.clone().lerp(wrist,.52).add(new T.Vector3(s*.045,-.095,.035)):wrist.clone().add(new T.Vector3(s*.10,-.18,.23));
  segment(T,arm.upper,shoulder,elbow);segment(T,arm.lower,elbow,wrist);arm.elbow.position.copy(elbow);segment(T,arm.cuff,wrist.clone().lerp(elbow,.15),wrist);
- arm.hand.position.copy(target);arm.hand.quaternion.copy(q);if(!isRight)arm.hand.rotateZ(Math.PI/2*(id===0?.85:.30));if(id===1&&isRight)arm.hand.rotateX(-.30);
+ arm.hand.position.copy(target);arm.hand.quaternion.copy(handQ);
  }
 }

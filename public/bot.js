@@ -16,19 +16,20 @@ export function route(a,b){
  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,j=nz*N+nx;if(!valid(nx,nz)||prev[j]>=0||blocked((coord(x)+coord(nx))/2,(coord(z)+coord(nz))/2))continue;prev[j]=i;queue.push(j);}}
  if(prev[goal]<0)return [];let out=[];for(let i=goal;i!==start;i=prev[i])out.push({x:coord(i%N),z:coord(Math.floor(i/N))});return out.reverse();
 }
-export function makeBotState(){return {path:[],nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,wasDead:false};}
+export function makeBotState(){return {path:[],nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,wasDead:false};}
 export function updateBot(world,bot,target,state,dt,random=Math.random){
- if(!bot.hp||!target.hp){state.path=[];state.nextRoute=0;state.seenAt=Infinity;bot.input=cleanInput({yaw:bot.yaw});bot.lastInput=world.time;return;}
+ if(!bot.hp||!target.hp){state.path=[];state.nextRoute=0;state.seenAt=Infinity;state.nextFire=0;state.burst=0;bot.input=cleanInput({yaw:bot.yaw});bot.lastInput=world.time;return;}
  const dx=target.x-bot.x,dz=target.z-bot.z,dist=Math.hypot(dx,dz),canSee=visible(bot,target);
- if(canSee){if(!Number.isFinite(state.seenAt))state.seenAt=world.time;state.path=[];}else{state.seenAt=Infinity;if(world.time>=state.nextRoute){state.path=route(bot,target);state.nextRoute=world.time+.65;}}
+ if(canSee){if(!Number.isFinite(state.seenAt))state.seenAt=world.time;state.path=[];}else{state.seenAt=Infinity;state.burst=0;if(world.time>=state.nextRoute){state.path=route(bot,target);state.nextRoute=world.time+.65;}}
  while(state.path.length&&Math.hypot(state.path[0].x-bot.x,state.path[0].z-bot.z)<.65)state.path.shift();
  const dest=canSee?target:state.path[0]||target;
- const aim=Math.atan2(bot.x-dest.x,bot.z-dest.z),delta=wrap(aim-bot.yaw),yaw=wrap(bot.yaw+clamp(delta,-3*dt,3*dt));
+ const aim=Math.atan2(bot.x-dest.x,bot.z-dest.z),delta=wrap(aim-bot.yaw),yaw=wrap(bot.yaw+clamp(delta,-2.25*dt,2.25*dt));
  if(world.time>=state.nextStrafe){state.strafe=random()>.5?1:-1;state.nextStrafe=world.time+.7+random()*.8;}
  let z=canSee?(dist>11?-1:dist<5?.45:0):-1,x=canSee&&dist<22?state.strafe*.65:0;
  if(Math.abs(delta)>1.1){z=0;x=0;}
- const fire=canSee&&dist<32&&Math.abs(delta)<.075&&world.time-state.seenAt>.42&&!target.protected&&target.shield<=world.time&&random()>.25;
- const input=cleanInput({x,z,yaw,pitch:canSee?Math.atan2((target.y||0)-(bot.y||0)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.06:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:!canSee,gun:0});
- let p={x:bot.x,z:bot.z};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.8;input.z=0;}
+ const fire=canSee&&dist<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
+ if(fire){state.burst++;if(state.burst>=3){state.burst=0;state.nextFire=world.time+.80+random()*.35;}else state.nextFire=world.time+.32+random()*.13;}
+ const input=cleanInput({x:x*.72,z:z*.82,yaw,pitch:canSee?Math.atan2((target.y||0)-(bot.y||0)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.085:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:false,gun:0});
+ let p={x:bot.x,z:bot.z};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.65;input.z=0;}
  bot.input=input;bot.lastInput=world.time;
 }
