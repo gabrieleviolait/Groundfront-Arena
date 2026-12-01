@@ -12,6 +12,8 @@ export function knifeKeyframe(progress=0){
  const t=clamp(progress);
  let i=0;while(i<frames.length-2&&t>frames[i+1].t)i++;
  const a=frames[i],b=frames[i+1],w=ease((t-a.t)/(b.t-a.t)),out={};
+ // Preserve exact keyframe values at either end (avoid floating-point drift).
+ if(t===a.t||t===b.t){const {t:time,...pose}=t===a.t?a:b;return pose;}
  for(const k of ['x','y','z','pitch','yaw','roll'])out[k]=a[k]+(b[k]-a[k])*w;
  return out;
 }

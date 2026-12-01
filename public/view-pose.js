@@ -1,4 +1,4 @@
-import {poseKnife} from './knife-pose.js?v=74';
+import {poseKnife} from './knife-pose.js?v=741';
 // Cosmetic viewmodel alignment. The authoritative gameplay ray is unchanged.
 export function sightDepth(rearZ,backZ){return Math.max(.44,Math.max(0,backZ-rearZ)+.16);}
 export function sightDirection(rear,front){const x=front.x-rear.x,y=front.y-rear.y,z=front.z-rear.z,n=Math.hypot(x,y,z);return n>.00001?[x/n,y/n,z/n]:[0,0,-1];}

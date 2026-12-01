@@ -2,12 +2,12 @@ import {SERVER_URL} from './config.js';
 import {PROTOCOL,BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=61';
 import {makeBotState,updateBot} from './bot.js?v=71';
 import {decorateArena,makeWeapon} from './visuals.js?v=72';
-import {makeOperator,equipOperator,animateOperator} from './operator.js?v=74';
+import {makeOperator,equipOperator,animateOperator} from './operator.js?v=741';
 import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=72';
 let headUntil=0,slashUntil=0;
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=74';
-import {KNIFE_ANIMATION_MS,knifeProgress} from './knife-pose.js?v=74';
-import {poseViewmodel} from './view-pose.js?v=74';
+import {KNIFE_ANIMATION_MS,knifeProgress} from './knife-pose.js?v=741';
+import {poseViewmodel} from './view-pose.js?v=741';
 let fpArms,snapshotAt=0;
 function reloadProgress(p,t){if(!p.reload||p.gun!==0)return 0;let elapsed=localWorld&&!locked?0:Math.min(100,Math.max(0,t-snapshotAt))/1000;return Math.max(0,Math.min(1,1-(p.reload-elapsed)/GUNS[0].reload));}
 const $=id=>document.getElementById(id);let THREE,renderer,scene,camera,viewScene,viewCamera,sun,gun,ws,me,snap,seq=0,yaw=0,pitch=0,selected=0,keys=new Set(),firing=false,aiming=false,aimBlend=0,jumpQueued=false,locked=false,actors=new Map(),traces=[],audio,initialized=false,viewReady=false,joinTimer,lastFrame=performance.now(),kick=0,hitUntil=0,oldHp=100;const game=$('game'),lobby=$('lobby');
