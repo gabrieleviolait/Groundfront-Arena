@@ -27,7 +27,7 @@ export function applyWeapon(T,group,id){if(id===1)return applyImportedKnife(T,gr
  for(const part of group.userData.weaponParts||[])part.visible=false;
  group.add(pivot);group.userData.grips=points;
  // Separate model-space sockets for the anatomical mesh; legacy grips remain for fallback.
- group.userData.gloveSockets={right:trigger.clone().add(new T.Vector3(-.010,-.050,.064)),left:rail.clone().add(new T.Vector3(-.002,.030,-.035))};
+ group.userData.gloveSockets={right:trigger.clone().add(new T.Vector3(-.010,-.050,.064)),left:rail.clone().add(new T.Vector3(0,.049,-.030))};
  // Model-specific visual hand spacing, derived from the authored rail anchors.
  const railL=bonePos(T,model,'Attach_Rail.SideLeft'),railR=bonePos(T,model,'Attach_Rail.SideRight');
  const railTop=bonePos(T,model,'Attach_Rail.Top');

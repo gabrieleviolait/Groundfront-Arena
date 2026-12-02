@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {glovePose,gloveSocket,gripBlend,rifleGloveFit} from '../public/hand-pose.js';import {existsSync,readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
+import test from 'node:test';import assert from 'node:assert/strict';import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from '../public/hand-pose.js';import {existsSync,readFileSync} from 'node:fs';import {createHash} from 'node:crypto';
 test('visual finger weights stay bounded and blend through reload',()=>{for(const side of [-1,1])for(const id of [0,1])for(let n=0;n<=10;n++){const w=glovePose({side,id,aim:n/10,reloadHand:n/10});assert.ok(w.every(v=>v>=0&&v<=1));assert.ok(w[0]+w[1]<=1);}});
 test('support grip relaxes during magazine animation',()=>{assert.ok(glovePose({side:-1})[0]>.5);assert.deepEqual(glovePose({side:-1,reloadHand:1}),[0,.75]);});
 const file=new URL('../public/assets/cc0/groundfront-gloves.glb',import.meta.url);
@@ -9,3 +9,5 @@ test('closed hand weights are stronger for equipped models',()=>{assert.ok(glove
 
 test('carbine support hand scales and rises, then restores original scale during reload',()=>{const a=rifleGloveFit({side:-1}),b=rifleGloveFit({side:-1,reloadHand:1});assert.ok(a.scale[0]>1&&a.scale[2]>1&&a.elbowLift>0);assert.deepEqual(b.scale,[1,1,1]);assert.equal(b.elbowLift,0);assert.equal(b.blend,0);});
 test('carbine visual aperture and wrist transform consistently with mesh scale',()=>{for(const side of [-1,1])for(const modelScale of [.75,1]){const a=rifleGloveFit({side,modelScale});assert.deepEqual(a.socket,gloveSocket(side).map((v,i)=>v*a.scale[i]));assert.ok(a.wrist.every(Number.isFinite));}assert.equal(rifleGloveFit({side:1,reloadHand:1}).blend,1);});
+
+test('left support refinement is isolated and vanishes during reload',()=>{const a=supportArmTuning({side:-1}),b=supportArmTuning({side:-1,reloadHand:.5});assert.ok(a.elbow[0]>0&&a.elbow[1]>0&&a.elbow[2]>0);assert.deepEqual(b.elbow,a.elbow.map(v=>v*.5));for(const args of [{side:1},{side:-1,id:1},{side:-1,reloadHand:1}]){const r=supportArmTuning(args);assert.ok([...r.wrist,...r.elbow].every(v=>v===0));}});

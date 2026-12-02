@@ -1,5 +1,5 @@
-import {cloneGlove} from './cc0.js?v=716';
-import {glovePose,gloveSocket,gripBlend,rifleGloveFit} from './hand-pose.js?v=716';
+import {cloneGlove} from './cc0.js?v=717';
+import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=717';
 import {makeFittedKnifeHand,FITTED_WRIST} from './knife-grip-fit.js?v=715';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -78,9 +78,11 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
   }
  }
  const wristOffset=useKnifeFit?new T.Vector3(...FITTED_WRIST).multiplyScalar(knifeScale):rifleFit?new T.Vector3(...rifleFit.wrist):anatomical?new T.Vector3(s*.035,0,.069):new T.Vector3(s*.018,-.042,.020);
+ const supportTune=rifleFit&&!isRight?supportArmTuning({side:s,id,reloadHand:c.curve.hand,world}):null;
+ if(supportTune)wristOffset.add(new T.Vector3(...supportTune.wrist));
  const wrist=target.clone().add(wristOffset.applyQuaternion(handQ));
  const elbow=world?shoulder.clone().lerp(wrist,.52).add(new T.Vector3(s*.045,-.095,.035)):shoulder.clone().lerp(wrist,.49).add(new T.Vector3(s*(.055-.018*ads),-.10-.025*ads,.035));
- if(rifleFit&&!isRight){elbow.y+=rifleFit.elbowLift*(world?.65:1);elbow.x-=.008*rifleFit.blend;}
+ if(rifleFit&&!isRight){elbow.y+=rifleFit.elbowLift*(world?.65:1);elbow.x-=.008*rifleFit.blend;if(supportTune)elbow.add(new T.Vector3(...supportTune.elbow));}
  segment(T,arm.upper,shoulder,elbow);segment(T,arm.lower,elbow,wrist);if(!world){arm.upper.scale.x=arm.upper.scale.z=.92;arm.lower.scale.x=arm.lower.scale.z=.90;}arm.elbow.position.copy(elbow);segment(T,arm.cuff,wrist.clone().lerp(elbow,.15),wrist);
  arm.hand.position.copy(target);arm.hand.quaternion.copy(handQ);
  if(anatomical){const weights=glovePose({side:s,id,aim,reloadHand:c.curve.hand,world});anatomical.morphTargetInfluences[0]=weights[0];anatomical.morphTargetInfluences[1]=weights[1];continue;}

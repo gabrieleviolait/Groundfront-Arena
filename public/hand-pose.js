@@ -26,3 +26,9 @@ export function rifleGloveFit({side,reloadHand=0,railWidth=.056,railHeight=.065,
  const wrist=side>0?[.035,0,.074]:[-.035,0,.074];
  return {blend,scale,socket:socket.map((v,i)=>v*scale[i]),wrist:wrist.map((v,i)=>v*scale[i]),elbowLift:side<0?.035*blend:0};
 }
+
+// Left forearm refinement only. Fade completely into the previous reload pose.
+export function supportArmTuning({side,id=0,reloadHand=0,world=false}={}){
+ const weight=side<0&&id===0?gripBlend(reloadHand):0;
+ return {wrist:[0,.006*weight,.004*weight],elbow:[.009*weight,.012*weight*(world?.65:1),.018*weight*(world?.65:1)]};
+}

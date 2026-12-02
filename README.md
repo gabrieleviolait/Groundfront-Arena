@@ -86,3 +86,6 @@ Dedicated cosmetic right-hand mesh for the imported knife. Bakes the source rela
 
 ## Alpha 0.7.16 — Rifle Grip Fit
 Cosmetic anatomical carbine hand fit: the right hand socket moves slightly back and left, both hand morphs relax to avoid excessive closure, the left socket and elbow move higher, and the support mesh is scaled locally using the GLB rail anchor spacing. Mesh scale and visual contact offsets are coordinated across first and third person and fade back during magazine handling. Knife-specific fitted mesh, weapon camera, reload timing, simulation and Worker remain unchanged. Exact mesh intersection and visual fit require browser verification; this is a bounded visual adjustment, not an exact collision solver.
+
+## Alpha 0.7.17 — Left Support Arm
+Raised only the anatomical left carbine socket by 0.019 local units, with small wrist and elbow corrections for a more upright forearm. Corrections blend out during magazine handling. Right-hand pose, morphs, knife, camera and gameplay unchanged. Updated module cache versions consistently. Visual review still needed.
