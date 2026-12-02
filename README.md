@@ -92,3 +92,6 @@ Raised only the anatomical left carbine socket by 0.019 local units, with small 
 
 ## Alpha 0.7.18 — Knife Grip Polish
 Refines only the dedicated knife hand mesh: smoothly blends the lower finger region toward its original closed morph, tucks fingertips inward, and retains a conservative measured handle clearance. Slightly tilted upright ready pose in first/third person; attack keyframes and duration unchanged. Original assets, rifle poses, reload, ADS and simulation unchanged. Geometry checks use the shipped hand GLB and measured elliptical handle envelope; browser visual verification remains necessary.
+
+## Alpha 0.7.19 — Support Wrist
+Visual-only left support hand refinement: slightly higher carbine socket, shoulder/elbow shifted inward in the first-person view, and a small weapon-local wrist rotation before recomputing the palm contact. Reduced posture correction in ADS and third person; shoulder/elbow corrections fade during magazine handling. Right hand, knife, weapon camera and simulation unchanged. Browser visual fit remains to be verified.

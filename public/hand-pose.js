@@ -28,7 +28,16 @@ export function rifleGloveFit({side,reloadHand=0,railWidth=.056,railHeight=.065,
 }
 
 // Left forearm refinement only. Fade completely into the previous reload pose.
-export function supportArmTuning({side,id=0,reloadHand=0,world=false}={}){
+export function supportArmTuning({side,id=0,reloadHand=0,world=false,aim=0}={}){
  const weight=side<0&&id===0?gripBlend(reloadHand):0;
- return {wrist:[0,.006*weight,.004*weight],elbow:[.009*weight,.012*weight*(world?.65:1),.018*weight*(world?.65:1)]};
+ const posture=world?.40:1-.72*clamp(aim);
+ // Screen-right shoulder and elbow, with a shallower wrist angle.
+ return {
+  wrist:[0,.006*weight,.004*weight],
+  shoulder:[.055*weight*posture,0,0],
+  elbow:[(.009+.040*posture)*weight,.012*weight*(world?.65:1),(.018+.028*posture)*weight*(world?.65:1)],
+  // Applied in weapon-local coordinates before solving the palm contact.
+  wristPitch:side<0&&id===0?-.15*posture:0,
+  wristYaw:side<0&&id===0?.26*posture:0
+ };
 }

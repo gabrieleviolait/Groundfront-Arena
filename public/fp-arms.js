@@ -1,5 +1,5 @@
-import {cloneGlove} from './cc0.js?v=717';
-import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=717';
+import {cloneGlove} from './cc0.js?v=719';
+import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=719';
 import {makeFittedKnifeHand,FITTED_WRIST} from './knife-grip-fit.js?v=718';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -59,6 +59,8 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
  let target=rel(T,weapon,arms,isRight?right:leftTarget);
  if(id===1&&!isRight){target=world?new T.Vector3(-.22,.13,-.14):new T.Vector3(-.29,-.29,-.36);target.y+=Math.sin(phase)*.018*sprint;}
  const ads=world?0:clamp(aim);const shoulder=world?new T.Vector3(s*.22,.38,.015):new T.Vector3(s*(.29-.025*ads),-.46+.025*ads,.12);
+ const supportTune=rifleFit&&!isRight?supportArmTuning({side:s,id,reloadHand:c.curve.hand,world,aim}):null;
+ if(supportTune)shoulder.add(new T.Vector3(...supportTune.shoulder));
  const handQ=q.clone();if(!isRight){const support=new T.Quaternion().setFromEuler(new T.Euler(id===0?-1.03:-.30, id===0?-.12:0,id===0?.56:.30));const hipGrip=new T.Quaternion().setFromEuler(new T.Euler(-1.58,-.18,1.02));support.slerp(hipGrip,hipSupport);const reloadGrip=new T.Quaternion().setFromEuler(new T.Euler(-.38,0,.24));support.slerp(reloadGrip,id===0?c.curve.hand:0);handQ.multiply(support);}else if(id===1)handQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)));
  // For anatomical hands align the modeled aperture rather than the old palm origin.
  // The support pose rotates with the weapon, not with the camera.
@@ -70,6 +72,7 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
    if(id===1)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)));
    else if(!isRight){
     const x=new T.Vector3(-.42,.907,0).normalize(),y=new T.Vector3(0,0,-1),z=new T.Vector3().crossVectors(x,y).normalize();
+    if(supportTune)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(supportTune.wristPitch,supportTune.wristYaw,0,'YXZ')));
     fitQ.multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)));
    }
    const contact=rel(T,weapon,arms,socket);
@@ -78,7 +81,6 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
   }
  }
  const wristOffset=useKnifeFit?new T.Vector3(...FITTED_WRIST).multiplyScalar(knifeScale):rifleFit?new T.Vector3(...rifleFit.wrist):anatomical?new T.Vector3(s*.035,0,.069):new T.Vector3(s*.018,-.042,.020);
- const supportTune=rifleFit&&!isRight?supportArmTuning({side:s,id,reloadHand:c.curve.hand,world}):null;
  if(supportTune)wristOffset.add(new T.Vector3(...supportTune.wrist));
  const wrist=target.clone().add(wristOffset.applyQuaternion(handQ));
  const elbow=world?shoulder.clone().lerp(wrist,.52).add(new T.Vector3(s*.045,-.095,.035)):shoulder.clone().lerp(wrist,.49).add(new T.Vector3(s*(.055-.018*ads),-.10-.025*ads,.035));
