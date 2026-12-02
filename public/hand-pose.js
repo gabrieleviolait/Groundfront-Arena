@@ -3,12 +3,26 @@ const clamp=t=>Math.max(0,Math.min(1,t));
 export function glovePose({side,id=0,aim=0,reloadHand=0,world=false}={}){
  const reload=clamp(reloadHand),ads=clamp(aim);
  if(id===1)return side<0?[0,.85]:[1,0];
- if(side>0)return [.88,0];
- const closed=(world?.90:.98-.06*ads)*(1-reload);
- return [closed,.75*reload];
+ if(side>0)return [.68,.28];
+ const closed=(world?.64:.70-.04*ads)*(1-reload);
+ return [closed,.26*(1-reload)+.75*reload];
 }
 
 // Mesh-local center of the curled finger aperture, estimated from the GLB.
 // This is an art alignment offset, not a gameplay or collision parameter.
 export function gloveSocket(side){return [side*.018,0,-.008];}
 export function gripBlend(reloadHand=0){const t=clamp(reloadHand);return 1-t*t*(3-2*t);}
+
+// Cosmetic carbine fit, separate from the knife and original magazine pose.
+// Local Y is the finger stack axis; X/Z span the modeled glove opening.
+export function rifleGloveFit({side,reloadHand=0,railWidth=.056,railHeight=.065,modelScale=1}={}){
+ const blend=side>0?1:gripBlend(reloadHand);
+ const factor=Number.isFinite(modelScale)?Math.max(.5,Math.min(1.5,modelScale)):1;
+ const width=Number.isFinite(railWidth)?railWidth:.056,height=Number.isFinite(railHeight)?railHeight:.065;
+ const limit=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const target=side>0?[1.10,1,1.16]:[limit(height/.057,1.10,1.30),1.04,limit(width/.047,1.10,1.28)];
+ const scale=target.map(v=>1+(v*factor-1)*blend);
+ const socket=gloveSocket(side);
+ const wrist=side>0?[.035,0,.074]:[-.035,0,.074];
+ return {blend,scale,socket:socket.map((v,i)=>v*scale[i]),wrist:wrist.map((v,i)=>v*scale[i]),elbowLift:side<0?.035*blend:0};
+}

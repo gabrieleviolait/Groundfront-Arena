@@ -1,6 +1,6 @@
 // Optional, one-shot in-engine lobby portrait. Static SVG remains if WebGL fails.
-import {makeOperator,equipOperator,animateOperator} from './operator.js?v=715';
-import {loadAssets} from './cc0.js?v=714';
+import {makeOperator,equipOperator,animateOperator} from './operator.js?v=716';
+import {loadAssets} from './cc0.js?v=716';
 async function renderPortrait(){
  const host=document.getElementById('operator-preview'),lobby=document.getElementById('lobby');
  if(!host||!lobby||lobby.hidden)return;

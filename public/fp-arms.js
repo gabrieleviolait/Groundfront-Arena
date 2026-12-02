@@ -1,5 +1,5 @@
-import {cloneGlove} from './cc0.js?v=714';
-import {glovePose,gloveSocket,gripBlend} from './hand-pose.js?v=714';
+import {cloneGlove} from './cc0.js?v=716';
+import {glovePose,gloveSocket,gripBlend,rifleGloveFit} from './hand-pose.js?v=716';
 import {makeFittedKnifeHand,FITTED_WRIST} from './knife-grip-fit.js?v=715';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -52,6 +52,10 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
  let knifeScale=1;
  if(knifeFit){knifeFit.visible=useKnifeFit;if(anatomical)anatomical.visible=!useKnifeFit;}
  if(useKnifeFit){knifeScale=weapon.getWorldScale(new T.Vector3()).x/Math.max(.001,arms.getWorldScale(new T.Vector3()).x);knifeFit.scale.setScalar(knifeScale);}
+ // Do not leak carbine mesh scale into the knife or the fallback pose.
+ const isRifleFit=!!(anatomical&&id===0&&weapon.userData.imported&&weapon.userData.gloveSockets);
+ const rifleFit=isRifleFit?rifleGloveFit({side:s,reloadHand:c.curve.hand,railWidth:weapon.userData.gloveRailWidth,railHeight:weapon.userData.gloveRailHeight,modelScale:weapon.getWorldScale(new T.Vector3()).x/Math.max(.001,arms.getWorldScale(new T.Vector3()).x)}):null;
+ if(anatomical){if(rifleFit)anatomical.scale.set(...rifleFit.scale);else anatomical.scale.setScalar(1);}
  let target=rel(T,weapon,arms,isRight?right:leftTarget);
  if(id===1&&!isRight){target=world?new T.Vector3(-.22,.13,-.14):new T.Vector3(-.29,-.29,-.36);target.y+=Math.sin(phase)*.018*sprint;}
  const ads=world?0:clamp(aim);const shoulder=world?new T.Vector3(s*.22,.38,.015):new T.Vector3(s*(.29-.025*ads),-.46+.025*ads,.12);
@@ -65,17 +69,18 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
    const fitQ=q.clone();
    if(id===1)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)));
    else if(!isRight){
-    const x=new T.Vector3(-.32,.947,0).normalize(),y=new T.Vector3(0,0,-1),z=new T.Vector3().crossVectors(x,y).normalize();
+    const x=new T.Vector3(-.42,.907,0).normalize(),y=new T.Vector3(0,0,-1),z=new T.Vector3().crossVectors(x,y).normalize();
     fitQ.multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)));
    }
    const contact=rel(T,weapon,arms,socket);
-   const fitTarget=useKnifeFit?contact:contact.sub(new T.Vector3(...gloveSocket(s)).applyQuaternion(fitQ));
+   const fitTarget=useKnifeFit?contact:contact.sub(new T.Vector3(...(rifleFit?.socket||gloveSocket(s))).applyQuaternion(fitQ));
    target.lerp(fitTarget,blend);handQ.slerp(fitQ,blend);
   }
  }
- const wristOffset=useKnifeFit?new T.Vector3(...FITTED_WRIST).multiplyScalar(knifeScale):anatomical?new T.Vector3(s*.035,0,.069):new T.Vector3(s*.018,-.042,.020);
+ const wristOffset=useKnifeFit?new T.Vector3(...FITTED_WRIST).multiplyScalar(knifeScale):rifleFit?new T.Vector3(...rifleFit.wrist):anatomical?new T.Vector3(s*.035,0,.069):new T.Vector3(s*.018,-.042,.020);
  const wrist=target.clone().add(wristOffset.applyQuaternion(handQ));
  const elbow=world?shoulder.clone().lerp(wrist,.52).add(new T.Vector3(s*.045,-.095,.035)):shoulder.clone().lerp(wrist,.49).add(new T.Vector3(s*(.055-.018*ads),-.10-.025*ads,.035));
+ if(rifleFit&&!isRight){elbow.y+=rifleFit.elbowLift*(world?.65:1);elbow.x-=.008*rifleFit.blend;}
  segment(T,arm.upper,shoulder,elbow);segment(T,arm.lower,elbow,wrist);if(!world){arm.upper.scale.x=arm.upper.scale.z=.92;arm.lower.scale.x=arm.lower.scale.z=.90;}arm.elbow.position.copy(elbow);segment(T,arm.cuff,wrist.clone().lerp(elbow,.15),wrist);
  arm.hand.position.copy(target);arm.hand.quaternion.copy(handQ);
  if(anatomical){const weights=glovePose({side:s,id,aim,reloadHand:c.curve.hand,world});anatomical.morphTargetInfluences[0]=weights[0];anatomical.morphTargetInfluences[1]=weights[1];continue;}

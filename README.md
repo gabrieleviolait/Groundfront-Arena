@@ -83,3 +83,6 @@ Anatomical glove meshes use model-space visual sockets rather than legacy proced
 
 ## Alpha 0.7.15 — Knife Grip Fit
 Dedicated cosmetic right-hand mesh for the imported knife. Bakes the source relaxed/closed morph blend, aligns the palm around the handle, and applies small local clearance corrections calibrated to the shipped GLB. The geometry is cached and scales with the third-person model. Wrist endpoint follows the adapted mesh; switching weapons restores the original anatomical glove. A triangle-projection regression test checks clearance against the measured handle envelope. No asset replacement or gameplay changes. Browser visual fit still needs review.
+
+## Alpha 0.7.16 — Rifle Grip Fit
+Cosmetic anatomical carbine hand fit: the right hand socket moves slightly back and left, both hand morphs relax to avoid excessive closure, the left socket and elbow move higher, and the support mesh is scaled locally using the GLB rail anchor spacing. Mesh scale and visual contact offsets are coordinated across first and third person and fade back during magazine handling. Knife-specific fitted mesh, weapon camera, reload timing, simulation and Worker remain unchanged. Exact mesh intersection and visual fit require browser verification; this is a bounded visual adjustment, not an exact collision solver.
