@@ -119,3 +119,6 @@ Starfront-inspired server-owned 16-slot population: the first human starts a mat
 
 ## Alpha 0.7.27 — Ally Vision
 TDM teammates (human and AI) receive green overhead name and health indicators, with numerical HP and a shrinking green bar. Hidden living teammates get a translucent green silhouette derived from selected animated anatomical meshes, via a half-resolution mask and edge composite; CPU sight samples determine whether to show the outline. FFA and enemy players never receive these markers. Dead allies display 0 HP/KO until respawn. Death Reapers streaks (6+) show an original SVG skull above the existing banner. Client-only; protocol 5 and Worker unchanged. Browser WebGL and FPS verification still needed.
+
+## Alpha 0.7.28 — Round Cycle
+TDM ends at 35 team eliminations; FFA and local practice retain 20 personal eliminations. All modes also end after 480 seconds, whichever condition is reached first. Server freezes results, sends an 8-second intermission countdown, and automatically begins the next round with reset timer, score, HP, ammunition, spawns and AI state. No reconnect or reload needed; pointer lock is retained unless explicitly released. Protocol 6 requires Worker deployment. Browser and live multiplayer validation remain necessary.

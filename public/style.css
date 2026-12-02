@@ -72,3 +72,19 @@
 .ally-hp i{display:block;height:100%;background:#48e675;transition:width .12s linear}
 .ally-tag.occluded{opacity:.82}.ally-tag.down{opacity:.62}
 .reaper-skull{display:block;width:clamp(40px,6.6vw,78px);height:auto;margin:0 auto 8px;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 9px #ff785f66)}
+
+/* Match result and automatic next-round transition. */
+#roundNumber{font-size:10px;color:#b1bbab}
+#roundResult{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,#101610d9,#080d0890)}
+.round-panel{width:min(440px,88vw);padding:24px 28px;background:#101611f5;border:1px solid #6d775e;border-top:3px solid #d5bb80;text-align:center;box-shadow:0 16px 70px #0008}
+.round-panel>small{display:block;color:#a6b1a2;letter-spacing:.13em}
+.round-panel h2{font:400 clamp(36px,6vw,68px) Impact,'Arial Narrow',Arial,sans-serif;letter-spacing:.05em;margin:12px 0;color:#e8d4a0}
+#roundResult[data-outcome="win"] h2{color:#7ee39c}
+#roundResult[data-outcome="loss"] h2{color:#ec9a82}
+#roundReason{color:#c3bca9;font:11px Consolas,monospace;letter-spacing:.08em}
+#roundFinal{display:block;font:800 clamp(22px,4vw,36px) Consolas,monospace;margin:14px 0;color:#eee9d9}
+#roundPersonal{margin-bottom:20px}
+.round-next{border-top:1px solid #424c3f;padding-top:18px;display:grid;gap:6px;justify-items:center}
+.round-next b{font:900 52px Consolas,monospace;color:#e5cc91;line-height:1}
+.round-track{height:4px;background:#283227;margin-top:18px}.round-track i{height:100%;display:block;background:#cdb47c;transition:width .1s linear}
+#roundStart{position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:7;color:#e5d6a5;font:400 clamp(28px,4vw,48px) Impact,Arial,sans-serif;letter-spacing:.06em;text-align:center;text-shadow:0 2px 6px #000;pointer-events:none}#roundStart small{display:block;color:#d4decf;font:12px Consolas,monospace;margin-top:8px}

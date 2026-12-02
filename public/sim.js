@@ -1,14 +1,16 @@
 import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from './accuracy.js?v=724';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
 export {RAY_BOXES};
-export const PROTOCOL=5, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=1.65;
+export const PROTOCOL=6, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=1.65;
 export const BOXES=WALK_BOXES;
+export const ROUND_SECONDS=480,TDM_LIMIT=35,FFA_LIMIT=20,INTERMISSION_SECONDS=8;
+export const killLimit=mode=>mode==='tdm'?TDM_LIMIT:FFA_LIMIT;
 export const GUNS=[{name:'CARBINE',damage:25,interval:.18,mag:30,reload:1.55,range:75},{name:'KNIFE',damage:100,interval:.55,mag:0,reload:0,range:1.8,melee:true}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)); const num=(v,d=0)=>typeof v==='number'&&Number.isFinite(v)?v:d;
 export function cleanInput(i={}){i=i&&typeof i==='object'?i:{};return {x:clamp(num(i.x),-1,1),z:clamp(num(i.z),-1,1),yaw:Math.atan2(Math.sin(num(i.yaw)),Math.cos(num(i.yaw))),pitch:clamp(num(i.pitch),-1.42,1.42),fire:i.fire===true,reload:i.reload===true,sprint:i.sprint===true,aim:i.aim===true,jump:i.jump===true,gun:i.gun===1?1:0};}
 export function blocked(x,z){return Math.abs(x)>HALF-RADIUS||Math.abs(z)>HALF-RADIUS||BOXES.some(([a,b,w,d])=>Math.abs(x-a)<w/2+RADIUS&&Math.abs(z-b)<d/2+RADIUS)}
 export function move(p,i,dt){let x=i.x,z=i.z,l=Math.hypot(x,z)||1;if(l>1){x/=l;z/=l}let s=i.gun===1?(i.sprint&&!i.fire?9:5.875):(i.aim?2.65:i.sprint&&!i.fire?7.2:4.7);let dx=(Math.cos(i.yaw)*x+Math.sin(i.yaw)*z)*s*dt,dz=(-Math.sin(i.yaw)*x+Math.cos(i.yaw)*z)*s*dt;if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz; if(typeof p.y!=='number')return; const grounded=p.y<=0; if(grounded&&i.jump&&!p.jumpHeld)p.vy=4.8; p.jumpHeld=!!i.jump; if(p.y>0||p.vy>0){p.vy-=13.5*dt;p.y=Math.max(0,p.y+p.vy*dt);if(p.y===0)p.vy=0;} }
-export function makeWorld(mode='tdm'){return {mode,players:new Map(),time:0,round:0,score:[0,0],feed:[],shots:[],ended:0};}
+export function makeWorld(mode='tdm'){return {mode,players:new Map(),time:0,round:0,roundId:0,score:[0,0],feed:[],shots:[],ended:0,result:null};}
 function startPos(w,p){let opts=p.team===0?[[-27,-15],[-27,15],[-25,27],[-25,-27],[-28,-7],[-28,7],[-29,-22],[-29,22]]:[[27,15],[27,-15],[25,-27],[25,27],[28,7],[28,-7],[29,22],[29,-22]];if(w.mode==='ffa')opts=[...opts,[-27,15],[27,15],[0,28],[0,-28],[-27,-15],[27,-15]];return opts.reduce((best,a)=>{const distance=a=>Math.min(1000,...[...w.players.values()].filter(q=>q!==p&&q.hp>0).map(q=>Math.hypot(q.x-a[0],q.z-a[1])));return distance(a)>distance(best)?a:best},opts[0]);}
 export function reset(w,p){[p.x,p.z]=startPos(w,p);p.y=0;p.vy=0;p.jumpHeld=false;p.aim=false;p.bloom=0;p.hp=100;p.gun=0;p.ammo=GUNS.map(g=>g.mag);p.cool=0;p.reload=0;p.dead=0;p.shield=w.time+2;p.input=cleanInput();p.lastInput=w.time;p.yaw=p.team===0?-Math.PI/2:Math.PI/2;p.pitch=0;}
 export function spawn(w,id,name,{team,bot=false,slot=null}={}){if(w.players.size>=LIMIT||w.players.has(id))return null;let counts=[0,0];for(let q of w.players.values())counts[q.team]++;let p={id,name:String(name??'Player').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,20)||'Player',team:team===0||team===1?team:counts[0]<=counts[1]?0:1,bot:!!bot,slot,kills:0,deaths:0,seq:-1};reset(w,p);w.players.set(id,p);return p;}
@@ -36,5 +38,27 @@ export function fire(w,p,random=Math.random){
  }
  w.shots.push({id:p.id,from:o,to:o.map((v,k)=>v+d[k]*dist),hit,headshot,damage,weapon:p.gun,aim:aimed});
 }
-export function step(w,dt=TICK){w.time+=dt;if(w.players.size<2){w.round=0;w.ended=0;return;}if(w.ended){if(w.time>=w.ended){w.round=0;w.ended=0;w.score=[0,0];w.feed=[];for(let p of w.players.values()){p.kills=p.deaths=0;reset(w,p);}}return;}if(!w.round){w.round=w.time;w.score=[0,0];w.feed=[];for(let p of w.players.values()){p.kills=p.deaths=0;reset(w,p);}}for(let p of w.players.values()){if(!p.hp){if(w.time>=p.dead)reset(w,p);continue;}let i=w.time-p.lastInput>.35?cleanInput({yaw:p.yaw,pitch:p.pitch,gun:p.gun}):p.input;p.yaw=i.yaw;p.pitch=i.pitch;p.aim=i.aim&&i.gun===0;p.bloom=recoverBloom(p.bloom||0,dt);p.cool=Math.max(0,p.cool-dt);if(p.gun!==i.gun){p.gun=i.gun;p.reload=0;p.cool=Math.max(p.cool,.25);}if(p.reload>0){p.reload=Math.max(0,p.reload-dt);if(!p.reload)p.ammo[p.gun]=GUNS[p.gun].mag;}if(!GUNS[p.gun].melee&&(i.reload||p.ammo[p.gun]===0)&&!p.reload&&p.ammo[p.gun]<GUNS[p.gun].mag)p.reload=GUNS[p.gun].reload;move(p,i,dt);if(i.fire)fire(w,p);}if(w.time-w.round>=480||w.score.some(s=>s>=30)||(w.mode==='ffa'&&[...w.players.values()].some(p=>p.kills>=20)))w.ended=w.time+8;}
-export function snapshot(w){let shots=w.shots.splice(0);return {type:'snapshot',accuracyVersion:ACCURACY_VERSION,mode:w.mode,time:w.time,remaining:w.round?Math.max(0,480-(w.time-w.round)):480,waiting:w.players.size<2,ended:!!w.ended,score:w.score,feed:w.feed,shots,players:[...w.players.values()].map(({id,name,team,bot,slot,x,z,y,vy,jumpHeld,aim,bloom,yaw,pitch,hp,kills,deaths,gun,ammo,reload,shield,dead,seq})=>({id,name,team,bot,slot,x,z,y,vy,jumpHeld,aim,bloom,yaw,pitch,hp,kills,deaths,gun,ammo,reload,protected:shield>w.time,respawn:Math.max(0,dead-w.time),seq}))};}
+function reachedLimit(w){return w.mode==='tdm'?w.score.some(s=>s>=TDM_LIMIT):[...w.players.values()].some(p=>p.kills>=FFA_LIMIT);}
+function beginRound(w){
+ w.round=w.time;w.roundId++;w.ended=0;w.result=null;w.score=[0,0];w.feed=[];w.shots=[];
+ for(const p of w.players.values()){p.kills=0;p.deaths=0;reset(w,p);}
+}
+function finishRound(w,reason){
+ if(w.ended)return;
+ const standings=[...w.players.values()].map(({id,name,team,bot,kills,deaths})=>({id,name,team,bot,kills,deaths})).sort((a,b)=>b.kills-a.kills||a.deaths-b.deaths||a.id.localeCompare(b.id));
+ const best=standings[0]?.kills??0,leaders=standings.filter(p=>p.kills===best);
+ const winnerTeam=w.mode==='tdm'&&w.score[0]!==w.score[1]?Number(w.score[1]>w.score[0]):null;
+ const winner=w.mode==='ffa'&&leaders.length===1?leaders[0]:null;
+ w.result={reason,score:[...w.score],winnerTeam,winner,draw:w.mode==='tdm'?winnerTeam===null:winner===null,standings,remaining:Math.max(0,ROUND_SECONDS-(w.time-w.round))};
+ w.ended=w.time+INTERMISSION_SECONDS;
+}
+export function step(w,dt=TICK){
+ w.time+=dt;
+ if(w.players.size<2){w.round=0;w.ended=0;w.result=null;return;}
+ if(w.ended){if(w.time+1e-8>=w.ended)beginRound(w);return;}
+ if(!w.round){beginRound(w);return;}
+ if(w.time-w.round+1e-8>=ROUND_SECONDS){finishRound(w,'time');return;}
+ if(reachedLimit(w)){finishRound(w,'kills');return;}
+ for(let p of w.players.values()){if(!p.hp){if(w.time>=p.dead)reset(w,p);continue;}let i=w.time-p.lastInput>.35?cleanInput({yaw:p.yaw,pitch:p.pitch,gun:p.gun}):p.input;p.yaw=i.yaw;p.pitch=i.pitch;p.aim=i.aim&&i.gun===0;p.bloom=recoverBloom(p.bloom||0,dt);p.cool=Math.max(0,p.cool-dt);if(p.gun!==i.gun){p.gun=i.gun;p.reload=0;p.cool=Math.max(p.cool,.25);}if(p.reload>0){p.reload=Math.max(0,p.reload-dt);if(!p.reload)p.ammo[p.gun]=GUNS[p.gun].mag;}if(!GUNS[p.gun].melee&&(i.reload||p.ammo[p.gun]===0)&&!p.reload&&p.ammo[p.gun]<GUNS[p.gun].mag)p.reload=GUNS[p.gun].reload;move(p,i,dt);if(i.fire)fire(w,p);if(reachedLimit(w)){finishRound(w,'kills');break;}}
+}
+export function snapshot(w){let shots=w.shots.splice(0);return {type:'snapshot',accuracyVersion:ACCURACY_VERSION,mode:w.mode,time:w.time,roundId:w.roundId,killLimit:killLimit(w.mode),roundSeconds:ROUND_SECONDS,remaining:w.result?w.result.remaining:w.round?Math.max(0,ROUND_SECONDS-(w.time-w.round)):ROUND_SECONDS,waiting:w.players.size<2,ended:!!w.ended,nextRoundIn:w.ended?Math.max(0,w.ended-w.time):0,result:w.result,score:w.score,feed:w.feed,shots,players:[...w.players.values()].map(({id,name,team,bot,slot,x,z,y,vy,jumpHeld,aim,bloom,yaw,pitch,hp,kills,deaths,gun,ammo,reload,shield,dead,seq})=>({id,name,team,bot,slot,x,z,y,vy,jumpHeld,aim,bloom,yaw,pitch,hp,kills,deaths,gun,ammo,reload,protected:shield>w.time,respawn:Math.max(0,dead-w.time),seq}))};}

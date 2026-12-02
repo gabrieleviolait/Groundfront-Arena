@@ -9,7 +9,7 @@ test('friendly fire disabled in TDM, enabled FFA',()=>{for(let mode of ['tdm','f
 test('spawn shield',()=>{let {w,a,b}=pair();b.shield=w.time+2;fire(w,a);assert.equal(b.hp,100);});
 test('world boundary and obstacle collisions',()=>{let p={x:31.6,z:0};move(p,cleanInput({x:1}),.05);assert.equal(p.x,31.6);assert.equal(blocked(0,-5),true);});
 test('respawn after elimination',()=>{let {w,a,b}=pair();for(let i=0;i<4;i++){a.cool=0;fire(w,a);}w.time=b.dead;step(w);assert.equal(b.hp,100);assert.ok(b.shield>w.time);});
-test('round timer ends and resets',()=>{let {w}=pair();w.time=w.round+481;step(w);assert.ok(w.ended);w.time=w.ended;step(w);assert.equal(w.ended,0);assert.equal(w.round,0);});
+test('round timer ends and resets',()=>{let {w}=pair();w.time=w.round+481;step(w);assert.ok(w.ended);w.time=w.ended;step(w);assert.equal(w.ended,0);assert.equal(w.round,w.time);});
 
 test('carbine headshot does 100 damage and records headshot',()=>{let {w,a,b}=pair();a.pitch=0;fire(w,a);assert.equal(b.hp,0);assert.equal(w.shots.at(-1).damage,100);assert.equal(w.shots.at(-1).headshot,true);assert.equal(w.feed[0].headshot,true);});
 test('head hit follows airborne target',()=>{let {w,a,b}=pair();b.y=.6;a.pitch=Math.atan2(.6,5);fire(w,a);assert.equal(b.hp,0);assert.equal(w.shots.at(-1).headshot,true);});
