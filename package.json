@@ -1,19 +1,19 @@
-{
-  "name": "groundfront-arena",
-  "version": "0.7.4",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test test/*.test.js",
-    "dev": "wrangler pages dev public --port 8788",
-    "server": "wrangler dev --port 8787",
-    "deploy": "wrangler deploy",
-    "deploy:server": "wrangler deploy",
-    "deploy:pages": "wrangler pages deploy public --project-name groundfront-arena"
-  },
-  "devDependencies": {
-    "wrangler": "^4.0.0"
-  },
-  "description": "Browser-based tactical FPS, human-only online PvP and separate local bot practice.",
-  "homepage": "https://groundfront-arena.pages.dev/"
-}
+{
+  "name": "groundfront-arena",
+  "version": "0.7.7",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "wrangler pages dev public --port 8788",
+    "server": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "deploy:server": "wrangler deploy",
+    "deploy:pages": "wrangler pages deploy public --project-name groundfront-arena"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "description": "Browser-based tactical FPS, human-only online PvP and separate local bot practice.",
+  "homepage": "https://groundfront-arena.pages.dev/"
+}
