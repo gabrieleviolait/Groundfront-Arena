@@ -2,7 +2,7 @@ import {SERVER_URL} from './config.js';
 import {PROTOCOL,BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=61';
 import {makeBotState,updateBot} from './bot.js?v=71';
 import {decorateArena,makeWeapon} from './visuals.js?v=72';
-import {makeOperator,equipOperator,animateOperator} from './operator.js?v=741';
+import {makeOperator,equipOperator,animateOperator} from './operator.js?v=75';
 import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=72';
 let headUntil=0,slashUntil=0;
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=74';
