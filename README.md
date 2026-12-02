@@ -98,3 +98,6 @@ Visual-only left support hand refinement: slightly higher carbine socket, should
 
 ## Alpha 0.7.20 — Open Palm Support
 First-person carbine support-hand art polish: more inward shoulder/elbow, upward palm basis, additional wrist rotation and a more relaxed finger morph in hipfire. Extra corrections fade with ADS and magazine handling; unchanged weapon contact socket, right hand, knife, third-person poses, camera and simulation. The exact visual contact is an art adjustment and needs browser review.
+
+## Alpha 0.7.21 — Straight Support Hand
+Cosmetic left first-person hipfire refinement: reduce exaggerated wrist yaw and pitch, move shoulder and elbow farther screen-right, slightly raise the visual contact, and restore a moderately closed finger morph. Extra adjustments vanish in ADS and third-person views and are blended out during magazine handling. Right hand, knife, camera and simulation unchanged. Browser visual fit still requires review.

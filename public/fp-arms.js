@@ -1,5 +1,5 @@
 import {cloneGlove} from './cc0.js?v=719';
-import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=720';
+import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=721';
 import {makeFittedKnifeHand,FITTED_WRIST} from './knife-grip-fit.js?v=718';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -76,7 +76,8 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
     if(supportTune)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(supportTune.wristPitch,supportTune.wristYaw,0,'YXZ')));
     fitQ.multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)));
    }
-   const contact=rel(T,weapon,arms,socket);
+   const visualSocket=supportTune?socket.clone().add(new T.Vector3(...supportTune.contact)):socket;
+   const contact=rel(T,weapon,arms,visualSocket);
    const fitTarget=useKnifeFit?contact:contact.sub(new T.Vector3(...(rifleFit?.socket||gloveSocket(s))).applyQuaternion(fitQ));
    target.lerp(fitTarget,blend);handQ.slerp(fitQ,blend);
   }

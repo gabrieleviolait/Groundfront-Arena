@@ -4,7 +4,7 @@ export function glovePose({side,id=0,aim=0,reloadHand=0,world=false}={}){
  const reload=clamp(reloadHand),ads=clamp(aim);
  if(id===1)return side<0?[0,.85]:[1,0];
  if(side>0)return [.68,.28];
- const openBias=world?0:.13*(1-ads);
+ const openBias=world?0:.08*(1-ads);
  const closed=(world?.64:.70-.04*ads-openBias)*(1-reload);
  return [closed,(.26+openBias)*(1-reload)+.75*reload];
 }
@@ -35,12 +35,13 @@ export function supportArmTuning({side,id=0,reloadHand=0,world=false,aim=0}={}){
  const extra=world?0:1-clamp(aim);
  // Screen-right shoulder and elbow, with a shallower wrist angle.
  return {
-  wrist:[0,.006*weight,.004*weight],
-  shoulder:[(.055*posture+.060*extra)*weight,0,0],
-  elbow:[(.009+.040*posture+.050*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.028*extra)*weight*(world?.65:1)],
+  wrist:[0,(.006-.002*extra)*weight,(.004-.002*extra)*weight],
+  shoulder:[(.055*posture+.100*extra)*weight,0,0],
+  elbow:[(.009+.040*posture+.105*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.018*extra)*weight*(world?.65:1)],
+  contact:side<0&&id===0?[.004*extra,.008*extra,.004*extra]:[0,0,0],
   // Applied in weapon-local coordinates before solving the palm contact.
-  wristPitch:side<0&&id===0?-.15*posture-.11*extra:0,
-  wristYaw:side<0&&id===0?.26*posture+.29*extra:0,
-  palmTilt:side<0&&id===0?.42-.18*extra:.42
+  wristPitch:side<0&&id===0?-.15*posture+.07*extra:0,
+  wristYaw:side<0&&id===0?.26*posture-.08*extra:0,
+  palmTilt:side<0&&id===0?.42-.12*extra:.42
  };
 }
