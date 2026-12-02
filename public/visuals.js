@@ -1,5 +1,7 @@
 import {makeKnifeArt} from './knife-art.js?v=710';
 import {makeYardSurface} from './yard-art.js?v=78';
+import {buildIndustrialSky} from './sky-industrial.js?v=712';
+import {addIndustrialBackdrop} from './industrial-backdrop.js?v=712';
 // Groundfront original procedural environment and character artwork.
 function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;}
 function texture(T,kind,seed=12){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),r=rng(seed);const base={concrete:'#85847a',asphalt:'#686961',metal:'#aaa99b',wood:'#a3987b',camo:'#797a5a'}[kind];x.fillStyle=base;x.fillRect(0,0,512,512);
@@ -35,7 +37,7 @@ export function decorateArena(T,scene,boxes){
  for(let s of [-1,1]){box(64,4,.4,wall,0,2,s*32);box(.4,4,64,wall,s*32,2,0);box(64,.13,.48,steel,0,4,s*32);box(.48,.13,64,steel,s*32,4,0);for(let n=-30;n<=30;n+=6){box(.24,4.2,.3,steel,n,2.1,s*31.75);box(.3,4.2,.24,steel,s*31.75,2.1,n);}for(let n=-28;n<30;n+=4){box(.12,.008,2,yellow,s*30.4,.01,n);box(2,.008,.12,yellow,n,.01,s*30.4);}for(let n=-28;n<=28;n+=14){cylinder(.075,7,steel,n,3.5,s*33);box(.8,.16,.28,steel,n,6.85,s*32.55);box(.55,.06,.22,white,n,6.77,s*32.55);}}
  // Outside the collision perimeter: distant warehouses, vents, tanks and industrial crane silhouettes.
  for(let s of [-1,1])for(let n=-30;n<=30;n+=14){let h=6+r()*7;box(10,h,8,wall,n,h/2,s*41);box(10.3,.28,8.3,steel,n,h,s*41);for(let j=-3;j<=3;j+=2)box(1.3,1.1,.05,glass,n+j,h*.72,s*36.98);box(1.3,1.2,1.3,steel,n,h+.6,s*41);}
- for(let s of [-1,1]){cylinder(3.2,12,steel,s*42,6,-18);cylinder(3.35,.35,trim,s*42,12,-18);cylinder(.7,21,wall,s*44,10.5,17);box(.7,19,.7,yellow,s*40,9.5,4);box(18,.45,.5,yellow,s*35,19,4);box(.06,8,.06,steel,s*30,15,4);}
+ // Simple crane beams and plain tanks replaced by the batched industrial backdrop.
  // Painted ground is one texture; only flush drain covers remain as geometry.
  for(let s of [-1,1]){for(let n=-24;n<=24;n+=8){box(.58,.018,.58,steel,s*29,.01,n);for(let j=-2;j<=2;j++)box(.045,.005,.48,dark,s*29+j*.09,.022,n);}
  for(let n=-30;n<=30;n+=6){box(.10,2.1,.10,steel,s*33.1,4.7,n);box(.10,2.1,.10,steel,n,4.7,s*33.1);}
@@ -43,8 +45,9 @@ export function decorateArena(T,scene,boxes){
  for(let y of [4.1,4.65,5.2]){box(.035,.035,62,steel,s*33.1,y,0);box(62,.035,.035,steel,0,y,s*33.1);}
  for(let n=-26;n<=26;n+=13){box(.12,5,.12,steel,s*34,2.5,n);box(.6,.12,.12,steel,s*34,4.8,n);}box(.045,.045,54,dark,s*34,4.6,0);box(.045,.045,54,dark,s*34,4.95,0);}
  for(let [m,items] of batches){let a=new T.InstancedMesh(new T.BoxGeometry(1,1,1),m,items.length);items.forEach((v,i)=>a.setMatrixAt(i,v));a.instanceMatrix.needsUpdate=true;a.castShadow=![rubber,yellow,white,dust,stain,pale].includes(m);a.receiveShadow=true;scene.add(a);}
- // Atmospheric sky dome: no external images.
- const terrain=new T.Mesh(new T.PlaneGeometry(200,200),mat(0x777765));terrain.rotation.x=-Math.PI/2;terrain.position.y=-.055;scene.add(terrain);for(let i=0;i<18;i++){const mountain=new T.Mesh(new T.ConeGeometry(12+r()*18,8+r()*18,5),mat(i%2?0x777b72:0x858980));let a=i/18*Math.PI*2;mountain.position.set(Math.cos(a)*86,-3,Math.sin(a)*86);mountain.rotation.y=r()*Math.PI;scene.add(mountain);} const sky=new T.Mesh(new T.SphereGeometry(115,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x6a8495)},bottom:{value:new T.Color(0xc8c6ae)}},vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;uniform vec3 top;uniform vec3 bottom;void main(){float h=normalize(v).y;float k=smoothstep(-.08,.75,h);gl_FragColor=vec4(mix(bottom,top,k),1.); #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }'.replace('; #include',';\n #include')}));sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
+ // Background terrain and silhouette ridges; no cone mountains or finite sky shell.
+ const terrain=new T.Mesh(new T.PlaneGeometry(230,230),mat(0x858579));terrain.rotation.x=-Math.PI/2;terrain.position.y=-.055;scene.add(terrain);
+ addIndustrialBackdrop(T,scene);buildIndustrialSky(T,scene);
 }
 function kit(T,g){let mats=new Map();const get=(color,rough=.72,metal=.12)=>{let key=[color,rough,metal].join();if(!mats.has(key))mats.set(key,new T.MeshStandardMaterial({color,roughness:rough,metalness:metal}));return mats.get(key);};
  function mesh(geo,m,x,y,z){let a=new T.Mesh(geo,m);a.position.set(x,y,z);a.castShadow=true;a.receiveShadow=true;g.add(a);return a;}

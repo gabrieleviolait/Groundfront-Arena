@@ -1,5 +1,5 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
-import {makeWeapon} from './visuals.js?v=710';
+import {makeWeapon} from './visuals.js?v=712';
 import {applyWeapon} from './cc0.js?v=711';
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=710';
 import {knifeKeyframe,knifeProgress,KNIFE_ANIMATION_MS} from './knife-pose.js?v=741';

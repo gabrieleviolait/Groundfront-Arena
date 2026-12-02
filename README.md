@@ -71,3 +71,6 @@ Original cosmetic knife model with a less blocky silhouette, satin blade shading
 
 ## Alpha 0.7.11 — Knife Asset Adapter
 Supports the supplied textured Mc_Kamushek GLB (four mesh nodes) at `public/assets/cc0/knife.glb`, normalized to the existing knife viewmodel and grip center. The asset is optional: the existing procedural knife remains active until the local binary is committed and loaded. See asset credits for redistribution terms and original hash. First/third-person animation, carbine, server and hit simulation unchanged.
+
+## Alpha 0.7.12 — Industrial Skyline
+Replaced the finite sky dome with a world-direction shader drawn at far-plane depth (no translation, no camera-attached sun sprites). Sun disk and procedural layered clouds, aligned sun lighting, brighter ambient fill, lattice cranes, tanks with ladders and railings, pipes and rooftop structures. All additional backdrop geometry remains outside the playable boundary and uses instanced material batches. Existing collision geometry, weapons, GLB knife, simulation and Worker protocol unchanged. Sky clipping is a plausible explanation for the reported polygon; browser reproduction is still needed.
