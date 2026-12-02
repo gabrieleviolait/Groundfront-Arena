@@ -24,3 +24,5 @@ test('corpse stays visible until respawn and restores upright transform',()=>{
 });
 
 test('stylized skull appears only for Death Reapers and higher streaks',()=>{for(let n=0;n<6;n++)assert.equal(hasReaperSkull(n),false);assert.equal(hasReaperSkull(6),true);assert.equal(hasReaperSkull(7),true);assert.equal(hasReaperSkull(20),true);});
+
+test('corpse settles on actual elevated surface and not inside cargo',()=>{const vec=()=>({set(...v){this.v=v;}});for(const [x,z,y,floor] of [[-8,4,1.3,1.3],[-15,8,3,3],[-15,8,3.8,3],[0,20,.8,0]]){const actor={userData:{},position:vec(),rotation:vec()};syncCorpse(actor,{hp:0,x,z,y,yaw:0},0);poseCorpse(actor,500);assert.ok(Math.abs(actor.position.v[1]-floor-.23)<1e-9);assert.equal(actor.userData.corpse.floor,floor);}});

@@ -1,6 +1,6 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
 import {gaitFoot,legAngles} from './locomotion.js?v=730';
-import {crouchPose} from './stance.js?v=730';
+import {crouchPose} from './stance.js?v=731';
 import {makeWeapon} from './visuals.js?v=725';
 import {applyWeapon} from './cc0.js?v=719';
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=723';
