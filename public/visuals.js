@@ -1,3 +1,4 @@
+import {makeKnifeArt} from './knife-art.js?v=710';
 import {makeYardSurface} from './yard-art.js?v=78';
 // Groundfront original procedural environment and character artwork.
 function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;}
@@ -80,15 +81,5 @@ export function makeSoldier(T,color){let g=new T.Group(),{box:b,ell:e,tube:c}=ki
  let arm=e(.105,.20,.108,olive,s*.26,1.34,-.065);arm.rotation.x=-.78;e(.083,.11,.16,cloth,s*.23,1.16,-.22);e(.07,.07,.09,dark,s*.19,1.17,-.34);b(.14,.07,.16,color,s*.26,1.43,-.05);}
  b(.095,.12,.49,dark,.15,1.20,-.41);b(.115,.05,.25,0x43483f,.15,1.285,-.39);b(.085,.18,.12,0x3c4139,.15,1.08,-.43).rotation.x=.12;b(.085,.08,.19,cloth,.15,1.19,-.12);b(.075,.035,.08,dark,.15,1.33,-.37);c(.025,.025,.25,0x424944,.15,1.22,-.76,Math.PI/2);g.userData.legs=legs;return g;}
 
-export function knifeGeometry(T){
- const shape=new T.Shape();shape.moveTo(-.035,0);shape.lineTo(-.035,.18);shape.quadraticCurveTo(-.022,.27,0,.33);shape.lineTo(.026,.22);shape.lineTo(.035,0);shape.closePath();
- const geo=new T.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:true,bevelThickness:.004,bevelSize:.004,bevelSegments:1,steps:1});geo.rotateX(-Math.PI/2);return geo;
-}
-export function makeKnife(T){const g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g);
- let blade=new T.Mesh(knifeGeometry(T),new T.MeshStandardMaterial({color:0xb8c1be,metalness:.48,roughness:.31}));blade.position.set(0,.015,-.09);g.add(blade);
- b(.095,.035,.038,0x30342f,0,.015,-.085);b(.057,.048,.155,0x262b26,0,.015,-.005);
- for(let j=0;j<6;j++)b(.061,.052,.009,0x40473c,0,.015,-.062+j*.021);
- b(.06,.05,.025,0x565e57,0,.015,.082);g.userData.weaponParts=g.children.slice();
- g.userData.grips={right:new T.Vector3(.022,-.018,.0),left:new T.Vector3(-.20,-.12,.08),mag:new T.Vector3()};
- const flash=new T.Group();flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
-}
+export {knifeGeometry} from './knife-art.js?v=710';
+export function makeKnife(T){return makeKnifeArt(T);}

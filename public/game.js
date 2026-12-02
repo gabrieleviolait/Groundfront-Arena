@@ -6,11 +6,11 @@ import {newStreak,advanceStreak,showStreakBanner,clearStreakBanner,syncCorpse,po
 let killStreak=newStreak();
 import {PROTOCOL,BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=61';
 import {makeBotState,updateBot} from './bot.js?v=71';
-import {decorateArena,makeWeapon} from './visuals.js?v=79';
-import {makeOperator,equipOperator,animateOperator} from './operator.js?v=79';
+import {decorateArena,makeWeapon} from './visuals.js?v=710';
+import {makeOperator,equipOperator,animateOperator} from './operator.js?v=710';
 import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=72';
 let headUntil=0,slashUntil=0;
-import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=77';
+import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=710';
 import {KNIFE_ANIMATION_MS,knifeProgress} from './knife-pose.js?v=741';
 import {poseViewmodel} from './view-pose.js?v=741';
 let fpArms,snapshotAt=0;

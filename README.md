@@ -65,3 +65,6 @@ Visual-only industrial yard overhaul: deterministic painted asphalt and loading 
 
 ## Alpha 0.7.9 — Shot Feedback
 Client-only short moving tracer streaks, small impact particles on confirmed map surfaces, brief layered muzzle flash and synthesized multi-layer gun report with local/remote attenuation and stereo panning. Bounded temporary effects and cached audio variations. No changes to hitscan simulation, weapon balance or protocol. Audio is procedural, not recorded; browser listening and visual checks remain necessary.
+
+## Alpha 0.7.10 — Blade Refinement
+Original cosmetic knife model with a less blocky silhouette, satin blade shading, rounded grip, restrained surface accents and closer right-hand visual contact. Existing upright carry, diagonal attack animation, simulation and carbine are unchanged. Visual fit requires a browser check.
