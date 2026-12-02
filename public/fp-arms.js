@@ -1,5 +1,5 @@
 import {cloneGlove} from './cc0.js?v=719';
-import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=722';
+import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=723';
 import {makeFittedKnifeHand,FITTED_WRIST} from './knife-grip-fit.js?v=718';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));

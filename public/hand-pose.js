@@ -36,8 +36,8 @@ export function supportArmTuning({side,id=0,reloadHand=0,world=false,aim=0}={}){
  // Screen-right shoulder and elbow, with a shallower wrist angle.
  return {
   wrist:[0,(.006-.002*extra)*weight,(.004+.002*extra)*weight],
-  shoulder:[(.055*posture+.120*extra)*weight,0,0],
-  elbow:[(.009+.040*posture+.130*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.012*extra)*weight*(world?.65:1)],
+  shoulder:[(.055*posture+.092*extra)*weight,0,0],
+  elbow:[(.009+.040*posture+.112*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.012*extra)*weight*(world?.65:1)],
   contact:side<0&&id===0?[.002*extra,.014*extra,.002*extra]:[0,0,0],
   // Applied in weapon-local coordinates before solving the palm contact.
   wristPitch:side<0&&id===0?-.15*posture+.065*extra:0,

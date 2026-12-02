@@ -104,3 +104,6 @@ Cosmetic left first-person hipfire refinement: reduce exaggerated wrist yaw and 
 
 ## Alpha 0.7.22 — Frontal Support Hand
 Left first-person carbine pose only. Corrected the support basis so the glove's wrist-to-palm direction points more upward and less sideways, reduced local yaw, slightly raised the visual contact and moved the forearm inward. Existing ADS, remote view, right glove, knife, simulation and reload endpoints are preserved. Visual fit needs browser review.
+
+## Alpha 0.7.23 — Left Arm Start Tune
+Only the left first-person carbine shoulder and elbow lateral offsets are adjusted slightly outward in hipfire. All hand contact, rotation, finger morphs and wrist offsets are identical to 0.7.22. The adjustment fades through ADS and reload and does not affect third-person poses, knife, right arm, camera or simulation. Browser visual review remains necessary.
