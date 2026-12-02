@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {tracerWindow,surfaceAt,shotSpatial} from '../public/shot-fx.js';
+test('short moving cosmetic tracer stays within authoritative endpoints',()=>{for(const d of [.1,4,50,75])for(let t=0;t<100;t++){const w=tracerWindow(d,t);assert.ok(w.start>=0&&w.end<=d&&w.end>=w.start&&w.end-w.start<=2.4000001);assert.ok(w.duration>=35&&w.duration<=85);}});
+test('surface classification rejects empty space and finds box faces',()=>{const boxes=[[0,0,4,4,3]];assert.equal(surfaceAt([8,1,0],boxes),null);assert.deepEqual(surfaceAt([-2,1,0],boxes).normal,[-1,0,0]);assert.deepEqual(surfaceAt([0,3,0],boxes).normal,[0,1,0]);});
+test('remote report attenuates and pans relative to listener',()=>{const near=shotSpatial([2,0,0],[0,0,0]);const far=shotSpatial([30,0,0],[0,0,0]);assert.ok(near.gain>far.gain);assert.equal(near.pan,1);assert.equal(shotSpatial([-2,0,0],[0,0,0]).pan,-1);});

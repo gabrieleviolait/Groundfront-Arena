@@ -1,5 +1,5 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
-import {makeWeapon} from './visuals.js?v=78';
+import {makeWeapon} from './visuals.js?v=79';
 import {applyWeapon} from './cc0.js?v=72';
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=77';
 import {knifeKeyframe,knifeProgress,KNIFE_ANIMATION_MS} from './knife-pose.js?v=741';
@@ -93,5 +93,5 @@ export function animateOperator(T,g,p,{dt,t,distance,reload=0}){
  u.weaponRig.position.set(readyX,readyY-.055*c.tilt,-.095+.035*shot);
  u.weaponRig.rotation.set(id===1?.27*walking:.09*(1-aim)+.24*c.tilt-shot*.055,0,id===1?-.22:-.32*c.tilt);
  if(id===1){const k=knifeKeyframe(knifeProgress(KNIFE_ANIMATION_MS-(t-u.shotAt)));u.weaponRig.position.set(.20+k.x*.67,.13+k.y*.65,-.19+k.z*.65);u.weaponRig.rotation.set(k.pitch,k.yaw,k.roll,'YXZ');}
- gun.userData.flash.visible=id===0&&t-u.shotAt<65;poseArmsForWeapon(T,u.armRoot,gun,{id,reload,aim,sprint:walking,phase:u.phase});
+ gun.userData.flash.visible=id===0&&t-u.shotAt<40;poseArmsForWeapon(T,u.armRoot,gun,{id,reload,aim,sprint:walking,phase:u.phase});
 }

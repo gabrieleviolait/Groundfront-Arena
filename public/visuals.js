@@ -69,7 +69,7 @@ export function makeWeapon(T,id){
  g.userData.grips={right:new T.Vector3(.025,-.105,-.075),left:new T.Vector3(-.015,-.043,-.49),mag:new T.Vector3(0,-.20,-.225)};
  g.userData.magazine=mag;g.userData.magRest=mag.position.clone();
  g.userData.sights={rear:new T.Vector3(0,.162,-.04),front:new T.Vector3(0,.162,-.61),back:.268};
- const flash=new T.Group();for(let i=0;i<3;i++){let a=new T.Mesh(new T.ConeGeometry(.06,.27,5),new T.MeshBasicMaterial({color:i===0?0xfff2c6:0xffad43,transparent:true,opacity:.85}));a.rotation.x=-Math.PI/2;a.rotation.z=i*Math.PI/3;a.position.z=-.10;flash.add(a);}
+ const flash=new T.Group();for(let i=0;i<4;i++){let a=new T.Mesh(new T.ConeGeometry(i===0?.025:.043,i===0?.15:.19,5),new T.MeshBasicMaterial({color:i===0?0xfff7dc:0xffb45c,transparent:true,opacity:i===0?.95:.40,depthWrite:false,blending:T.AdditiveBlending}));a.rotation.x=-Math.PI/2;a.rotation.z=i*Math.PI/3;a.position.z=-.07;flash.add(a);}
  flash.position.set(0,.025,-.91);flash.visible=false;g.add(flash);g.userData.flash=flash;return g;
 }
 export function makeSoldier(T,color){let g=new T.Group(),{box:b,ell:e,tube:c}=kit(T,g),olive=0x696d52,dark=0x343b32,cloth=0x555b49,skin=0xa39373;

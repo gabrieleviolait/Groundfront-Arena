@@ -62,3 +62,6 @@ Cosmetic upright knife carry with subtle movement bob and a 420 ms keyframed dia
 
 ## Alpha 0.7.8 — Industrial Front
 Visual-only industrial yard overhaul: deterministic painted asphalt and loading aprons, cracks and wear, warehouse roller doors and glazing, denser container ribbing, cargo markings and outer fence. Existing collision boxes, weapon rules and protocol 3 unchanged. Lobby redesign with tactical operator portrait rendered once from the actual game model (local original SVG fallback), clearer deployment actions, and existing map recon and controls. Desktop WebGL visual review remains necessary.
+
+## Alpha 0.7.9 — Shot Feedback
+Client-only short moving tracer streaks, small impact particles on confirmed map surfaces, brief layered muzzle flash and synthesized multi-layer gun report with local/remote attenuation and stereo panning. Bounded temporary effects and cached audio variations. No changes to hitscan simulation, weapon balance or protocol. Audio is procedural, not recorded; browser listening and visual checks remain necessary.
