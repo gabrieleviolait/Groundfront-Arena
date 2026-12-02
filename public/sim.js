@@ -1,6 +1,8 @@
 import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from './accuracy.js?v=724';
-export const PROTOCOL=3, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=1.65;
-export const BOXES=[[-15,-8,8,2,3],[-15,8,8,2,3],[15,-8,8,2,3],[15,8,8,2,3],[-9,-19,5,11,3.8],[9,19,5,11,3.8],[-23,0,3,13,4],[23,0,3,13,4],[0,-5,4,4,2.4],[0,9,7,3,2.4],[-8,4,2,2,1.3],[8,-4,2,2,1.3],[-23,-23,6,6,2.5],[23,23,6,6,2.5],[-5,24,7,2,2.5],[5,-24,7,2,2.5]];
+import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
+export {RAY_BOXES};
+export const PROTOCOL=4, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=1.65;
+export const BOXES=WALK_BOXES;
 export const GUNS=[{name:'CARBINE',damage:25,interval:.18,mag:30,reload:1.55,range:75},{name:'KNIFE',damage:100,interval:.55,mag:0,reload:0,range:1.8,melee:true}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)); const num=(v,d=0)=>typeof v==='number'&&Number.isFinite(v)?v:d;
 export function cleanInput(i={}){i=i&&typeof i==='object'?i:{};return {x:clamp(num(i.x),-1,1),z:clamp(num(i.z),-1,1),yaw:Math.atan2(Math.sin(num(i.yaw)),Math.cos(num(i.yaw))),pitch:clamp(num(i.pitch),-1.42,1.42),fire:i.fire===true,reload:i.reload===true,sprint:i.sprint===true,aim:i.aim===true,jump:i.jump===true,gun:i.gun===1?1:0};}
@@ -20,7 +22,7 @@ export function fire(w,p,random=Math.random){
  const o=[p.x,EYE+(p.y||0),p.z],d=spreadDirection(p.yaw,p.pitch,radius,random);
  if(!g.melee)p.bloom=shotBloom(p.bloom||0,aimed);
  let dist=g.range,target=null,part='miss';
- for(const [x,z,width,depth,h] of BOXES)dist=Math.min(dist,rayBox(o,d,[x-width/2,0,z-depth/2],[x+width/2,h,z+depth/2]));
+ for(const [x,z,width,depth,h,bottom=0] of RAY_BOXES)dist=Math.min(dist,rayBox(o,d,[x-width/2,bottom,z-depth/2],[x+width/2,h,z+depth/2]));
  for(const q of w.players.values()){
   if(q===p||q.hp<=0)continue;const y=q.y||0;
   const head=rayBox(o,d,[q.x-.155,y+1.48,q.z-.155],[q.x+.155,y+1.83,q.z+.155]);

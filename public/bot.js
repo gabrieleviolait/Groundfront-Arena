@@ -1,10 +1,10 @@
-import {BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=61';
+import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=725';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function visible(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,dy=(b.y||0)-(a.y||0),d=Math.hypot(dx,dz,dy);
   if(d<.001)return true;
-  return !BOXES.some(([x,z,w,l,h])=>rayBox([a.x,EYE+(a.y||0),a.z],[dx/d,dy/d,dz/d],[x-w/2,0,z-l/2],[x+w/2,h,z+l/2])<d);
+  return !RAY_BOXES.some(([x,z,w,l,h,bottom=0])=>rayBox([a.x,EYE+(a.y||0),a.z],[dx/d,dy/d,dz/d],[x-w/2,bottom,z-l/2],[x+w/2,h,z+l/2])<d);
 }
 const N=32,S=2;const coord=i=>-HALF+S/2+i*S;
 const valid=(x,z)=>x>=0&&z>=0&&x<N&&z<N&&!blocked(coord(x),coord(z));
@@ -13,7 +13,7 @@ export function route(a,b){
  const start=nearest(a),goal=nearest(b);if(start<0||goal<0||start===goal)return [];
  const prev=new Int32Array(N*N).fill(-1),queue=[start];prev[start]=start;
  for(let h=0;h<queue.length;h++){const i=queue[h];if(i===goal)break;const x=i%N,z=Math.floor(i/N);
- for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,j=nz*N+nx;if(!valid(nx,nz)||prev[j]>=0||blocked((coord(x)+coord(nx))/2,(coord(z)+coord(nz))/2))continue;prev[j]=i;queue.push(j);}}
+ for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,nz=z+dz,j=nz*N+nx;if(!valid(nx,nz)||prev[j]>=0||[.25,.5,.75].some(t=>blocked(coord(x)+(coord(nx)-coord(x))*t,coord(z)+(coord(nz)-coord(z))*t)))continue;prev[j]=i;queue.push(j);}}
  if(prev[goal]<0)return [];let out=[];for(let i=goal;i!==start;i=prev[i])out.push({x:coord(i%N),z:coord(Math.floor(i/N))});return out.reverse();
 }
 export function makeBotState(){return {path:[],nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,wasDead:false};}

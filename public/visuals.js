@@ -1,5 +1,7 @@
 import {makeKnifeArt} from './knife-art.js?v=710';
-import {makeYardSurface} from './yard-art.js?v=78';
+import {makeYardSurface} from './yard-art.js?v=725';
+import {SOLID_BOXES,WAREHOUSES} from './arena-layout.js?v=725';
+import {addWarehouses} from './warehouse-art.js?v=725';
 import {buildIndustrialSky} from './sky-industrial.js?v=712';
 import {addIndustrialBackdrop} from './industrial-backdrop.js?v=712';
 // Groundfront original procedural environment and character artwork.
@@ -15,7 +17,7 @@ function texture(T,kind,seed=12){const c=document.createElement('canvas');c.widt
 export function decorateArena(T,scene,boxes){
  const r=rng(23),mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.88,...extra});
  const asphalt=texture(T,'asphalt');asphalt.repeat.set(16,16);const concrete=texture(T,'concrete',7),metal=texture(T,'metal',21),wood=texture(T,'wood',32);
- const ground=mat(0xd4d0c0,{map:makeYardSurface(T,boxes),bumpMap:asphalt,bumpScale:.045}),wall=mat(0xb4b0a1,{map:concrete,bumpMap:concrete,bumpScale:.06}),steel=mat(0x424740,{metalness:.32}),trim=mat(0x303631,{metalness:.18}),paint=mat(0xaca17b),yellow=mat(0xc5a34b),white=mat(0xb9b8a6),rubber=mat(0x282b27),glass=mat(0x4e6267,{roughness:.36,metalness:.28}),dark=mat(0x252c2a),crate=mat(0x9d8c68,{map:wood,bumpMap:wood,bumpScale:.035});
+ const ground=mat(0xd4d0c0,{map:makeYardSurface(T,[...SOLID_BOXES,...WAREHOUSES.map(a=>[a.x,a.z,a.w,a.d,a.h])]),bumpMap:asphalt,bumpScale:.045}),wall=mat(0xb4b0a1,{map:concrete,bumpMap:concrete,bumpScale:.06}),steel=mat(0x424740,{metalness:.32}),trim=mat(0x303631,{metalness:.18}),paint=mat(0xaca17b),yellow=mat(0xc5a34b),white=mat(0xb9b8a6),rubber=mat(0x282b27),glass=mat(0x4e6267,{roughness:.36,metalness:.28}),dark=mat(0x252c2a),crate=mat(0x9d8c68,{map:wood,bumpMap:wood,bumpScale:.035});
  // All static box details are batched by material, not drawn as hundreds of independent meshes.
  const batches=new Map(),tmp=new T.Object3D();
  function box(w,h,d,m,x,y,z,ry=0,rz=0){if(!batches.has(m))batches.set(m,[]);tmp.position.set(x,y,z);tmp.rotation.set(0,ry,rz);tmp.scale.set(w,h,d);tmp.updateMatrix();batches.get(m).push(tmp.matrix.clone());}
@@ -23,7 +25,7 @@ export function decorateArena(T,scene,boxes){
  function sign(text,x,y,z,ry,w=1.8,h=.55){const c=document.createElement('canvas');c.width=512;c.height=160;const k=c.getContext('2d');k.fillStyle='#282d28';k.fillRect(0,0,512,160);k.strokeStyle='#a5a58b';k.lineWidth=7;k.strokeRect(5,5,502,150);k.fillStyle='#d9d4b8';k.font='bold 72px monospace';k.textAlign='center';k.textBaseline='middle';k.fillText(text,256,80);let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;let o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:t}));o.position.set(x,y,z);o.rotation.y=ry;scene.add(o);}
  let floor=new T.Mesh(new T.PlaneGeometry(66,66),ground);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
  const stain=mat(0x454239,{roughness:.98}),dust=mat(0x92816a),rust=mat(0x654333,{roughness:.92}),road=mat(0x77736a),pale=mat(0xaba18a),roof=mat(0x4c514e); const colors=[0x69745a,0x697b7d,0x87644d,0x7d8069],containers=colors.map(color=>mat(color,{map:metal,bumpMap:metal,bumpScale:.025,metalness:.12}));
- for(let i=0;i<boxes.length;i++){let [x,z,w,d,h]=boxes[i];let isBuilding=h>=3.7&&Math.min(w,d)>3,isCrate=h<1.6||w===d;
+ for(let i=0;i<SOLID_BOXES.length;i++){let [x,z,w,d,h]=SOLID_BOXES[i];let isBuilding=h>=3.7&&Math.min(w,d)>3,isCrate=h<1.6||w===d;
  let m=isBuilding?wall:isCrate?crate:containers[i%4];box(w,h,d,m,x,h/2,z);box(w+.015,.075,d+.015,steel,x,h-.035,z);
  for(let s of [-1,1]){box(w,.10,.045,trim,x,.12,z+s*d/2);box(.045,.10,d,trim,x+s*w/2,.12,z);for(let u of [-1,1])box(.13,h,.13,steel,x+s*(w/2-.07),h/2,z+u*(d/2-.07));}
  if(isCrate){for(let s of [-1,1]){box(w,.11,.035,steel,x,h*.75,z+s*d/2);box(.035,.11,d,steel,x+s*w/2,h*.75,z);box(w,.085,.025,steel,x,h*.24,z+s*d/2);for(let n=-w/2+.24;n<w/2;n+=.48)box(.025,h*.87,.019,trim,x+n,h/2,z+s*(d/2+.006));for(let n=-d/2+.24;n<d/2;n+=.48)box(.019,h*.87,.025,trim,x+s*(w/2+.006),h/2,z+n);}sign('CARGO / '+String(i+1).padStart(2,'0'),x,h*.55,z+d/2+.025,0,Math.min(w*.64,2),.28);continue;}
@@ -32,8 +34,10 @@ export function decorateArena(T,scene,boxes){
  for(let j=-d/2+.18;j<d/2-.1;j+=.31)for(let s of [-1,1])box(.032,h-.26,.045,steel,x+s*w/2,h/2,z+j);
  // The door details stay within a few centimetres of the collision hull.
  let endX=w<d;for(let s of [-1,1]){if(endX){box(.06,h*.83,.055,trim,x+w/2+.025,h/2,z+s*d*.24);box(.08,.14,.23,steel,x+w/2+.04,h*.47,z+s*d*.24);}else{box(.055,h*.83,.06,trim,x+s*w*.24,h/2,z+d/2+.025);box(.23,.14,.08,steel,x+s*w*.24,h*.47,z+d/2+.04);}}
+ for(let s of [-1,1]){if(endX){box(.045,h*.84,.045,trim,x+s*(w/2+.02),h/2,z);for(let j of [-.22,.22])box(.075,.10,.20,steel,x+s*(w/2+.028),h*.52,z+j*d);}else{box(.045,h*.84,.045,trim,x,h/2,z+s*(d/2+.02));for(let j of [-.22,.22])box(.20,.10,.075,steel,x+j*w,h*.52,z+s*(d/2+.028));}}
  for(let n=0;n<12;n++){let px=x+(r()-.5)*(w-.1),py=.22+r()*(h-.45);box(.04+r()*.12,.12+r()*.48,.012,rust,px,py,z+d/2+.026);} sign('GF-'+String(i+1).padStart(2,'0'),x,h*.72,z+d/2+.035,0,Math.min(w*.64,1.5),.38);
  }
+ addWarehouses(T,scene,box,sign,{wall,steel,trim,paint,yellow,white,glass,crate,roof});
  for(let s of [-1,1]){box(64,4,.4,wall,0,2,s*32);box(.4,4,64,wall,s*32,2,0);box(64,.13,.48,steel,0,4,s*32);box(.48,.13,64,steel,s*32,4,0);for(let n=-30;n<=30;n+=6){box(.24,4.2,.3,steel,n,2.1,s*31.75);box(.3,4.2,.24,steel,s*31.75,2.1,n);}for(let n=-28;n<30;n+=4){box(.12,.008,2,yellow,s*30.4,.01,n);box(2,.008,.12,yellow,n,.01,s*30.4);}for(let n=-28;n<=28;n+=14){cylinder(.075,7,steel,n,3.5,s*33);box(.8,.16,.28,steel,n,6.85,s*32.55);box(.55,.06,.22,white,n,6.77,s*32.55);}}
  // Outside the collision perimeter: distant warehouses, vents, tanks and industrial crane silhouettes.
  for(let s of [-1,1])for(let n=-30;n<=30;n+=14){let h=6+r()*7;box(10,h,8,wall,n,h/2,s*41);box(10.3,.28,8.3,steel,n,h,s*41);for(let j=-3;j<=3;j+=2)box(1.3,1.1,.05,glass,n+j,h*.72,s*36.98);box(1.3,1.2,1.3,steel,n,h+.6,s*41);}
