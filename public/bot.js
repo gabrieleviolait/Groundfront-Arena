@@ -1,10 +1,11 @@
-import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=728';
+import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=729';
+import {eyeHeight} from './stance.js?v=729';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function visible(a,b){
-  const dx=b.x-a.x,dz=b.z-a.z,dy=(b.y||0)-(a.y||0),d=Math.hypot(dx,dz,dy);
+  const dx=b.x-a.x,dz=b.z-a.z,dy=eyeHeight(b)-eyeHeight(a),d=Math.hypot(dx,dz,dy);
   if(d<.001)return true;
-  return !RAY_BOXES.some(([x,z,w,l,h,bottom=0])=>rayBox([a.x,EYE+(a.y||0),a.z],[dx/d,dy/d,dz/d],[x-w/2,bottom,z-l/2],[x+w/2,h,z+l/2])<d);
+  return !RAY_BOXES.some(([x,z,w,l,h,bottom=0])=>rayBox([a.x,eyeHeight(a),a.z],[dx/d,dy/d,dz/d],[x-w/2,bottom,z-l/2],[x+w/2,h,z+l/2])<d);
 }
 const N=32,S=2;const coord=i=>-HALF+S/2+i*S;
 const free=new Uint8Array(N*N);for(let z=0;z<N;z++)for(let x=0;x<N;x++)free[z*N+x]=Number(!blocked(coord(x),coord(z)));
@@ -31,7 +32,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  if(Math.abs(delta)>1.1){z=0;x=0;}
  const fire=canSee&&dist<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
  if(fire){state.burst++;if(state.burst>=3){state.burst=0;state.nextFire=world.time+.80+random()*.35;}else state.nextFire=world.time+.32+random()*.13;}
- const input=cleanInput({x:x*.72,z:z*.82,yaw,pitch:canSee?Math.atan2((target.y||0)-(bot.y||0)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.085:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:false,gun:0});
+ const input=cleanInput({x:x*.72,z:z*.82,yaw,pitch:canSee?Math.atan2(eyeHeight(target)-eyeHeight(bot)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.085:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:false,gun:0});
  let p={x:bot.x,z:bot.z};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.65;input.z=0;}
  bot.input=input;bot.lastInput=world.time;
 }

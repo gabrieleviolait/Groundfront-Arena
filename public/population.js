@@ -1,6 +1,6 @@
 // Server-owned population of fictional arena matches. No client can create bots.
-import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=728';
-import {makeBotState,updateBot} from './bot.js?v=728';
+import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=729';
+import {makeBotState,updateBot} from './bot.js?v=729';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT){
  if(!Number.isInteger(slots)||slots<2||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode),slots,botSerial:0,brains:new Map(),joinSerial:0};

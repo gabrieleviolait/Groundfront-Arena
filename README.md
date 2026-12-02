@@ -125,3 +125,6 @@ TDM ends at 35 team eliminations; FFA and local practice retain 20 personal elim
 
 ### 0.7.28 frontend deployment hotfix
 Cloudflare Pages revalidates the HTML entrypoint and key protocol modules. The client reports both protocol numbers if the deployed frontend and Worker differ. No Worker code changes; protocol remains 6. If Pages deployment is delayed, retry the production deployment in the Cloudflare dashboard and refresh the browser.
+
+## Alpha 0.7.29 — Crouch
+Hold C to crouch; release to stand. Server-owned posture lowers the fictional operator and camera, uses a shorter hitbox and slower movement, prevents jumping while crouched and preserves the knife movement ratio. Dynamic crosshair reflects fictional stance-dependent accuracy; crouched ADS retains the old exact virtual ray, standing ADS now has small spread. Third-person knees bend, ally tags follow the pose, and bot sight follows character height. Protocol 7 requires Worker redeployment. Live browser verification of pose and balance remains needed.

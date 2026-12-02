@@ -1,4 +1,5 @@
-import {RAY_BOXES,rayBox} from './sim.js?v=728';
+import {RAY_BOXES,rayBox} from './sim.js?v=729';
+import {CROUCH_DROP} from './stance.js?v=729';
 // Client-only team identification. FFA, self and opponents never get a marker.
 export function isAlly(mode,self,other){return !!(mode==='tdm'&&self&&other&&self.id!==other.id&&(self.team===0||self.team===1)&&self.team===other.team);}
 export function healthFraction(hp){return Math.max(0,Math.min(1,Number.isFinite(hp)?hp/100:0));}
@@ -8,8 +9,8 @@ export function occludedAt(origin,target,boxes=RAY_BOXES){
  const dir=delta.map(v=>v/d);
  return boxes.some(([x,z,w,l,h,bottom=0])=>rayBox(origin,dir,[x-w/2,bottom,z-l/2],[x+w/2,h,z+l/2])<d-.12);
 }
-export function allyOccluded(origin,x,y,z,boxes=RAY_BOXES){
- return [1.62,1.10,.50].some(h=>occludedAt(origin,[x,y+h,z],boxes));
+export function allyOccluded(origin,x,y,z,boxes=RAY_BOXES,drop=0){
+ return [1.62-drop,1.10-drop,.50*(1-drop/1.83)].some(h=>occludedAt(origin,[x,y+h,z],boxes));
 }
 const vertex=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 const fragment=`uniform sampler2D mask;uniform vec2 pixel;varying vec2 vUv;
@@ -54,8 +55,8 @@ export class AllyVision{
    if(!isAlly(snap.mode,self,p))continue;
    const actor=actors.get(p.id);if(!actor)continue;valid.add(p.id);
    let e=this.entries.get(p.id);if(e&&e.actor!==actor){this.remove(p.id);e=null;}e=e||this.make(p.id,actor);
-   const alive=p.hp>0,hidden=alive&&allyOccluded(origin,actor.position.x,actor.position.y,actor.position.z);
-   this.anchor.set(actor.position.x,actor.position.y+(alive?1.99:.42),actor.position.z);
+   const alive=p.hp>0,drop=CROUCH_DROP*(actor.userData.crouchBlend??Number(!!p.crouch)),hidden=alive&&allyOccluded(origin,actor.position.x,actor.position.y,actor.position.z,RAY_BOXES,drop);
+   this.anchor.set(actor.position.x,actor.position.y+(alive?1.99-drop:.42),actor.position.z);
    this.screen.copy(this.anchor).project(camera);
    const onScreen=this.screen.z>=-1&&this.screen.z<=1&&Math.abs(this.screen.x)<=1.05&&Math.abs(this.screen.y)<=1.05;
    e.tag.hidden=!onScreen;e.root.visible=hidden&&onScreen;

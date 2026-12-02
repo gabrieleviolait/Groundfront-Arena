@@ -88,3 +88,5 @@
 .round-next b{font:900 52px Consolas,monospace;color:#e5cc91;line-height:1}
 .round-track{height:4px;background:#283227;margin-top:18px}.round-track i{height:100%;display:block;background:#cdb47c;transition:width .1s linear}
 #roundStart{position:absolute;top:24%;left:50%;transform:translateX(-50%);z-index:7;color:#e5d6a5;font:400 clamp(28px,4vw,48px) Impact,Arial,sans-serif;letter-spacing:.06em;text-align:center;text-shadow:0 2px 6px #000;pointer-events:none}#roundStart small{display:block;color:#d4decf;font:12px Consolas,monospace;margin-top:8px}
+
+#stanceStatus{margin-top:5px;font-size:10px;color:#a6b0a1}#stanceStatus.crouched{color:#93e5ad} 

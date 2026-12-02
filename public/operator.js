@@ -1,4 +1,5 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
+import {crouchPose} from './stance.js?v=729';
 import {makeWeapon} from './visuals.js?v=725';
 import {applyWeapon} from './cc0.js?v=719';
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=723';
@@ -76,7 +77,7 @@ export function makeOperator(T,color){let g=new T.Group(),upper=new T.Group();up
  }
  const legs=[];for(let s of [-1,1]){const leg=new T.Group();leg.position.set(s*.102,.88,0);g.add(leg);let l=build(T,leg);
  l.limb([0,0,0],[s*.012,-.38,0],.112,.083,'cloth');l.ell(s*.012,-.38,-.045,.078,.09,.053,'dark');const shin=new T.Group();shin.position.set(s*.012,-.38,0);leg.add(shin);let lower=build(T,shin);lower.limb([0,-.02,0],[s*.002,-.34,.005],.078,.057,'cloth');lower.ell(s*.002,-.39,-.045,.073,.085,.133,'dark');lower.box(s*.002,-.468,-.045,.14,.026,.24,'dark');l.box(s*.065,-.20,.015,.079,.15,.11,'vest');l.ell(s*.015,-.20,.005,.104,.18,.094,'cloth');leg.userData.shin=shin;legs.push(leg);}
- const weaponRig=new T.Group();weaponRig.position.set(.13,.25,-.11);upper.add(weaponRig);g.userData.legs=legs;g.userData.weaponRig=weaponRig;g.userData.upper=upper;g.userData.armRoot=makeFirstPersonArms(T,{world:true,clothMap:camo(T)});upper.add(g.userData.armRoot);for(const arm of g.userData.armRoot.userData.pair)for(const part of [arm.upper,arm.lower,arm.elbow,arm.cuff])part.userData.allyOutline=true;g.userData.phase=0;g.userData.motion=0;g.userData.shotAt=-Infinity;return g;
+ const weaponRig=new T.Group();weaponRig.position.set(.13,.25,-.11);upper.add(weaponRig);g.userData.legs=legs;g.userData.weaponRig=weaponRig;g.userData.upper=upper;g.userData.armRoot=makeFirstPersonArms(T,{world:true,clothMap:camo(T)});upper.add(g.userData.armRoot);for(const arm of g.userData.armRoot.userData.pair)for(const part of [arm.upper,arm.lower,arm.elbow,arm.cuff])part.userData.allyOutline=true;g.userData.phase=0;g.userData.motion=0;g.userData.crouchBlend=0;g.userData.shotAt=-Infinity;return g;
 }
 function clear(root){for(const c of [...root.children]){c.traverse(o=>{if(o.userData.sharedAsset)return;o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});c.removeFromParent();}}
 export function equipOperator(T,g,id){if(g.userData.equipped===id)return;const root=g.userData.weaponRig;clear(root);
@@ -86,11 +87,12 @@ export function equipOperator(T,g,id){if(g.userData.equipped===id)return;const r
 export function animateOperator(T,g,p,{dt,t,distance,reload=0}){
  const u=g.userData,gun=u.weapon;if(!gun)return;const id=u.equipped,air=(p.y||0)>.05;
  const speed=Math.min(1,distance*6),smooth=1-Math.exp(-dt*12);u.motion+=(speed-u.motion)*smooth;u.phase+=dt*(id===1?10:8)*(u.motion+.1);
- const walking=air?0:u.motion;
- for(let j=0;j<u.legs.length;j++){let leg=u.legs[j],phase=u.phase+j*Math.PI;let stride=Math.sin(phase)*walking;leg.rotation.x+=(stride*.30-leg.rotation.x)*smooth;leg.userData.shin.rotation.x+=(Math.max(0,-stride)*.43-leg.userData.shin.rotation.x)*smooth;}
+ u.crouchBlend+=(Number(!!p.crouch)-u.crouchBlend)*(1-Math.exp(-dt*18));const pose=crouchPose(u.crouchBlend);
+ const walking=air?0:u.motion*(1-.65*u.crouchBlend);
+ for(let j=0;j<u.legs.length;j++){let leg=u.legs[j],phase=u.phase+j*Math.PI;let stride=Math.sin(phase)*walking;leg.position.y=.88-pose.drop;leg.rotation.x=pose.thigh+stride*.30;leg.userData.shin.rotation.x=pose.shin+Math.max(0,-stride)*.43;}
  const lean=(id===1?.13:.045)*walking,aim=p.aim&&id===0?1:0,c=reloadCurve(reload),shot=Math.max(0,1-(t-u.shotAt)/160);
  u.upper.rotation.x+=(Math.max(-.30,Math.min(.30,-p.pitch*.28+lean))-u.upper.rotation.x)*smooth;
- u.upper.position.y=1.03+Math.sin(u.phase*2)*.012*walking;
+ u.upper.position.y=1.03-pose.drop+Math.sin(u.phase*2)*.012*walking;
  const readyX=id===1?.20:.11,readyY=id===1?.10:.285+aim*.04;
  u.weaponRig.position.set(readyX,readyY-.055*c.tilt,-.095+.035*shot);
  u.weaponRig.rotation.set(id===1?.27*walking:.09*(1-aim)+.24*c.tilt-shot*.055,0,id===1?-.22:-.32*c.tilt);
