@@ -9,4 +9,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - run: node --check public/game.js && node --check public/visuals.js && node --check public/bot.js && node --check public/operator.js && node --check public/cc0.js && node --check public/fp-arms.js && node --check public/view-pose.js && node --check public/knife-pose.js
+      - run: node --check public/game.js && node --check public/visuals.js && node --check public/bot.js && node --check public/operator.js && node --check public/cc0.js && node --check public/fp-arms.js && node --check public/view-pose.js && node --check public/knife-pose.js && node --check public/yard-art.js && node --check public/lobby-preview.js && node --check public/combat-feedback.js

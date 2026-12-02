@@ -59,3 +59,6 @@ Refines only the first-person carbine hipfire support hand: moves its anchor for
 
 ## Alpha 0.7.4 — Knife Animation
 Cosmetic upright knife carry with subtle movement bob and a 420 ms keyframed diagonal screen-space attack (upper left to lower right, then return to ready). First- and third-person visuals share the animation curve and the weapon hand follows the handle. Carbine/ADS, hit detection, 100 knife damage, +25% movement speed, cooldown and protocol 3 are unchanged. Visual verification in browser remains necessary. Frontend-only deployment.
+
+## Alpha 0.7.8 — Industrial Front
+Visual-only industrial yard overhaul: deterministic painted asphalt and loading aprons, cracks and wear, warehouse roller doors and glazing, denser container ribbing, cargo markings and outer fence. Existing collision boxes, weapon rules and protocol 3 unchanged. Lobby redesign with tactical operator portrait rendered once from the actual game model (local original SVG fallback), clearer deployment actions, and existing map recon and controls. Desktop WebGL visual review remains necessary.

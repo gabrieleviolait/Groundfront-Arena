@@ -1,8 +1,10 @@
+import {makeYardSurface} from './yard-art.js?v=78';
 // Groundfront original procedural environment and character artwork.
 function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;}
 function texture(T,kind,seed=12){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),r=rng(seed);const base={concrete:'#85847a',asphalt:'#686961',metal:'#aaa99b',wood:'#a3987b',camo:'#797a5a'}[kind];x.fillStyle=base;x.fillRect(0,0,512,512);
  if(kind==='camo'){for(let i=0;i<130;i++){x.fillStyle=['#575b43','#94916c','#41483b','#77785c'][i%4];x.beginPath();let a=r()*512,b=r()*512;for(let j=0;j<7;j++){let p=j/7*Math.PI*2,l=12+r()*45;x.lineTo(a+Math.cos(p)*l,b+Math.sin(p)*l);}x.fill();}}
  for(let i=0;i<22000;i++){let g=r()<.5?0:255;x.fillStyle='rgba('+g+','+g+','+g+','+(r()*.14)+')';x.fillRect(r()*512,r()*512,1+r()*3,1+r()*3);}
+ if(kind==='concrete'){for(let i=0;i<65;i++){const a=r()*512,b=r()*512,rad=12+r()*60;let grad=x.createRadialGradient(a,b,0,a,b,rad);grad.addColorStop(0,i%2?'#45423655':'#c6c0a640');grad.addColorStop(1,'#77776800');x.fillStyle=grad;x.fillRect(a-rad,b-rad,rad*2,rad*2);}for(let i=0;i<512;i+=128){x.fillStyle='#35362f38';x.fillRect(0,i,512,2);}}
  if(kind==='metal'){for(let i=0;i<45;i++){x.fillStyle='rgba(55,40,25,.07)';x.fillRect(r()*512,r()*512,2+r()*9,20+r()*140);}for(let i=0;i<512;i+=64){x.fillStyle='#00000015';x.fillRect(i,0,2,512);}}
  if(kind==='wood'){for(let i=0;i<512;i+=64){x.fillStyle='#30271f65';x.fillRect(0,i,512,3);}for(let i=0;i<250;i++){x.fillStyle='#33271a22';x.fillRect(r()*512,r()*512,15+r()*85,1);}}
  if(kind==='concrete'||kind==='asphalt'){for(let i=0;i<35;i++){let a=r()*512,b=r()*512;x.strokeStyle='#393a3528';x.beginPath();x.moveTo(a,b);for(let j=0;j<6;j++){a+=(r()-.5)*35;b+=r()*25;x.lineTo(a,b);}x.stroke();}}
@@ -10,7 +12,7 @@ function texture(T,kind,seed=12){const c=document.createElement('canvas');c.widt
 export function decorateArena(T,scene,boxes){
  const r=rng(23),mat=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.88,...extra});
  const asphalt=texture(T,'asphalt');asphalt.repeat.set(16,16);const concrete=texture(T,'concrete',7),metal=texture(T,'metal',21),wood=texture(T,'wood',32);
- const ground=mat(0xc0c0b9,{map:asphalt,bumpMap:asphalt,bumpScale:.035}),wall=mat(0xb4b0a1,{map:concrete,bumpMap:concrete,bumpScale:.06}),steel=mat(0x424740,{metalness:.32}),trim=mat(0x303631,{metalness:.18}),paint=mat(0xaca17b),yellow=mat(0xc5a34b),white=mat(0xb9b8a6),rubber=mat(0x282b27),glass=mat(0x4e6267,{roughness:.36,metalness:.28}),dark=mat(0x252c2a),crate=mat(0x9d8c68,{map:wood,bumpMap:wood,bumpScale:.035});
+ const ground=mat(0xd4d0c0,{map:makeYardSurface(T,boxes),bumpMap:asphalt,bumpScale:.045}),wall=mat(0xb4b0a1,{map:concrete,bumpMap:concrete,bumpScale:.06}),steel=mat(0x424740,{metalness:.32}),trim=mat(0x303631,{metalness:.18}),paint=mat(0xaca17b),yellow=mat(0xc5a34b),white=mat(0xb9b8a6),rubber=mat(0x282b27),glass=mat(0x4e6267,{roughness:.36,metalness:.28}),dark=mat(0x252c2a),crate=mat(0x9d8c68,{map:wood,bumpMap:wood,bumpScale:.035});
  // All static box details are batched by material, not drawn as hundreds of independent meshes.
  const batches=new Map(),tmp=new T.Object3D();
  function box(w,h,d,m,x,y,z,ry=0,rz=0){if(!batches.has(m))batches.set(m,[]);tmp.position.set(x,y,z);tmp.rotation.set(0,ry,rz);tmp.scale.set(w,h,d);tmp.updateMatrix();batches.get(m).push(tmp.matrix.clone());}
@@ -21,10 +23,10 @@ export function decorateArena(T,scene,boxes){
  for(let i=0;i<boxes.length;i++){let [x,z,w,d,h]=boxes[i];let isBuilding=h>=3.7&&Math.min(w,d)>3,isCrate=h<1.6||w===d;
  let m=isBuilding?wall:isCrate?crate:containers[i%4];box(w,h,d,m,x,h/2,z);box(w+.015,.075,d+.015,steel,x,h-.035,z);
  for(let s of [-1,1]){box(w,.10,.045,trim,x,.12,z+s*d/2);box(.045,.10,d,trim,x+s*w/2,.12,z);for(let u of [-1,1])box(.13,h,.13,steel,x+s*(w/2-.07),h/2,z+u*(d/2-.07));}
- if(isCrate){for(let s of [-1,1]){box(w,.11,.06,steel,x,h*.75,z+s*d/2);box(.06,.11,d,steel,x+s*w/2,h*.75,z);}continue;}
- if(isBuilding){for(let k=-w/2+.5;k<w/2;k+=.85){box(.045,.018,d,roof,x+k,h+.008,z);}for(let n=0;n<6;n++){let px=x+(r()-.5)*(w-.2);box(.10+r()*.24,.22+r()*.7,.012,rust,px,h*.16+r()*h*.60,z+d/2+.021);}for(let j=-d/2+.9;j<d/2-.5;j+=2.2){box(.028,.72,1.2,dark,x+w/2+.014,h*.73,z+j);box(.035,.57,1.04,glass,x+w/2+.024,h*.73,z+j);}box(w+.04,.17,d+.04,steel,x,h-.08,z);box(w*.62,2.2,.03,trim,x,1.1,z-d/2-.015);sign('WAREHOUSE',x,h-.5,z+d/2+.026,0,Math.min(w*.8,3),.55);continue;}
- for(let j=-w/2+.25;j<w/2-.1;j+=.5)for(let s of [-1,1])box(.065,h-.25,.045,steel,x+j,h/2,z+s*d/2);
- for(let j=-d/2+.25;j<d/2-.1;j+=.5)for(let s of [-1,1])box(.045,h-.25,.065,steel,x+s*w/2,h/2,z+j);
+ if(isCrate){for(let s of [-1,1]){box(w,.11,.035,steel,x,h*.75,z+s*d/2);box(.035,.11,d,steel,x+s*w/2,h*.75,z);box(w,.085,.025,steel,x,h*.24,z+s*d/2);for(let n=-w/2+.24;n<w/2;n+=.48)box(.025,h*.87,.019,trim,x+n,h/2,z+s*(d/2+.006));for(let n=-d/2+.24;n<d/2;n+=.48)box(.019,h*.87,.025,trim,x+s*(w/2+.006),h/2,z+n);}sign('CARGO / '+String(i+1).padStart(2,'0'),x,h*.55,z+d/2+.025,0,Math.min(w*.64,2),.28);continue;}
+ if(isBuilding){for(let k=-w/2+.5;k<w/2;k+=.85){box(.045,.018,d,roof,x+k,h+.008,z);}for(let n=0;n<6;n++){let px=x+(r()-.5)*(w-.2);box(.10+r()*.24,.22+r()*.7,.012,rust,px,h*.16+r()*h*.60,z+d/2+.021);}for(let j=-d/2+.9;j<d/2-.5;j+=2.2){box(.028,.72,1.2,dark,x+w/2+.014,h*.73,z+j);box(.035,.57,1.04,glass,x+w/2+.024,h*.73,z+j);}box(w+.04,.17,d+.04,steel,x,h-.08,z);box(w*.62,2.2,.025,trim,x,1.1,z-d/2-.012);for(let j=.18;j<2.1;j+=.13)box(w*.60,.022,.018,steel,x,j,z-d/2-.027);for(let s of [-1,1]){box(.12,2.35,.04,steel,x+s*w*.32,1.18,z-d/2-.012);box(.12,.48,.025,yellow,x+s*w*.34,.28,z-d/2-.016);box(w*.72,.075,.035,steel,x,h*.59,z+s*(d/2+.013));}for(let j=-w/2+.6;j<w/2-.4;j+=1.35){box(.92,.44,.02,dark,x+j,h*.76,z+d/2+.012);box(.81,.34,.024,glass,x+j,h*.76,z+d/2+.024);box(.036,.34,.03,steel,x+j,h*.76,z+d/2+.038);}sign('WAREHOUSE',x,h-.5,z+d/2+.026,0,Math.min(w*.8,3),.55);continue;}
+ for(let j=-w/2+.18;j<w/2-.1;j+=.31)for(let s of [-1,1])box(.045,h-.26,.032,steel,x+j,h/2,z+s*d/2);
+ for(let j=-d/2+.18;j<d/2-.1;j+=.31)for(let s of [-1,1])box(.032,h-.26,.045,steel,x+s*w/2,h/2,z+j);
  // The door details stay within a few centimetres of the collision hull.
  let endX=w<d;for(let s of [-1,1]){if(endX){box(.06,h*.83,.055,trim,x+w/2+.025,h/2,z+s*d*.24);box(.08,.14,.23,steel,x+w/2+.04,h*.47,z+s*d*.24);}else{box(.055,h*.83,.06,trim,x+s*w*.24,h/2,z+d/2+.025);box(.23,.14,.08,steel,x+s*w*.24,h*.47,z+d/2+.04);}}
  for(let n=0;n<12;n++){let px=x+(r()-.5)*(w-.1),py=.22+r()*(h-.45);box(.04+r()*.12,.12+r()*.48,.012,rust,px,py,z+d/2+.026);} sign('GF-'+String(i+1).padStart(2,'0'),x,h*.72,z+d/2+.035,0,Math.min(w*.64,1.5),.38);
@@ -33,12 +35,12 @@ export function decorateArena(T,scene,boxes){
  // Outside the collision perimeter: distant warehouses, vents, tanks and industrial crane silhouettes.
  for(let s of [-1,1])for(let n=-30;n<=30;n+=14){let h=6+r()*7;box(10,h,8,wall,n,h/2,s*41);box(10.3,.28,8.3,steel,n,h,s*41);for(let j=-3;j<=3;j+=2)box(1.3,1.1,.05,glass,n+j,h*.72,s*36.98);box(1.3,1.2,1.3,steel,n,h+.6,s*41);}
  for(let s of [-1,1]){cylinder(3.2,12,steel,s*42,6,-18);cylinder(3.35,.35,trim,s*42,12,-18);cylinder(.7,21,wall,s*44,10.5,17);box(.7,19,.7,yellow,s*40,9.5,4);box(18,.45,.5,yellow,s*35,19,4);box(.06,8,.06,steel,s*30,15,4);}
- for(let n=-24;n<25;n+=4){box(.10,.008,1.6,white,0,.012,n);box(1.6,.009,.10,white,n,.013,0);}
- // Ground decals are flat and never introduce collision obstacles.
- for(let i=0;i<70;i++){let x=r()*60-30,z=r()*60-30;if(boxes.some(([a,b,w,d])=>Math.abs(x-a)<w/2+1&&Math.abs(z-b)<d/2+1))continue;box(.15+r()*.65,.006,.12+r()*.65,rubber,x,.004,z,r()*Math.PI);}
- // Weathered road patches, drains and perimeter utility lines: flat or outside playable area.
- for(let i=0;i<100;i++){let x=r()*60-30,z=r()*60-30;if(boxes.some(([a,b,w,d])=>Math.abs(x-a)<w/2+.5&&Math.abs(z-b)<d/2+.5))continue;box(.2+r()*1.1,.003,.2+r()*.75,i%3===0?dust:stain,x,.003,z,r()*Math.PI);}
- for(let s of [-1,1]){for(let n=-24;n<=24;n+=8){box(.58,.018,.58,steel,s*29,.01,n);for(let j=-2;j<=2;j++)box(.045,.005,.48,dark,s*29+j*.09,.023,n);}for(let n=-26;n<=26;n+=13){box(.12,5,.12,steel,s*34,2.5,n);box(.6,.12,.12,steel,s*34,4.8,n);}box(.045,.045,54,dark,s*34,4.6,0);box(.045,.045,54,dark,s*34,4.95,0);for(let n=-30;n<=30;n+=6){box(.14,.08,4.5,pale,n,.009,s*29.7);}}
+ // Painted ground is one texture; only flush drain covers remain as geometry.
+ for(let s of [-1,1]){for(let n=-24;n<=24;n+=8){box(.58,.018,.58,steel,s*29,.01,n);for(let j=-2;j<=2;j++)box(.045,.005,.48,dark,s*29+j*.09,.022,n);}
+ for(let n=-30;n<=30;n+=6){box(.10,2.1,.10,steel,s*33.1,4.7,n);box(.10,2.1,.10,steel,n,4.7,s*33.1);}
+ for(let n=-30;n<30;n+=.8){box(.022,1.1,.022,steel,s*33.1,4.65,n);box(.022,1.1,.022,steel,n,4.65,s*33.1);}
+ for(let y of [4.1,4.65,5.2]){box(.035,.035,62,steel,s*33.1,y,0);box(62,.035,.035,steel,0,y,s*33.1);}
+ for(let n=-26;n<=26;n+=13){box(.12,5,.12,steel,s*34,2.5,n);box(.6,.12,.12,steel,s*34,4.8,n);}box(.045,.045,54,dark,s*34,4.6,0);box(.045,.045,54,dark,s*34,4.95,0);}
  for(let [m,items] of batches){let a=new T.InstancedMesh(new T.BoxGeometry(1,1,1),m,items.length);items.forEach((v,i)=>a.setMatrixAt(i,v));a.instanceMatrix.needsUpdate=true;a.castShadow=![rubber,yellow,white,dust,stain,pale].includes(m);a.receiveShadow=true;scene.add(a);}
  // Atmospheric sky dome: no external images.
  const terrain=new T.Mesh(new T.PlaneGeometry(200,200),mat(0x777765));terrain.rotation.x=-Math.PI/2;terrain.position.y=-.055;scene.add(terrain);for(let i=0;i<18;i++){const mountain=new T.Mesh(new T.ConeGeometry(12+r()*18,8+r()*18,5),mat(i%2?0x777b72:0x858980));let a=i/18*Math.PI*2;mountain.position.set(Math.cos(a)*86,-3,Math.sin(a)*86);mountain.rotation.y=r()*Math.PI;scene.add(mountain);} const sky=new T.Mesh(new T.SphereGeometry(115,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{top:{value:new T.Color(0x6a8495)},bottom:{value:new T.Color(0xc8c6ae)}},vertexShader:'varying vec3 v; void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;uniform vec3 top;uniform vec3 bottom;void main(){float h=normalize(v).y;float k=smoothstep(-.08,.75,h);gl_FragColor=vec4(mix(bottom,top,k),1.); #include <tonemapping_fragment>\n #include <colorspace_fragment>\n }'.replace('; #include',';\n #include')}));sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
