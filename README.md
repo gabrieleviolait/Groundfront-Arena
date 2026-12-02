@@ -5,9 +5,9 @@
 **[Play online](https://groundfront-arena.pages.dev/) · [Gioca online](https://groundfront-arena.pages.dev/)**
 
 
-Browser-based 3D FPS, human-only online PvP and separate local bot practice. Inspired by classic arena shooters and the multiplayer architecture of [Starfront Arena](https://github.com/gabrieleviolait/starfront-arena). Original procedural assets. Project by [Gabriele Viola](https://www.gabrieleviola.it/).
+Browser-based 3D FPS, hybrid human/bot online PvP and separate local bot practice. Inspired by classic arena shooters and the multiplayer architecture of [Starfront Arena](https://github.com/gabrieleviolait/starfront-arena). Original procedural assets. Project by [Gabriele Viola](https://www.gabrieleviola.it/).
 
-Alpha 0.2: Team Deathmatch and Free-for-All, four rooms per mode, up to 16 players per room, no bots online. Online requires at least two players; practice is local 1v1. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.
+Current alpha: Team Deathmatch and Free-for-All, four rooms per mode, 16 occupied slots per active online room. Bots fill vacant slots and are replaced by humans; practice is local 1v1. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.
 
 ## Local development
 Node.js 22+; run `npm install` and `npm test`. In one terminal run `npm run server` (port 8787), and in another run `npm run dev` (port 8788). Open http://localhost:8788 in two browsers, join the same room and mode.
@@ -25,7 +25,7 @@ Alternatively, for a Direct Upload Pages project, create it with `npx wrangler p
 
 Both production URLs are expected, not verified until deployed. Monitor free-tier quotas. Live multiplayer, GPU compatibility and latency require testing.
 
-Controls: WASD, mouse (click to capture), left click to fire, Shift sprint, R reload, 1/2 weapon, Tab scoreboard, Esc release mouse. Desktop first. No accounts, online bots or persistent ranking. The pinned Three.js client module is loaded from jsDelivr. The early alpha is not production-grade anti-cheat.
+Controls: WASD, mouse (click to capture), left click to fire, Shift sprint, R reload, 1/2 weapon, Tab scoreboard, Esc release mouse. Desktop first. No accounts or persistent ranking. The pinned Three.js client module is loaded from jsDelivr. The early alpha is not production-grade anti-cheat.
 
 ## Alpha 0.2 — Tactical update
 Military-style briefing and HUD, procedural environment and soldier/weapon models, mouse sensitivity, sprint FOV, recoil, muzzle flash, footsteps, hit/damage feedback, team-only minimap, client movement prediction with server reconciliation. Practice is a separate local 1v1 simulation using the same game rules and map; the bot routes around obstacles and checks line of sight. After 12 seconds alone online the client offers an optional switch to practice. Esc pauses local simulation. Online remains human-only and protocol 1; no Worker redeploy required for this client update. The Three.js module is still loaded from CDN, so initial practice loading requires internet access. No real armor system; HUD displays spawn protection only. Actual GPU/browser performance and balance need live testing.
@@ -113,3 +113,6 @@ Fictional gameplay spread in hipfire, extra spread while moving/airborne and dur
 
 ## Alpha 0.7.25 — Open Warehouses
 Two existing warehouse footprints become traversable buildings with open loading doors at both ends, roof, structural walls, internal cargo racks, lighting and floor markings. Shared layout drives collision, sight queries, shot impact visuals and minimap; roofs and lintels are elevated volumes, not floor obstacles. Practice pathfinding uses the updated geometry. Other containers gain detail and the yard surface is refined. Protocol 4 deliberately rejects outdated clients/servers to avoid mismatched map collision. Deploy the Worker with `npm run deploy:server` after pulling main. Actual WebGL appearance and performance still need browser playtesting.
+
+## Alpha 0.7.26 — Hybrid Arena
+Starfront-inspired server-owned 16-slot population: the first human starts a match filled with bots, real entrants replace bots in the least populated human team, departures restore bots, and the newest human is reassigned only if a departure makes human team counts differ by more than one (respawn, personal kills/deaths retained). Team scores remain unchanged by roster updates. FFA uses the same slot replacement without team balancing. Empty rooms stop simulation and clear their bots. Automatic room selection prefers populated rooms, manual channels remain available. Bot navigation uses cached static graph edges. HUD and scoreboard distinguish humans and AI; local practice stays 1v1. Protocol 5 requires redeploying the Worker. Load and real multiplayer behavior need live verification.

@@ -60,3 +60,5 @@
 #cross.aimed{--arm:4px}#cross.aimed i{background:#e8efd9}
 #cross.blade{--arm:4px}#cross.hit i{background:#ffdf8b}
 #accuracyStatus{font-size:10px;color:#d9bd82;margin:4px 0}
+
+#population{color:#d2c49b;font-size:10px;letter-spacing:.04em}

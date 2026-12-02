@@ -1,6 +1,6 @@
 {
   "name": "groundfront-arena",
-  "version": "0.7.25",
+  "version": "0.7.26",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,6 +14,6 @@
   "devDependencies": {
     "wrangler": "^4.0.0"
   },
-  "description": "Browser-based tactical FPS, human-only online PvP and separate local bot practice.",
+  "description": "Browser-based tactical FPS with hybrid online PvP and AI, plus local practice.",
   "homepage": "https://groundfront-arena.pages.dev/"
 }
