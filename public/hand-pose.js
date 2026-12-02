@@ -4,8 +4,9 @@ export function glovePose({side,id=0,aim=0,reloadHand=0,world=false}={}){
  const reload=clamp(reloadHand),ads=clamp(aim);
  if(id===1)return side<0?[0,.85]:[1,0];
  if(side>0)return [.68,.28];
- const closed=(world?.64:.70-.04*ads)*(1-reload);
- return [closed,.26*(1-reload)+.75*reload];
+ const openBias=world?0:.13*(1-ads);
+ const closed=(world?.64:.70-.04*ads-openBias)*(1-reload);
+ return [closed,(.26+openBias)*(1-reload)+.75*reload];
 }
 
 // Mesh-local center of the curled finger aperture, estimated from the GLB.
@@ -31,13 +32,15 @@ export function rifleGloveFit({side,reloadHand=0,railWidth=.056,railHeight=.065,
 export function supportArmTuning({side,id=0,reloadHand=0,world=false,aim=0}={}){
  const weight=side<0&&id===0?gripBlend(reloadHand):0;
  const posture=world?.40:1-.72*clamp(aim);
+ const extra=world?0:1-clamp(aim);
  // Screen-right shoulder and elbow, with a shallower wrist angle.
  return {
   wrist:[0,.006*weight,.004*weight],
-  shoulder:[.055*weight*posture,0,0],
-  elbow:[(.009+.040*posture)*weight,.012*weight*(world?.65:1),(.018+.028*posture)*weight*(world?.65:1)],
+  shoulder:[(.055*posture+.060*extra)*weight,0,0],
+  elbow:[(.009+.040*posture+.050*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.028*extra)*weight*(world?.65:1)],
   // Applied in weapon-local coordinates before solving the palm contact.
-  wristPitch:side<0&&id===0?-.15*posture:0,
-  wristYaw:side<0&&id===0?.26*posture:0
+  wristPitch:side<0&&id===0?-.15*posture-.11*extra:0,
+  wristYaw:side<0&&id===0?.26*posture+.29*extra:0,
+  palmTilt:side<0&&id===0?.42-.18*extra:.42
  };
 }

@@ -1,5 +1,5 @@
 import {cloneGlove} from './cc0.js?v=719';
-import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=719';
+import {glovePose,gloveSocket,gripBlend,rifleGloveFit,supportArmTuning} from './hand-pose.js?v=720';
 import {makeFittedKnifeHand,FITTED_WRIST} from './knife-grip-fit.js?v=718';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -71,7 +71,8 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
    const fitQ=q.clone();
    if(id===1)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)));
    else if(!isRight){
-    const x=new T.Vector3(-.42,.907,0).normalize(),y=new T.Vector3(0,0,-1),z=new T.Vector3().crossVectors(x,y).normalize();
+    const tilt=supportTune?.palmTilt??.42;
+    const x=new T.Vector3(-tilt,Math.sqrt(1-tilt*tilt),0).normalize(),y=new T.Vector3(0,0,-1),z=new T.Vector3().crossVectors(x,y).normalize();
     if(supportTune)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(supportTune.wristPitch,supportTune.wristYaw,0,'YXZ')));
     fitQ.multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)));
    }

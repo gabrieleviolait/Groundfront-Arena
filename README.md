@@ -95,3 +95,6 @@ Refines only the dedicated knife hand mesh: smoothly blends the lower finger reg
 
 ## Alpha 0.7.19 — Support Wrist
 Visual-only left support hand refinement: slightly higher carbine socket, shoulder/elbow shifted inward in the first-person view, and a small weapon-local wrist rotation before recomputing the palm contact. Reduced posture correction in ADS and third person; shoulder/elbow corrections fade during magazine handling. Right hand, knife, weapon camera and simulation unchanged. Browser visual fit remains to be verified.
+
+## Alpha 0.7.20 — Open Palm Support
+First-person carbine support-hand art polish: more inward shoulder/elbow, upward palm basis, additional wrist rotation and a more relaxed finger morph in hipfire. Extra corrections fade with ADS and magazine handling; unchanged weapon contact socket, right hand, knife, third-person poses, camera and simulation. The exact visual contact is an art adjustment and needs browser review.
