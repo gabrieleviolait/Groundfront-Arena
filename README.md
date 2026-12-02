@@ -101,3 +101,6 @@ First-person carbine support-hand art polish: more inward shoulder/elbow, upward
 
 ## Alpha 0.7.21 — Straight Support Hand
 Cosmetic left first-person hipfire refinement: reduce exaggerated wrist yaw and pitch, move shoulder and elbow farther screen-right, slightly raise the visual contact, and restore a moderately closed finger morph. Extra adjustments vanish in ADS and third-person views and are blended out during magazine handling. Right hand, knife, camera and simulation unchanged. Browser visual fit still requires review.
+
+## Alpha 0.7.22 — Frontal Support Hand
+Left first-person carbine pose only. Corrected the support basis so the glove's wrist-to-palm direction points more upward and less sideways, reduced local yaw, slightly raised the visual contact and moved the forearm inward. Existing ADS, remote view, right glove, knife, simulation and reload endpoints are preserved. Visual fit needs browser review.

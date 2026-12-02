@@ -35,13 +35,15 @@ export function supportArmTuning({side,id=0,reloadHand=0,world=false,aim=0}={}){
  const extra=world?0:1-clamp(aim);
  // Screen-right shoulder and elbow, with a shallower wrist angle.
  return {
-  wrist:[0,(.006-.002*extra)*weight,(.004-.002*extra)*weight],
-  shoulder:[(.055*posture+.100*extra)*weight,0,0],
-  elbow:[(.009+.040*posture+.105*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.018*extra)*weight*(world?.65:1)],
-  contact:side<0&&id===0?[.004*extra,.008*extra,.004*extra]:[0,0,0],
+  wrist:[0,(.006-.002*extra)*weight,(.004+.002*extra)*weight],
+  shoulder:[(.055*posture+.120*extra)*weight,0,0],
+  elbow:[(.009+.040*posture+.130*extra)*weight,.012*weight*(world?.65:1),(.018+.028*posture+.012*extra)*weight*(world?.65:1)],
+  contact:side<0&&id===0?[.002*extra,.014*extra,.002*extra]:[0,0,0],
   // Applied in weapon-local coordinates before solving the palm contact.
-  wristPitch:side<0&&id===0?-.15*posture+.07*extra:0,
-  wristYaw:side<0&&id===0?.26*posture-.08*extra:0,
-  palmTilt:side<0&&id===0?.42-.12*extra:.42
+  wristPitch:side<0&&id===0?-.15*posture+.065*extra:0,
+  wristYaw:side<0&&id===0?.26*posture-.18*extra:0,
+  // In the existing basis, a larger tilt turns the glove's wrist-to-palm
+  // axis upward rather than sideways. Keep ADS and remote basis unchanged.
+  palmTilt:side<0&&id===0?.42+.36*extra:.42
  };
 }
