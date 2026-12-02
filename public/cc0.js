@@ -4,7 +4,7 @@ const models={};let cloneRig=null,loading=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export function loadAssets(T){if(loading)return loading;loading=(async()=>{
  try{const mods=await Promise.race([Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js')]),sleep(4500).then(()=>null)]);if(!mods)return;const loader=new mods[0].GLTFLoader();cloneRig=mods[1].clone;
- const tasks=Object.entries({carbine:new URL('carbine.glb',base).href,tank:new URL('tank.glb',base).href}).map(async ([name,url])=>{try{let asset=await loader.loadAsync(url);if(asset?.scene)models[name]=asset;}catch(e){console.warn('Groundfront asset fallback:',name,e);}});
+ const tasks=Object.entries({carbine:new URL('carbine.glb',base).href,tank:new URL('tank.glb',base).href,knife:new URL('knife.glb?v=711',base).href}).map(async ([name,url])=>{try{let asset=await loader.loadAsync(url);if(asset?.scene){if(name==='knife')asset.scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=false;m.opacity=1;m.alphaTest=0;m.depthWrite=true;m.needsUpdate=true;}});models[name]=asset;}}catch(e){console.warn('Groundfront asset fallback:',name,e);}});
  await Promise.race([Promise.allSettled(tasks),sleep(6500)]);
  }catch(e){console.warn('Groundfront procedural fallback',e);}
 })();return loading;}
@@ -12,7 +12,7 @@ function instance(name){if(!models[name]||!cloneRig)return null;const root=clone
 function bounds(T,o){o.updateMatrixWorld(true);return new T.Box3().setFromObject(o);}
 function validBox(b){return !b.isEmpty()&&[b.min.x,b.min.y,b.min.z,b.max.x,b.max.y,b.max.z].every(Number.isFinite);}
 function bonePos(T,o,n){const b=o.getObjectByName(n);return b?b.getWorldPosition(new T.Vector3()):null;}
-export function applyWeapon(T,group,id){if(id===1)return false;const model=instance('carbine');if(!model)return false;const pivot=new T.Group();pivot.add(model);try{
+export function applyWeapon(T,group,id){if(id===1)return applyImportedKnife(T,group);const model=instance('carbine');if(!model)return false;const pivot=new T.Group();pivot.add(model);try{
  let box=bounds(T,pivot);if(!validBox(box))return false;
  let size=box.getSize(new T.Vector3()),center=box.getCenter(new T.Vector3()),muzzle=bonePos(T,model,'Attach_Muzzle');
  if(muzzle){let d=muzzle.clone().sub(center);if(Math.hypot(d.x,d.z)>.001)pivot.rotation.y=Math.atan2(d.x,-d.z);}else if(size.x>size.z)pivot.rotation.y=Math.PI/2;
@@ -35,3 +35,23 @@ export function applyWeapon(T,group,id){if(id===1)return false;const model=insta
 export function addIndustrialAssets(T,scene){for(const x of [-43,43]){const m=instance('tank');if(!m)continue;const b=bounds(T,m),size=b.getSize(new T.Vector3());if(!validBox(b)||size.y<.001)continue;m.scale.multiplyScalar(7/size.y);const bb=bounds(T,m),c=bb.getCenter(new T.Vector3());m.position.set(x-c.x,-bb.min.y,27-c.z);scene.add(m);}}
 let stepIndex=0,stepBuffers=null,stepLoading=null;
 export function playStep(ctx){if(!stepLoading){stepLoading=Promise.all(['step-l.ogg','step-r.ogg'].map(async name=>{const r=await fetch(new URL(name,base));if(!r.ok)throw Error('step HTTP '+r.status);return ctx.decodeAudioData(await r.arrayBuffer());})).then(x=>stepBuffers=x).catch(()=>{});}if(!stepBuffers)return false;try{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=stepBuffers[stepIndex++%stepBuffers.length];s.playbackRate=.92+Math.random()*.16;g.gain.value=.20;s.connect(g).connect(ctx.destination);s.start();return true;}catch{return false;}}
+
+ // Specific adapter for the supplied four-mesh knife.glb. The model's long
+ // axis is +X, face width +Y. Convert it to the existing viewmodel axes.
+export function applyImportedKnife(T,group){
+ const model=instance('knife');if(!model)return false;
+ try{
+  const handle=model.getObjectByName('Sphere'),blade=model.getObjectByName('Cube');
+  if(!handle||!blade)return false;
+  const pivot=new T.Group();pivot.add(model);
+  pivot.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0,0,-1),new T.Vector3(1,0,0),new T.Vector3(0,-1,0)));
+  let hull=bounds(T,pivot),size=hull.getSize(new T.Vector3());if(!validBox(hull)||size.z<.001)return false;
+  pivot.scale.setScalar(.40/size.z);pivot.updateMatrixWorld(true);
+  const gripBox=bounds(T,handle),bladeBox=bounds(T,blade);if(!validBox(gripBox)||!validBox(bladeBox))return false;
+  const center=gripBox.getCenter(new T.Vector3()),tip=bladeBox.getCenter(new T.Vector3());if(tip.z>=center.z)return false;
+  pivot.position.set(-center.x,.012-center.y,-center.z);pivot.updateMatrixWorld(true);
+  for(const part of group.userData.weaponParts||[])part.visible=false;
+  group.add(pivot);group.userData.grips.right.set(.012,-.014,0);
+  group.userData.importedKnife=true;return true;
+ }catch(e){console.warn('Knife alignment fallback',e);return false;}
+}

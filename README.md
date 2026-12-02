@@ -68,3 +68,6 @@ Client-only short moving tracer streaks, small impact particles on confirmed map
 
 ## Alpha 0.7.10 — Blade Refinement
 Original cosmetic knife model with a less blocky silhouette, satin blade shading, rounded grip, restrained surface accents and closer right-hand visual contact. Existing upright carry, diagonal attack animation, simulation and carbine are unchanged. Visual fit requires a browser check.
+
+## Alpha 0.7.11 — Knife Asset Adapter
+Supports the supplied textured Mc_Kamushek GLB (four mesh nodes) at `public/assets/cc0/knife.glb`, normalized to the existing knife viewmodel and grip center. The asset is optional: the existing procedural knife remains active until the local binary is committed and loaded. See asset credits for redistribution terms and original hash. First/third-person animation, carbine, server and hit simulation unchanged.
