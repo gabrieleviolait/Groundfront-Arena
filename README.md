@@ -80,3 +80,6 @@ Adds an optional adapted CC0 anatomical hand mesh pair, closed/relaxed finger mo
 
 ## Alpha 0.7.14 — Hand Alignment
 Anatomical glove meshes use model-space visual sockets rather than legacy procedural palm origins. Right glove is centered closer to the imported carbine and knife handles, left glove uses a dedicated upward-facing support orientation. Stronger closed morph weights, shared first/third-person visual alignment and blended return to the existing magazine pose. Original meshes, ADS camera, reload timing, knife animation, simulation and Worker unchanged. Exact visual fit remains subject to browser review.
+
+## Alpha 0.7.15 — Knife Grip Fit
+Dedicated cosmetic right-hand mesh for the imported knife. Bakes the source relaxed/closed morph blend, aligns the palm around the handle, and applies small local clearance corrections calibrated to the shipped GLB. The geometry is cached and scales with the third-person model. Wrist endpoint follows the adapted mesh; switching weapons restores the original anatomical glove. A triangle-projection regression test checks clearance against the measured handle envelope. No asset replacement or gameplay changes. Browser visual fit still needs review.
