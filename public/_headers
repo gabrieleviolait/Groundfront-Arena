@@ -1,0 +1,10 @@
+/
+  Cache-Control: no-cache, must-revalidate
+/index.html
+  Cache-Control: no-cache, must-revalidate
+/game.js
+  Cache-Control: no-cache, must-revalidate
+/sim.js
+  Cache-Control: no-cache, must-revalidate
+/config.js
+  Cache-Control: no-cache, must-revalidate

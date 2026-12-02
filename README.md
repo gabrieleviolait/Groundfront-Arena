@@ -122,3 +122,6 @@ TDM teammates (human and AI) receive green overhead name and health indicators, 
 
 ## Alpha 0.7.28 — Round Cycle
 TDM ends at 35 team eliminations; FFA and local practice retain 20 personal eliminations. All modes also end after 480 seconds, whichever condition is reached first. Server freezes results, sends an 8-second intermission countdown, and automatically begins the next round with reset timer, score, HP, ammunition, spawns and AI state. No reconnect or reload needed; pointer lock is retained unless explicitly released. Protocol 6 requires Worker deployment. Browser and live multiplayer validation remain necessary.
+
+### 0.7.28 frontend deployment hotfix
+Cloudflare Pages revalidates the HTML entrypoint and key protocol modules. The client reports both protocol numbers if the deployed frontend and Worker differ. No Worker code changes; protocol remains 6. If Pages deployment is delayed, retry the production deployment in the Cloudflare dashboard and refresh the browser.
