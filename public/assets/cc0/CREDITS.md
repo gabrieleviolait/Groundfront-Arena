@@ -11,3 +11,6 @@ Alpha 0.6: Toon Shooter soldier and Full Pistol no longer loaded. The new operat
 
 ## Optional imported knife (0.7.11)
 - Mc_Kamushek, [Knife | 3D Asset FREE](https://mc-kamushek.itch.io/knife-3d-asset-free). Author's page tags the asset CC0 and states free personal/commercial use; the page also asks readers to check included license terms. The supplied GLB contains no embedded license metadata. Verify redistribution terms before committing the binary to the public repository. Local expected filename: `knife.glb`. Original supplied GLB SHA-256: `64c7b9eb1d68198a51538e23fddb34eac447c5c2b41f09263576758c06ff9e6c`. Procedural fallback remains available if missing or invalid.
+
+## Anatomical gloves (0.7.13)
+- para / MakeHuman, [FPS arms (rigged only)](https://opengameart.org/content/fps-arms-rigged-only), CC0 as indicated by the author's source page. Adapted from the user-supplied original FBX: selected left/right hand mesh topology and baked source joint skinning into two visual morph targets, original dark glove material instead of bare skin texture. Expected local file `groundfront-gloves.glb`, SHA-256 `2b59215790a7daf595dd5398ad77a16bdd89bddcf5684f4c872d7c6a9aab0cf9`. If absent, the procedural fallback remains active.

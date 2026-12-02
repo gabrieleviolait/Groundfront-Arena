@@ -74,3 +74,6 @@ Supports the supplied textured Mc_Kamushek GLB (four mesh nodes) at `public/asse
 
 ## Alpha 0.7.12 — Industrial Skyline
 Replaced the finite sky dome with a world-direction shader drawn at far-plane depth (no translation, no camera-attached sun sprites). Sun disk and procedural layered clouds, aligned sun lighting, brighter ambient fill, lattice cranes, tanks with ladders and railings, pipes and rooftop structures. All additional backdrop geometry remains outside the playable boundary and uses instanced material batches. Existing collision geometry, weapons, GLB knife, simulation and Worker protocol unchanged. Sky clipping is a plausible explanation for the reported polygon; browser reproduction is still needed.
+
+## Alpha 0.7.13 — Anatomical Hands
+Adds an optional adapted CC0 anatomical hand mesh pair, closed/relaxed finger morphs and wrist alignment for the existing animation rig. The asset uses original FBX hand topology and baked skinning; not a full replacement skeleton. Improved sleeve silhouette and third-person equipment details. Gameplay, weapon poses and reload timing unchanged. To activate the new meshes, add `public/assets/cc0/groundfront-gloves.glb`; otherwise fallback hands remain active. Browser fit verification still needed.

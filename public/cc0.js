@@ -4,7 +4,7 @@ const models={};let cloneRig=null,loading=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export function loadAssets(T){if(loading)return loading;loading=(async()=>{
  try{const mods=await Promise.race([Promise.all([import('three/addons/loaders/GLTFLoader.js'),import('three/addons/utils/SkeletonUtils.js')]),sleep(4500).then(()=>null)]);if(!mods)return;const loader=new mods[0].GLTFLoader();cloneRig=mods[1].clone;
- const tasks=Object.entries({carbine:new URL('carbine.glb',base).href,tank:new URL('tank.glb',base).href,knife:new URL('knife.glb?v=711',base).href}).map(async ([name,url])=>{try{let asset=await loader.loadAsync(url);if(asset?.scene){if(name==='knife')asset.scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=false;m.opacity=1;m.alphaTest=0;m.depthWrite=true;m.needsUpdate=true;}});models[name]=asset;}}catch(e){console.warn('Groundfront asset fallback:',name,e);}});
+ const tasks=Object.entries({carbine:new URL('carbine.glb',base).href,tank:new URL('tank.glb',base).href,knife:new URL('knife.glb?v=711',base).href,gloves:new URL('groundfront-gloves.glb?v=713',base).href}).map(async ([name,url])=>{try{let asset=await loader.loadAsync(url);if(asset?.scene){if(name==='knife')asset.scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){m.transparent=false;m.opacity=1;m.alphaTest=0;m.depthWrite=true;m.needsUpdate=true;}});models[name]=asset;}}catch(e){console.warn('Groundfront asset fallback:',name,e);}});
  await Promise.race([Promise.allSettled(tasks),sleep(6500)]);
  }catch(e){console.warn('Groundfront procedural fallback',e);}
 })();return loading;}
@@ -54,4 +54,12 @@ export function applyImportedKnife(T,group){
   group.add(pivot);group.userData.grips.right.set(.012,-.014,0);
   group.userData.importedKnife=true;return true;
  }catch(e){console.warn('Knife alignment fallback',e);return false;}
+}
+
+ // Adapted source hand meshes, shared geometry/material; independent morph weights.
+export function cloneGlove(side){
+ const src=models.gloves?.scene?.getObjectByName(side<0?'Glove_L':'Glove_R');
+ if(!src?.isMesh||src.morphTargetInfluences?.length!==2)return null;
+ const mesh=src.clone();mesh.userData.sharedAsset=true;mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
+ mesh.morphTargetInfluences=[0,0];return mesh;
 }

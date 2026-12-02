@@ -1,7 +1,7 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
 import {makeWeapon} from './visuals.js?v=712';
-import {applyWeapon} from './cc0.js?v=711';
-import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=710';
+import {applyWeapon} from './cc0.js?v=713';
+import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=713';
 import {knifeKeyframe,knifeProgress,KNIFE_ANIMATION_MS} from './knife-pose.js?v=741';
 let clothTexture;
 function camo(T){if(clothTexture)return clothTexture;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let seed=917;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;x.fillStyle='#777b60';x.fillRect(0,0,256,256);for(let i=0;i<110;i++){x.fillStyle=['#505741','#9a9272','#3f493e','#656a50'][i%4];let a=rand()*256,b=rand()*256;x.beginPath();for(let j=0;j<9;j++){let t=j/9*Math.PI*2,r=8+rand()*18;x.lineTo(a+Math.cos(t)*r,b+Math.sin(t)*r);}x.closePath();x.fill();}for(let i=0;i<7500;i++){x.fillStyle=rand()<.5?'#00000012':'#ffffff12';x.fillRect(rand()*256,rand()*256,1,1);}clothTexture=new T.CanvasTexture(c);clothTexture.colorSpace=T.SRGBColorSpace;return clothTexture;}
@@ -35,7 +35,8 @@ export function makeOperator(T,color){let g=new T.Group(),upper=new T.Group();up
  rounded(0,.321,-.170,.228,.085,.023,.012,web);
  rounded(0,.255,.121,.275,.267,.082,.026,'vest');
  for(let s of [-1,1]){
-  ell(s*.192,.369,.014,.078,.09,.085,'cloth');
+  ell(s*.192,.369,.014,.073,.082,.080,'cloth');
+  const shoulderPad=rounded(s*.201,.385,-.028,.105,.095,.074,.022,'vest');shoulderPad.rotation.z=-s*.18;
   const strap=rounded(s*.115,.354,-.123,.044,.185,.032,.009,edge);strap.rotation.z=s*.16;
   rounded(s*.173,.09,.039,.079,.13,.105,.013,'vest');
   rounded(s*.249,.378,.015,.015,.057,.073,.006,new T.MeshStandardMaterial({color,roughness:.96}));
@@ -45,7 +46,7 @@ export function makeOperator(T,color){let g=new T.Group(),upper=new T.Group();up
   rounded(j*.092,.21,-.202,.078,.036,.027,.008,edge);
   rounded(j*.092,.17,-.223,.012,.08,.008,.003,web);
  }
- for(let j=0;j<3;j++)rounded(0,.258+j*.021,-.177,.22,.009,.012,.003,web);
+ for(let j=0;j<3;j++){rounded(0,.258+j*.021,-.177,.22,.009,.012,.003,web);for(let k=-2;k<=2;k++)rounded(k*.042,.258+j*.021,-.184,.006,.014,.006,.002,edge);}
  rounded(-.132,.29,-.163,.057,.103,.059,.01,'dark');
  limb([-.132,.335,-.163],[-.139,.47,-.15],.005,.003,'dark');
  rounded(0,.25,.175,.245,.31,.135,.033,'vest');
@@ -67,6 +68,7 @@ export function makeOperator(T,color){let g=new T.Group(),upper=new T.Group();up
  helmet.position.set(0,.656,.009);helmet.scale.set(.108,.132,.122);helmet.castShadow=helmet.receiveShadow=true;upper.add(helmet);
  const rim=new T.Mesh(new T.TorusGeometry(1,.044,6,36),mats.helmet);rim.rotation.x=Math.PI/2;rim.scale.set(.108,.122,.11);rim.position.set(0,.644,.009);rim.castShadow=rim.receiveShadow=true;upper.add(rim);
  rounded(0,.696,-.104,.057,.034,.027,.006,'dark');
+ for(const s of [-1,1]){rounded(s*.091,.699,.038,.019,.036,.053,.006,edge);rounded(s*.089,.624,.026,.008,.035,.038,.003,'dark');}
  for(let s of [-1,1]){
   rounded(s*.104,.672,.02,.017,.024,.092,.006,'dark');
   ell(s*.092,.608,.016,.024,.044,.036,'dark');
