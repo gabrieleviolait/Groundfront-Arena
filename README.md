@@ -128,3 +128,6 @@ Cloudflare Pages revalidates the HTML entrypoint and key protocol modules. The c
 
 ## Alpha 0.7.29 — Crouch
 Hold C to crouch; release to stand. Server-owned posture lowers the fictional operator and camera, uses a shorter hitbox and slower movement, prevents jumping while crouched and preserves the knife movement ratio. Dynamic crosshair reflects fictional stance-dependent accuracy; crouched ADS retains the old exact virtual ray, standing ADS now has small spread. Third-person knees bend, ally tags follow the pose, and bot sight follows character height. Protocol 7 requires Worker redeployment. Live browser verification of pose and balance remains needed.
+
+## Alpha 0.7.30 — Platform Movement
+Arcade jump physics now permits standing on low cargo, walking across it, jumping again and stepping down under gravity. Tall structures remain solid. Shared server/client platform geometry and grounded state also support crouch and movement animation at elevated positions. Operators use procedural two-link leg articulation and separately rotated boots with swing/stance phases. AI navigation remains ground-based. Protocol 8 requires a Worker redeploy. Browser animation quality needs playtesting.

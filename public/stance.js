@@ -1,8 +1,9 @@
 // Fictional arena posture, shared by simulation, prediction and presentation.
+import {isGrounded} from './platforms.js?v=730';
 export const STANDING_EYE=1.65,CROUCH_DROP=.56;
 export const stanceDrop=p=>p?.crouch?CROUCH_DROP:0;
 export const eyeHeight=p=>STANDING_EYE-stanceDrop(p)+(p?.y||0);
-export const crouchAllowed=(p,i)=>i?.crouch===true&&(p.y||0)<=0&&(p.vy||0)<=0;
+export const crouchAllowed=(p,i)=>i?.crouch===true&&isGrounded(p);
 export function movementSpeed(i,crouch=false){
  const knife=i.gun===1;
  if(crouch)return knife?2.75:i.aim?1.65:2.2;
