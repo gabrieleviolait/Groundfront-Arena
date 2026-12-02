@@ -89,3 +89,6 @@ Cosmetic anatomical carbine hand fit: the right hand socket moves slightly back 
 
 ## Alpha 0.7.17 — Left Support Arm
 Raised only the anatomical left carbine socket by 0.019 local units, with small wrist and elbow corrections for a more upright forearm. Corrections blend out during magazine handling. Right-hand pose, morphs, knife, camera and gameplay unchanged. Updated module cache versions consistently. Visual review still needed.
+
+## Alpha 0.7.18 — Knife Grip Polish
+Refines only the dedicated knife hand mesh: smoothly blends the lower finger region toward its original closed morph, tucks fingertips inward, and retains a conservative measured handle clearance. Slightly tilted upright ready pose in first/third person; attack keyframes and duration unchanged. Original assets, rifle poses, reload, ADS and simulation unchanged. Geometry checks use the shipped hand GLB and measured elliptical handle envelope; browser visual verification remains necessary.

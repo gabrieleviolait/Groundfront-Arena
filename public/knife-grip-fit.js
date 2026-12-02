@@ -5,11 +5,17 @@ export const GRIP_RADII=Object.freeze([.0193,.0168]);
 const ax=1.65*Math.PI/180,az=12.13*Math.PI/180;
 const sx=Math.sin(ax),cx=Math.cos(ax),sz=Math.sin(az),cz=Math.cos(az);
 export function fitGripVertex(base,closed=[0,0,0],relaxed=[0,0,0]){
- const p=base.map((v,i)=>(v+.02*closed[i]+.98*relaxed[i]-[.0131,0,-.01677][i])*1.25);
+ // Lower finger region: blend toward the source closed morph without changing the wrist.
+ const t=Math.max(0,Math.min(1,(-base[1]+.005)/.045)),lower=t*t*(3-2*t);
+ const weight=.02+.32*lower;
+ const p=base.map((v,i)=>(v+weight*closed[i]+(1-weight)*relaxed[i]-[.0131,0,-.01677][i])*1.25);
  const y=p[1]*cx-p[2]*sx,z=p[1]*sx+p[2]*cx;
  let x=p[0]*cz-y*sz, yy=p[0]*sz+y*cz, zz=z;
  const rho=Math.hypot(x/GRIP_RADII[0],zz/GRIP_RADII[1]);
- if(rho>1e-8&&rho<1.07){const k=1.07/rho;x*=k;zz*=k;}
+ // Tuck the lower fingertips toward the handle; preserve a conservative clearance.
+ const finger=lower*Math.max(0,Math.min(1,(.026-base[2])/.035));
+ const target=Math.max(1.10,rho-.35*finger*Math.max(0,rho-1.10));
+ if(rho>1e-8){const k=target/rho;x*=k;zz*=k;}
  return [x,yy,zz];
 }
 export const FITTED_WRIST=Object.freeze(fitGripVertex([.035,0,.074]));

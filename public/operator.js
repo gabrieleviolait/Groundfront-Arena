@@ -1,8 +1,8 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
 import {makeWeapon} from './visuals.js?v=712';
 import {applyWeapon} from './cc0.js?v=717';
-import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=717';
-import {knifeKeyframe,knifeProgress,KNIFE_ANIMATION_MS} from './knife-pose.js?v=741';
+import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=718';
+import {knifeKeyframe,knifeProgress,KNIFE_ANIMATION_MS} from './knife-pose.js?v=718';
 let clothTexture;
 function camo(T){if(clothTexture)return clothTexture;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');let seed=917;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;x.fillStyle='#777b60';x.fillRect(0,0,256,256);for(let i=0;i<110;i++){x.fillStyle=['#505741','#9a9272','#3f493e','#656a50'][i%4];let a=rand()*256,b=rand()*256;x.beginPath();for(let j=0;j<9;j++){let t=j/9*Math.PI*2,r=8+rand()*18;x.lineTo(a+Math.cos(t)*r,b+Math.sin(t)*r);}x.closePath();x.fill();}for(let i=0;i<7500;i++){x.fillStyle=rand()<.5?'#00000012':'#ffffff12';x.fillRect(rand()*256,rand()*256,1,1);}clothTexture=new T.CanvasTexture(c);clothTexture.colorSpace=T.SRGBColorSpace;return clothTexture;}
 function build(T,root){const mats={cloth:new T.MeshStandardMaterial({map:camo(T),roughness:.96}),vest:new T.MeshStandardMaterial({color:0x535846,roughness:.95}),dark:new T.MeshStandardMaterial({color:0x242925,roughness:.9}),helmet:new T.MeshStandardMaterial({color:0x545c4b,roughness:.87}),glass:new T.MeshStandardMaterial({color:0x202a2d,roughness:.27,metalness:.22}),skin:new T.MeshStandardMaterial({color:0x9a8064,roughness:.94}),tan:new T.MeshStandardMaterial({color:0x807961,roughness:.95})};

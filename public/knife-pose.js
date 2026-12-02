@@ -3,10 +3,10 @@ export const KNIFE_ANIMATION_MS=420;
 const clamp=t=>Math.max(0,Math.min(1,t));
 const ease=t=>t*t*(3-2*t);
 const frames=[
- {t:0,x:0,y:0,z:0,pitch:1.40,yaw:0,roll:-.08},
+ {t:0,x:0,y:0,z:0,pitch:1.36,yaw:0,roll:-.18},
  {t:.23,x:-.41,y:.12,z:-.045,pitch:1.08,yaw:.52,roll:.38},
  {t:.60,x:.14,y:-.19,z:-.12,pitch:.16,yaw:-.58,roll:-.70},
- {t:1,x:0,y:0,z:0,pitch:1.40,yaw:0,roll:-.08}
+ {t:1,x:0,y:0,z:0,pitch:1.36,yaw:0,roll:-.18}
 ];
 export function knifeKeyframe(progress=0){
  const t=clamp(progress);
