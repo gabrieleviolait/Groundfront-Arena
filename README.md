@@ -107,3 +107,6 @@ Left first-person carbine pose only. Corrected the support basis so the glove's 
 
 ## Alpha 0.7.23 — Left Arm Start Tune
 Only the left first-person carbine shoulder and elbow lateral offsets are adjusted slightly outward in hipfire. All hand contact, rotation, finger morphs and wrist offsets are identical to 0.7.22. The adjustment fades through ADS and reload and does not affect third-person poses, knife, right arm, camera or simulation. Browser visual review remains necessary.
+
+## Alpha 0.7.24 — Dynamic Accuracy
+Fictional gameplay spread in hipfire, extra spread while moving/airborne and during sustained firing, recovery between shots. ADS preserves the previous exact aim ray and reduces viewmodel recoil. Dynamic reticle projects the shared spread onto the viewport, with server-authoritative bloom and legacy-server warning. Knife and damage rules unchanged. Practice uses shared simulation immediately; online requires `npm run deploy:server` from the updated repository. Protocol 3 stays wire-compatible with the optional accuracyVersion marker. Browser gameplay balance needs playtesting.

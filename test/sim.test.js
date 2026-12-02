@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {makeWorld,spawn,step,fire,setInput,cleanInput,blocked,move,snapshot,LIMIT} from '../public/sim.js';
-function pair(mode='tdm'){let w=makeWorld(mode),a=spawn(w,'a','A'),b=spawn(w,'b','B');step(w);w.time=10;Object.assign(a,{x:0,z:20,yaw:0,pitch:-.10,shield:0});Object.assign(b,{x:0,z:15,shield:0});return {w,a,b};}
+function pair(mode='tdm'){let w=makeWorld(mode),a=spawn(w,'a','A'),b=spawn(w,'b','B');step(w);w.time=10;Object.assign(a,{x:0,z:20,yaw:0,pitch:-.10,shield:0,aim:true});Object.assign(b,{x:0,z:15,shield:0});return {w,a,b};}
 test('no bots and waiting with one player',()=>{let w=makeWorld();let p=spawn(w,'a','A');step(w);assert.equal(w.players.size,1);assert.equal(snapshot(w).waiting,true);assert.ok(p.hp);});
 test('balanced teams and room limit',()=>{let w=makeWorld();for(let i=0;i<LIMIT;i++)spawn(w,''+i,'P');assert.equal(spawn(w,'extra','P'),null);assert.equal([...w.players.values()].filter(p=>p.team===0).length,8);});
 test('input validation and monotonic sequence',()=>{let {w,a}=pair();assert.equal(cleanInput({x:99,pitch:Infinity,fire:'yes'}).x,1);assert.equal(cleanInput({fire:'yes'}).fire,false);assert.equal(setInput(w,a,{x:1},2),true);assert.equal(setInput(w,a,{x:-1},1),false);});
