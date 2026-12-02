@@ -77,3 +77,6 @@ Replaced the finite sky dome with a world-direction shader drawn at far-plane de
 
 ## Alpha 0.7.13 — Anatomical Hands
 Adds an optional adapted CC0 anatomical hand mesh pair, closed/relaxed finger morphs and wrist alignment for the existing animation rig. The asset uses original FBX hand topology and baked skinning; not a full replacement skeleton. Improved sleeve silhouette and third-person equipment details. Gameplay, weapon poses and reload timing unchanged. To activate the new meshes, add `public/assets/cc0/groundfront-gloves.glb`; otherwise fallback hands remain active. Browser fit verification still needed.
+
+## Alpha 0.7.14 — Hand Alignment
+Anatomical glove meshes use model-space visual sockets rather than legacy procedural palm origins. Right glove is centered closer to the imported carbine and knife handles, left glove uses a dedicated upward-facing support orientation. Stronger closed morph weights, shared first/third-person visual alignment and blended return to the existing magazine pose. Original meshes, ADS camera, reload timing, knife animation, simulation and Worker unchanged. Exact visual fit remains subject to browser review.

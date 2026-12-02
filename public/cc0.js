@@ -25,7 +25,9 @@ export function applyWeapon(T,group,id){if(id===1)return applyImportedKnife(T,gr
  const magBone=model.getObjectByName('Magazine');
  const points={right:trigger.clone().add(new T.Vector3(.016,-.058,.048)),left:rail.clone().add(new T.Vector3(-.020,-.030,-.035)),mag:mag.clone().add(new T.Vector3(0,-.07,0))};
  for(const part of group.userData.weaponParts||[])part.visible=false;
- group.add(pivot);group.userData.grips=points;group.userData.magazine=magBone||null;group.userData.magRest=magBone?.position.clone();group.userData.imported=true;
+ group.add(pivot);group.userData.grips=points;
+ // Separate model-space sockets for the anatomical mesh; legacy grips remain for fallback.
+ group.userData.gloveSockets={right:trigger.clone().add(new T.Vector3(-.004,-.058,.050)),left:rail.clone().add(new T.Vector3(0,.014,-.027))};group.userData.magazine=magBone||null;group.userData.magRest=magBone?.position.clone();group.userData.imported=true;
  // Use both authored sight anchors rather than guessing the ADS screen position.
  const rs=bonePos(T,model,'Rear Sights'),fs=bonePos(T,model,'Front Sights');
  if(rs&&fs){rs.y+=.018;fs.y+=.018;const hull=bounds(T,pivot);group.userData.sights={rear:rs,front:fs,back:hull.max.z};}
@@ -52,7 +54,7 @@ export function applyImportedKnife(T,group){
   pivot.position.set(-center.x,.012-center.y,-center.z);pivot.updateMatrixWorld(true);
   for(const part of group.userData.weaponParts||[])part.visible=false;
   group.add(pivot);group.userData.grips.right.set(.012,-.014,0);
-  group.userData.importedKnife=true;return true;
+  group.userData.gloveSockets={right:new T.Vector3(0,.012,0)};group.userData.importedKnife=true;return true;
  }catch(e){console.warn('Knife alignment fallback',e);return false;}
 }
 

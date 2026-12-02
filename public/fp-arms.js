@@ -1,5 +1,5 @@
-import {cloneGlove} from './cc0.js?v=713';
-import {glovePose} from './hand-pose.js?v=713';
+import {cloneGlove} from './cc0.js?v=714';
+import {glovePose,gloveSocket,gripBlend} from './hand-pose.js?v=714';
 // Shared visual arm rig, no gameplay or server changes.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const smooth=t=>{t=clamp(t);return t*t*(3-2*t);};
@@ -48,7 +48,24 @@ export function poseArmsForWeapon(T,arms,weapon,{id=0,reload=0,aim=0,sprint=0,ph
  if(id===1&&!isRight){target=world?new T.Vector3(-.22,.13,-.14):new T.Vector3(-.29,-.29,-.36);target.y+=Math.sin(phase)*.018*sprint;}
  const ads=world?0:clamp(aim);const shoulder=world?new T.Vector3(s*.22,.38,.015):new T.Vector3(s*(.29-.025*ads),-.46+.025*ads,.12);
  const handQ=q.clone();if(!isRight){const support=new T.Quaternion().setFromEuler(new T.Euler(id===0?-1.03:-.30, id===0?-.12:0,id===0?.56:.30));const hipGrip=new T.Quaternion().setFromEuler(new T.Euler(-1.58,-.18,1.02));support.slerp(hipGrip,hipSupport);const reloadGrip=new T.Quaternion().setFromEuler(new T.Euler(-.38,0,.24));support.slerp(reloadGrip,id===0?c.curve.hand:0);handQ.multiply(support);}else if(id===1)handQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)));
- const wrist=target.clone().add((anatomical?new T.Vector3(s*.035,0,.064):new T.Vector3(s*.018,-.042,.020)).applyQuaternion(handQ));
+ // For anatomical hands align the modeled aperture rather than the old palm origin.
+ // The support pose rotates with the weapon, not with the camera.
+ if(anatomical&&weapon.userData.gloveSockets&&(id===0||isRight)){
+  const socket=isRight?weapon.userData.gloveSockets.right:weapon.userData.gloveSockets.left;
+  if(socket){
+   const blend=isRight?1:gripBlend(c.curve.hand);
+   const fitQ=q.clone();
+   if(id===1)fitQ.multiply(new T.Quaternion().setFromEuler(new T.Euler(-Math.PI/2,0,0)));
+   else if(!isRight){
+    const x=new T.Vector3(-.32,.947,0).normalize(),y=new T.Vector3(0,0,-1),z=new T.Vector3().crossVectors(x,y).normalize();
+    fitQ.multiply(new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z)));
+   }
+   const contact=rel(T,weapon,arms,socket);
+   const fitTarget=contact.sub(new T.Vector3(...gloveSocket(s)).applyQuaternion(fitQ));
+   target.lerp(fitTarget,blend);handQ.slerp(fitQ,blend);
+  }
+ }
+ const wrist=target.clone().add((anatomical?new T.Vector3(s*.035,0,.069):new T.Vector3(s*.018,-.042,.020)).applyQuaternion(handQ));
  const elbow=world?shoulder.clone().lerp(wrist,.52).add(new T.Vector3(s*.045,-.095,.035)):shoulder.clone().lerp(wrist,.49).add(new T.Vector3(s*(.055-.018*ads),-.10-.025*ads,.035));
  segment(T,arm.upper,shoulder,elbow);segment(T,arm.lower,elbow,wrist);if(!world){arm.upper.scale.x=arm.upper.scale.z=.92;arm.lower.scale.x=arm.lower.scale.z=.90;}arm.elbow.position.copy(elbow);segment(T,arm.cuff,wrist.clone().lerp(elbow,.15),wrist);
  arm.hand.position.copy(target);arm.hand.quaternion.copy(handQ);
