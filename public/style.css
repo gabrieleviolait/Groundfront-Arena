@@ -62,3 +62,13 @@
 #accuracyStatus{font-size:10px;color:#d9bd82;margin:4px 0}
 
 #population{color:#d2c49b;font-size:10px;letter-spacing:.04em}
+
+/* Ally identification stays below pause/scoreboard and is non-interactive. */
+#allyOverlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ally-tag{position:absolute;left:0;top:0;width:90px;display:grid;grid-template-columns:1fr;gap:2px;text-align:center;filter:drop-shadow(0 1px 2px #000);will-change:transform;font:700 10px Consolas,monospace}
+.ally-name{color:#c4ffd1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.025em}
+.ally-hp-value{color:#a6f5b5;font-size:9px}
+.ally-hp{width:76px;height:5px;margin:0 auto;border:1px solid #6be795a0;background:#101b12e8;box-shadow:0 1px 4px #0008}
+.ally-hp i{display:block;height:100%;background:#48e675;transition:width .12s linear}
+.ally-tag.occluded{opacity:.82}.ally-tag.down{opacity:.62}
+.reaper-skull{display:block;width:clamp(40px,6.6vw,78px);height:auto;margin:0 auto 8px;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 9px #ff785f66)}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newStreak,advanceStreak,streakText,corpseProgress,syncCorpse,poseCorpse} from '../public/combat-feedback.js';
+import {hasReaperSkull,newStreak,advanceStreak,streakText,corpseProgress,syncCorpse,poseCorpse} from '../public/combat-feedback.js';
 test('all requested announcements and no single kill announcement',()=>{
  assert.deepEqual(Array.from({length:9},(_,i)=>streakText(i)),['','','Double kill!','Triple kill!','Quadra kill!','Penta kill!','Death Reapers!','Death Reapers!+','Death Reapers!+']);
 });
@@ -22,3 +22,5 @@ test('corpse stays visible until respawn and restores upright transform',()=>{
  syncCorpse(a,{...p,hp:100,x:8,z:9},700);assert.equal(poseCorpse(a,700),false);assert.deepEqual(a.rotation.v,[0,1,0,'YXZ']);assert.deepEqual(a.position.v,[8,0,9]);
  assert.equal(corpseProgress(0),0);assert.equal(corpseProgress(180),.5);assert.equal(corpseProgress(900),1);
 });
+
+test('stylized skull appears only for Death Reapers and higher streaks',()=>{for(let n=0;n<6;n++)assert.equal(hasReaperSkull(n),false);assert.equal(hasReaperSkull(6),true);assert.equal(hasReaperSkull(7),true);assert.equal(hasReaperSkull(20),true);});
