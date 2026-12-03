@@ -18,6 +18,7 @@ function stair(kind,x,z,width,length,low,high,dir=1){
  const n=Math.ceil((high-low)/.20),d=length/n;
  for(let i=0;i<n;i++){const y=low+(i+1)*(high-low)/n;add(kind,x,z+dir*(i+.5-n/2)*d,width,d,y,y-.18);}
  stairs.push({x,z,width,length,low,high,dir});
+ for(let i=0;i<n;i++){const y=low+(i+1)*(high-low)/n;add('stairGuard',x-width/2+.065,z+dir*(i+.5-n/2)*d,.075,d,y+.91,y);}
 }
 for(const x of [-34,34]){stair('tunnelStep',x,-30,3.8,12,-4,0,-1);stair('tunnelStep',x,30,3.8,12,-4,0,1);}
 // Real recessed windows: wall sections surround the pane rather than hiding a painted window.
@@ -73,9 +74,9 @@ bridge(-9,-3,14,6.4);bridge(-9,-3,-16,9.6);bridge(11,17.4,-16,12.8);
 add('craneCore',20,-16,3.06,3.06,13.55,0);
 for(const dx of [-1.4,1.4])for(const dz of [-1.4,1.4])add('crane',20+dx,-16+dz,.26,.26,15,0);
 slab('craneDeck',20,-16,5.2,5.2,13.55);
-slab('craneDeck',27,-16,10.5,1.65,13.55);
+slab('craneDeck',27.425,-16,9.65,1.65,13.55);
 add('crane',20,-16,.7,.7,17,13.55);
-for(const s of [-1,1])add('craneRail',27,-16+s*.81,10.5,.065,14.35,13.55);
+for(const s of [-1,1])add('craneRail',27.425,-16+s*.81,9.65,.065,14.35,13.55);
 slab('craneDeck',31.3,-16,1.7,1.62,14.15);
 for(const [x,z,w,d,h] of [[-25,0,3,3,1.25],[25,0,4,3,1.25],[28,6,5,3,2.5],[-5,32,4,3,1.3],[15,32,5,3,2.5],[-24,-30,6,2.5,2.6],[25,-30,6,2.5,2.6],[-25,27,3,3,1.25],[28,25,4,3,1.3]])add('cargo',x,z,w,d,h,0);
 // Low ladders: E at the marked face, move onto the roof at the top.

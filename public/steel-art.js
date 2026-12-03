@@ -34,7 +34,7 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
 
  const batches=new Map(),tmp=new T.Object3D();
  function box(k,x,y,z,w,h,d,rx=0,rz=0){if(h<=0)return;tmp.position.set(x,y,z);tmp.rotation.set(rx,0,rz);tmp.scale.set(w,h,d);tmp.updateMatrix();if(!batches.has(k))batches.set(k,[]);batches.get(k).push(tmp.matrix.clone());}
- for(const {kind,box:b} of STEEL.parts){const [x,z,w,d,top,bottom]=b;if(kind==='craneCore'||kind==='craneRail')continue;box(kind,x,(top+bottom)/2,z,w,top-bottom,d);
+ for(const {kind,box:b} of STEEL.parts){const [x,z,w,d,top,bottom]=b;if(kind==='craneCore'||kind==='craneRail'||kind==='stairGuard')continue;box(kind,x,(top+bottom)/2,z,w,top-bottom,d);
   if(kind==='cargo'){for(let i=-w/2+.24;i<w/2;i+=.38)for(const s of [-1,1])box('trim',x+i,top/2,z+s*(d/2+.026),.045,Math.max(.05,top-.12),.04);for(const s of [-1,1]){box('trim',x,top-.075,z+s*(d/2+.024),w,.08,.04);box('trim',x+s*(w/2+.024),top-.075,z,.04,.08,d);}}
   if(kind==='step'||kind==='tunnelStep')box('paint',x,top+.018,z,w-.08,.008,.045);
  }
@@ -78,8 +78,8 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
  }}
  for(const s of [-1,1]){
   // Guardrail on the boom outside the walking lane, collision supplied by craneRail.
-  box('crane',27,14.31,-16+s*.81,10.5,.08,.065);
-  box('crane',27,13.60,-16+s*.81,10.5,.08,.065);
+  box('crane',27.425,14.31,-16+s*.81,9.65,.08,.065);
+  box('crane',27.425,13.60,-16+s*.81,9.65,.08,.065);
   for(let x=22;x<32.3;x+=1.15){box('crane',x,13.96,-16+s*.81,.065,.75,.065);box('crane',x,13.96,-16+s*.81,.055,1.28,.055,0,.68);}
  }
  for(const b of STEEL.bridges)for(let x=b.x1+.3;x<b.x2;x+=.55)box('trim',x,b.y+.016,b.z,.025,.008,b.width-.05);

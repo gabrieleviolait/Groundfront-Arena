@@ -1,7 +1,7 @@
-import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=733';
-import {eyeHeight} from './stance.js?v=733';
-import {blockedAt,supportAt} from './platforms.js?v=733';
-import {getMap} from './maps.js?v=733';
+import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=734';
+import {eyeHeight} from './stance.js?v=734';
+import {blockedAt,supportAt} from './platforms.js?v=734';
+import {getMap} from './maps.js?v=734';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function visible(a,b){
