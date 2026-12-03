@@ -1,3 +1,4 @@
+import {effectOutput} from './audio-settings.js?v=742';
 // Imported CC0 art. See assets/cc0/CREDITS.md for provenance.
 const base=new URL('./assets/cc0/',import.meta.url);
 const models={};let cloneRig=null,loading=null;
@@ -41,7 +42,7 @@ export function applyWeapon(T,group,id){if(id===1)return applyImportedKnife(T,gr
  }catch(e){console.warn('Weapon alignment fallback',e);return false;}}
 export function addIndustrialAssets(T,scene){for(const x of [-43,43]){const m=instance('tank');if(!m)continue;const b=bounds(T,m),size=b.getSize(new T.Vector3());if(!validBox(b)||size.y<.001)continue;m.scale.multiplyScalar(7/size.y);const bb=bounds(T,m),c=bb.getCenter(new T.Vector3());m.position.set(x-c.x,-bb.min.y,27-c.z);scene.add(m);}}
 let stepIndex=0,stepBuffers=null,stepLoading=null;
-export function playStep(ctx){if(!stepLoading){stepLoading=Promise.all(['step-l.ogg','step-r.ogg'].map(async name=>{const r=await fetch(new URL(name,base));if(!r.ok)throw Error('step HTTP '+r.status);return ctx.decodeAudioData(await r.arrayBuffer());})).then(x=>stepBuffers=x).catch(()=>{});}if(!stepBuffers)return false;try{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=stepBuffers[stepIndex++%stepBuffers.length];s.playbackRate=.92+Math.random()*.16;g.gain.value=.20;s.connect(g).connect(ctx.destination);s.start();return true;}catch{return false;}}
+export function playStep(ctx){if(!stepLoading){stepLoading=Promise.all(['step-l.ogg','step-r.ogg'].map(async name=>{const r=await fetch(new URL(name,base));if(!r.ok)throw Error('step HTTP '+r.status);return ctx.decodeAudioData(await r.arrayBuffer());})).then(x=>stepBuffers=x).catch(()=>{});}if(!stepBuffers)return false;try{const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=stepBuffers[stepIndex++%stepBuffers.length];s.playbackRate=.92+Math.random()*.16;g.gain.value=.20;s.connect(g).connect(effectOutput(ctx));s.start();return true;}catch{return false;}}
 
  // Specific adapter for the supplied four-mesh knife.glb. The model's long
  // axis is +X, face width +Y. Convert it to the existing viewmodel axes.

@@ -1,6 +1,6 @@
 // Server-owned population of fictional arena matches. No client can create bots.
-import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=740';
-import {makeBotState,updateBot,updatePrepBot} from './bot.js?v=740';
+import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=742';
+import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=742';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT,mapId='industrial-yard'){
  if(!Number.isInteger(slots)||slots<(mode==='infected'?4:2)||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode,mapId),slots,botSerial:0,brains:new Map(),joinSerial:0};
@@ -58,13 +58,14 @@ export function stepOnline(w,dt=TICK,random=Math.random){
   if(!p.bot)continue;
   const brain=w.brains.get(p.id);if(!brain)continue;
   if(w.mode==='infected'&&w.infected?.phase==='prep'){updatePrepBot(w,p,brain.state,dt,random);continue;}
-  const eligible=q=>q&&q.id!==p.id&&q.hp>0&&(w.mode==='ffa'||q.team!==p.team);
   let target=w.players.get(brain.target);
-  if(!eligible(target)||w.time>=brain.nextTarget){
-   const candidates=roster.filter(eligible).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)||a.slot-b.slot);
-   const next=candidates[0]||null;
-   if(next?.id!==brain.target){brain.state=makeBotState();brain.target=next?.id||null;}
-   target=next;brain.nextTarget=w.time+.65+(p.slot%5)*.09;
+  if(!target||target.id===p.id||!target.hp||(w.mode!=='ffa'&&target.team===p.team)||!canPerceive(p,target)){
+   target=null;brain.target=null;
+  }
+  if(w.time>=brain.nextTarget){
+   target=selectVisibleEnemy(w,p,roster);
+   brain.target=target?.id||null;
+   brain.nextTarget=w.time+.25+(p.slot%5)*.035;
   }
   updateBot(w,p,target||{hp:0},brain.state,dt,random);
  }

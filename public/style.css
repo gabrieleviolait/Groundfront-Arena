@@ -123,3 +123,6 @@
 .inf-empty{padding:10px 5px;color:#a1aa97;font-size:11px}
 @media(max-height:650px){#board.infected-board{padding:9px}.inf-board-grid{margin:6px 0}.inf-player{min-height:20px;padding:2px 4px}.inf-team{padding:5px}.inf-team-count{margin:2px 0 4px}}
 @media(max-width:600px){.inf-board-grid{gap:5px}.inf-team{padding:4px}.inf-player,.inf-board-columns{grid-template-columns:minmax(0,1fr) 48px 14px 14px;gap:3px;padding-left:2px;padding-right:2px}.inf-player{font-size:10px}.inf-player-health,.inf-player-role{font-size:9px}.inf-team-title{font-size:15px}}
+
+/* Shared tactical audio controls: synced between lobby and pause. */
+.audio-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:12px 0;padding:12px;border:1px solid var(--line);background:#151a16;text-align:left}.audio-settings>small{grid-column:1/-1;color:var(--accent);font-weight:bold}.audio-settings label{margin:4px 0;font-size:11px;letter-spacing:.04em}.audio-settings output{float:right;color:var(--accent)}.audio-settings input[type=range]{width:100%;margin:7px 0 0;padding:0;accent-color:var(--accent);cursor:pointer}#pause .audio-settings{width:min(360px,85vw);margin:16px auto 0} @media(max-width:420px){.audio-settings{grid-template-columns:1fr}}

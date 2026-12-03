@@ -2,7 +2,7 @@ import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from
 import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=737';
 import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=737';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-import {PREP_SECONDS,SURVIVAL_SECONDS,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=740';
+import {PREP_SECONDS,SURVIVAL_SECONDS,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=742';
 import {getMap,isMap} from './maps.js?v=737';
 export {RAY_BOXES,getMap,isMap};
 export const PROTOCOL=18, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=STANDING_EYE;
