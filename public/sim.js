@@ -1,10 +1,10 @@
 import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from './accuracy.js?v=729';
-import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=736';
-import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=736';
+import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=737';
+import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=737';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-import {getMap,isMap} from './maps.js?v=736';
+import {getMap,isMap} from './maps.js?v=737';
 export {RAY_BOXES,getMap,isMap};
-export const PROTOCOL=14, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=STANDING_EYE;
+export const PROTOCOL=15, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=STANDING_EYE;
 export const BOXES=WALK_BOXES;
 export const ROUND_SECONDS=480,TDM_LIMIT=35,FFA_LIMIT=20,INTERMISSION_SECONDS=8;
 export const killLimit=mode=>mode==='tdm'?TDM_LIMIT:FFA_LIMIT;

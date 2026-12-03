@@ -1,5 +1,5 @@
-import {STEEL} from './maps.js?v=736';
-import {addArchitecturalDetail} from './steel-architecture.js?v=736';
+import {STEEL} from './maps.js?v=737';
+import {addArchitecturalDetail} from './steel-architecture.js?v=737';
 import {buildIndustrialSky} from './sky-industrial.js?v=712';
 export function decorateSteel(T,scene){
  const mats={},colors={earth:0x777970,ceiling:0x777970,foundation:0x525b56,wall:0x8e9288,lintel:0x717c75,partition:0x9b9e8e,floor:0x888d82,landing:0x626e68,step:0x515e58,tunnelStep:0x676f68,cabinet:0x424f49,desk:0x8b7757,parapet:0x5c6860,wood:0x9a7850,crane:0xc2a14d,craneDeck:0x82754e,cargo:0x6d7860,craneRail:0xbba052,roofWall:0x858e89,roofCap:0x45534e,roofGuard:0x586964,hvac:0x687a78,craneCabin:0x9ca5a0,craneBase:0x696b64,steelDark:0x3e4b4d,steelLight:0x81908e,brick:0x776659,cladding:0x687b7b,rubber:0x303a37,screen:0x243b3d,hazard:0xcfac48,boundary:0x555e56,trim:0x303c35,glass:0x506971,paint:0xc8ae62,pipe:0x657a78,lamp:0xd9e8d2};
@@ -72,7 +72,7 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
   for(let n=.25;n<length-.25;n+=1.2){const u=n/length;box('trim',x-width/2+.065,low+rise*u+.45,z+dir*(n-length/2),.045,.90,.045);}
   box('trim',x-width/2+.065,(low+high)/2+.90,z,.065,.065,Math.hypot(length-.5,rise*(length-.5)/length),-dir*Math.atan2(rise,length));
  }
- for(const l of STEEL.ladders){sign('E / CLIMB',l.x,l.high*.62,l.z+.075,1.0,.22);for(const s of [-1,1]){box('crane',l.x+s*.28,l.high/2,l.z,.065,l.high,.065);if(l.roof){box('crane',l.x+s*.28,l.high+.23,l.z,.065,.46,.065);for(let y=.45;y<l.high;y+=1.1)box('steelDark',l.x+s*.28,y,l.z-.12,.095,.075,.22);}}for(let y=.22;y<l.high;y+=.26)box('crane',l.x,y,l.z,.60,.045,.055);}
+ for(const l of STEEL.ladders){sign('E / CLIMB',l.x,l.high*.62,l.z+.075,1.0,.22);for(const s of [-1,1]){box('crane',l.x+s*.28,l.high/2,l.z,.065,l.high,.065);if(l.roof){box('crane',l.x+s*.28,l.high+.23,l.z,.065,.46,.065);for(let y=.45;y<l.high;y+=1.1)box('steelDark',l.x+s*.28,y,l.z-.21,.095,.075,.39);}}for(let y=.22;y<l.high;y+=.26)box('crane',l.x,y,l.z,.60,.045,.055);}
  addArchitecturalDetail(T,scene,STEEL,box,sign);
  for(const b of STEEL.bridges)for(let x=b.x1+.3;x<b.x2;x+=.55)box('trim',x,b.y+.016,b.z,.025,.008,b.width-.05);
  for(const [x,z] of [[-34,-36],[34,-36],[-34,36],[34,36]])sign('UNDERGROUND',x,1.55,z+(z<0?-.2:.2),2.65,.43,z<0?Math.PI:0);

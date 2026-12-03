@@ -1,5 +1,5 @@
 // Fictional arena posture, shared by simulation, prediction and presentation.
-import {isGrounded} from './platforms.js?v=736';
+import {isGrounded} from './platforms.js?v=737';
 export const STANDING_EYE=1.65,CROUCH_DROP=.56;
 export const stanceDrop=p=>p?.crouch?CROUCH_DROP:0;
 export const eyeHeight=p=>STANDING_EYE-stanceDrop(p)+(p?.y||0);

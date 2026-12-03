@@ -1,4 +1,4 @@
-import {STEEL} from './maps.js?v=736';
+import {STEEL} from './maps.js?v=737';
 const R=.36,E=.00001,STEP=.22,G=13.5,J=6.9;
 const overlap=(x,z,b,r=R)=>Math.abs(x-b[0])<b[2]/2+r&&Math.abs(z-b[1])<b[3]/2+r;
 const index=new Map(),cell=4;
@@ -12,7 +12,7 @@ export function steelMove(p,dx,dz,dt,jump,climb=false){
  if(typeof p.y!=='number'){if(!steelBlocked(p.x+dx,p.z))p.x+=dx;if(!steelBlocked(p.x,p.z+dz))p.z+=dz;return;}
  const h=p.crouch?1.27:1.83;
  const ladder=climb&&STEEL.ladders.find(l=>Math.abs(p.x-l.x)<.65&&Math.abs(p.z-l.z)<.65&&p.y>=l.low-.1&&p.y<l.high-E);
- if(ladder){p.x=ladder.x;p.z=ladder.z;p.y=Math.min(ladder.high,p.y+2.7*dt);p.vy=0;p.grounded=false;p.jumpHeld=!!jump;return;}
+ if(ladder){p.x=ladder.x;p.z=ladder.z;p.y=Math.min(ladder.high,p.y+2.7*dt);p.vy=0;p.grounded=false;p.jumpHeld=!!jump;if(p.y>=ladder.high-E&&Number.isFinite(ladder.exitZ)&&!steelBlocked(p.x,ladder.exitZ,ladder.high,h)){p.z=ladder.exitZ;p.grounded=steelGrounded(p);}return;}
  const grounded=steelGrounded(p);p.vy=p.vy||0;if(jump&&grounded&&!p.jumpHeld&&!p.crouch)p.vy=J;p.jumpHeld=!!jump;
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.10),Math.ceil(dt/.025)),d=dt/n;
  for(let i=0;i<n;i++){

@@ -114,7 +114,7 @@ function annex(id,x,z){
  }
  slab('floor',x,z,w,d,h);
  // Service ladder at the rear wall, offset from the doorway and parkour chains.
- ladders.push({x:x-3,z:z+d/2+.25,low:0,high:h,roof:true});
+ ladders.push({x:x-3,z:z+d/2+.54,low:0,high:h,roof:true,exitZ:z+d/2-.24});
  add('cabinet',x-3.5,z-2.3,1.2,1.8,1.2,0);
  add('desk',x+3.3,z+2.4,1.9,1.0,.85,0);
 }
