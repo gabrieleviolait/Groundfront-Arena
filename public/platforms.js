@@ -1,19 +1,23 @@
 // Shared arcade platform physics. Outdoor solid blocks are reachable by elevation, not a fixed height cutoff.
+import {steelSupport,steelBlocked,steelGrounded,steelMove} from './steel-physics.js?v=732';
 import {WALK_BOXES,SOLID_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
 export const PLAYER_RADIUS=.36,MAP_HALF=32,JUMP_SPEED=6.9,GRAVITY=13.5;
 export const CLIMBABLE=WALK_BOXES.filter(b=>SOLID_BOXES.includes(b)||(b[4]<=1.30&&(b[5]||0)===0));
 const overhead=RAY_BOXES.filter(b=>(b[5]||0)>0);
 const surfaces=new Set(CLIMBABLE),EPS=1e-5;
 const overlap=(x,z,[a,b,w,d],margin=PLAYER_RADIUS)=>Math.abs(x-a)<w/2+margin&&Math.abs(z-b)<d/2+margin;
-export function supportAt(x,z,feet=Infinity){
+export function supportAt(x,z,feet=Infinity,mapId){
+ if(mapId==='steel-maze')return steelSupport(x,z,feet);
  let h=0;for(const b of CLIMBABLE)if(b[4]<=feet+EPS&&overlap(x,z,b,PLAYER_RADIUS))h=Math.max(h,b[4]);return h;
 }
-export function blockedAt(x,z,feet=0,height=1.83){
+export function blockedAt(x,z,feet=0,height=1.83,mapId){
+ if(mapId==='steel-maze')return steelBlocked(x,z,feet,height);
  if(Math.abs(x)>MAP_HALF-PLAYER_RADIUS||Math.abs(z)>MAP_HALF-PLAYER_RADIUS)return true;
  return WALK_BOXES.some(b=>overlap(x,z,b)&&(!surfaces.has(b)||feet<b[4]-EPS))||overhead.some(b=>overlap(x,z,b)&&feet<b[4]-EPS&&feet+height>b[5]+EPS);
 }
-export function isGrounded(p){const y=p.y||0;return Math.abs(y-supportAt(p.x,p.z,y))<EPS&&Math.abs(p.vy||0)<EPS;}
-export function advancePlatform(p,dx,dz,dt,jump){
+export function isGrounded(p){if(p.mapId==='steel-maze')return steelGrounded(p);const y=p.y||0;return Math.abs(y-supportAt(p.x,p.z,y))<EPS&&Math.abs(p.vy||0)<EPS;}
+export function advancePlatform(p,dx,dz,dt,jump,climb=false){
+ if(p.mapId==='steel-maze')return steelMove(p,dx,dz,dt,jump,climb);
  const hasY=typeof p.y==='number';
  if(!hasY){if(!blockedAt(p.x+dx,p.z))p.x+=dx;if(!blockedAt(p.x,p.z+dz))p.z+=dz;return;}
  const oldY=p.y,grounded=isGrounded(p);

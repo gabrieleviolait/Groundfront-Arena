@@ -1,19 +1,27 @@
-import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=731';
-import {eyeHeight} from './stance.js?v=731';
+import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=732';
+import {eyeHeight} from './stance.js?v=732';
+import {blockedAt,supportAt} from './platforms.js?v=732';
+import {getMap} from './maps.js?v=732';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function visible(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,dy=eyeHeight(b)-eyeHeight(a),d=Math.hypot(dx,dz,dy);
   if(d<.001)return true;
-  return !RAY_BOXES.some(([x,z,w,l,h,bottom=0])=>rayBox([a.x,eyeHeight(a),a.z],[dx/d,dy/d,dz/d],[x-w/2,bottom,z-l/2],[x+w/2,h,z+l/2])<d);
+  return !getMap(a.mapId||b.mapId).boxes.some(([x,z,w,l,h,bottom=0])=>rayBox([a.x,eyeHeight(a),a.z],[dx/d,dy/d,dz/d],[x-w/2,bottom,z-l/2],[x+w/2,h,z+l/2])<d);
 }
-const N=32,S=2;const coord=i=>-HALF+S/2+i*S;
-const free=new Uint8Array(N*N);for(let z=0;z<N;z++)for(let x=0;x<N;x++)free[z*N+x]=Number(!blocked(coord(x),coord(z)));
-const valid=(x,z)=>x>=0&&z>=0&&x<N&&z<N&&free[z*N+x]===1;
-// Cache static adjacency once, shared by every bot in a room.
-const edges=Array.from({length:N*N},(_,i)=>{const x=i%N,z=Math.floor(i/N);if(!valid(x,z))return [];return [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([dx,dz])=>{const nx=x+dx,nz=z+dz;return valid(nx,nz)&&![.25,.5,.75].some(t=>blocked(coord(x)+(coord(nx)-coord(x))*t,coord(z)+(coord(nz)-coord(z))*t))?[nz*N+nx]:[];});});
-function nearest(p){let best=-1,d=Infinity;for(let z=0;z<N;z++)for(let x=0;x<N;x++){if(!valid(x,z))continue;const q=Math.hypot(p.x-coord(x),p.z-coord(z));if(q<d){best=z*N+x;d=q;}}return best;}
+const graphs=new Map(),S=2;
+function graph(id){
+ const map=getMap(id);if(graphs.has(map.id))return graphs.get(map.id);
+ const N=map.half,coord=i=>-map.half+S/2+i*S;
+ const walk=(x,z)=>!blockedAt(x,z,0,1.83,map.id)&&(map.id!=='steel-maze'||supportAt(x,z,0,map.id)>=-.001);
+ const free=new Uint8Array(N*N);for(let z=0;z<N;z++)for(let x=0;x<N;x++)free[z*N+x]=Number(walk(coord(x),coord(z)));
+ const valid=(x,z)=>x>=0&&z>=0&&x<N&&z<N&&free[z*N+x]===1;
+ const edges=Array.from({length:N*N},(_,i)=>{const x=i%N,z=Math.floor(i/N);if(!valid(x,z))return [];return [[1,0],[-1,0],[0,1],[0,-1]].flatMap(([dx,dz])=>{const nx=x+dx,nz=z+dz;return valid(nx,nz)&&[.25,.5,.75].every(t=>walk(coord(x)+(coord(nx)-coord(x))*t,coord(z)+(coord(nz)-coord(z))*t))?[nz*N+nx]:[];});});
+ const nearest=p=>{let best=-1,d=Infinity;for(let z=0;z<N;z++)for(let x=0;x<N;x++){if(!valid(x,z))continue;const q=Math.hypot(p.x-coord(x),p.z-coord(z));if(q<d){best=z*N+x;d=q;}}return best;};
+ const g={N,coord,edges,nearest};graphs.set(map.id,g);return g;
+}
 export function route(a,b){
+ const {N,coord,edges,nearest}=graph(a.mapId||b.mapId);
  const start=nearest(a),goal=nearest(b);if(start<0||goal<0||start===goal)return [];
  const prev=new Int32Array(N*N).fill(-1),queue=[start];prev[start]=start;
  for(let h=0;h<queue.length;h++){const i=queue[h];if(i===goal)break;for(const j of edges[i]){if(prev[j]>=0)continue;prev[j]=i;queue.push(j);}}
@@ -33,6 +41,6 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  const fire=canSee&&dist<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
  if(fire){state.burst++;if(state.burst>=3){state.burst=0;state.nextFire=world.time+.80+random()*.35;}else state.nextFire=world.time+.32+random()*.13;}
  const input=cleanInput({x:x*.72,z:z*.82,yaw,pitch:canSee?Math.atan2(eyeHeight(target)-eyeHeight(bot)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.085:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:false,gun:0});
- let p={x:bot.x,z:bot.z,y:bot.y||0,vy:bot.vy||0,jumpHeld:bot.jumpHeld};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.65;input.z=0;}
+ let p={mapId:bot.mapId,x:bot.x,z:bot.z,y:bot.y||0,vy:bot.vy||0,jumpHeld:bot.jumpHeld};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.65;input.z=0;}
  bot.input=input;bot.lastInput=world.time;
 }

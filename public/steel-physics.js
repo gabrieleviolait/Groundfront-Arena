@@ -5,7 +5,7 @@ const index=new Map(),cell=4;
 const key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
 for(const b of STEEL.boxes)for(let x=Math.floor((b[0]-b[2]/2-R)/cell);x<=Math.floor((b[0]+b[2]/2+R)/cell);x++)for(let z=Math.floor((b[1]-b[3]/2-R)/cell);z<=Math.floor((b[1]+b[3]/2+R)/cell);z++){const k=x+','+z;if(!index.has(k))index.set(k,[]);index.get(k).push(b);}
 const near=(x,z)=>index.get(key(x,z))||[];
-export function steelSupport(x,z,y=Infinity){let floor=-4;for(const b of near(x,z))if(b[4]<=y+E&&overlap(x,z,b,.10))floor=Math.max(floor,b[4]);return floor;}
+export function steelSupport(x,z,y=Infinity){let floor=-4;for(const b of near(x,z))if(b[4]<=y+E&&overlap(x,z,b,R))floor=Math.max(floor,b[4]);return floor;}
 export function steelBlocked(x,z,y=0,h=1.83){return Math.abs(x)>48-R||Math.abs(z)>48-R||near(x,z).some(b=>overlap(x,z,b)&&y<b[4]-E&&y+h>b[5]+E);}
 export function steelGrounded(p){return Math.abs((p.y||0)-steelSupport(p.x,p.z,p.y||0))<E&&Math.abs(p.vy||0)<E;}
 export function steelMove(p,dx,dz,dt,jump,climb=false){
