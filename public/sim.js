@@ -4,6 +4,7 @@ import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from '.
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
 import {PREP_SECONDS,SURVIVAL_SECONDS,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=742';
 import {getMap,isMap} from './maps.js?v=737';
+import {chooseInfectedSpawn} from './infected-spawns.js?v=745';
 export {RAY_BOXES,getMap,isMap};
 export const PROTOCOL=18, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=STANDING_EYE;
 export const BOXES=WALK_BOXES;
@@ -16,7 +17,7 @@ export function blocked(x,z){return blockedAt(x,z,0);}
 export function move(p,i,dt){let x=i.x,z=i.z,l=Math.hypot(x,z)||1;if(l>1){x/=l;z/=l}p.crouch=p.zombie?zombieLowPosture(p):crouchAllowed(p,i);p.sprinting=!!(p.zombie&&i.sprint&&!p.crouch&&Math.hypot(x,z)>.1);let speed=p.zombie?zombieSpeed(p,p.sprinting):movementSpeed(i,p.crouch);let dx=(Math.cos(i.yaw)*x+Math.sin(i.yaw)*z)*speed*dt,dz=(-Math.sin(i.yaw)*x+Math.cos(i.yaw)*z)*speed*dt;if(p.zombie){const px=p.pushX||0,pz=p.pushZ||0,scale=Math.min(1,.85/Math.max(.001,Math.hypot(px,pz)));dx+=px*scale;dz+=pz*scale;p.pushX=p.pushZ=0;}advancePlatform(p,dx,dz,dt,i.jump,i.climb);}
 export function makeWorld(mode='tdm',mapId='industrial-yard'){if(!validModeMap(mode,getMap(mapId).id))throw new Error('Invalid mode/map');return {mode,mapId:getMap(mapId).id,players:new Map(),time:0,round:0,roundId:0,score:[0,0],feed:[],shots:[],noises:[],ended:0,result:null,infected:null};}
 function startPos(w,p){if(w.mapId==='steel-maze'){const opts=getMap(w.mapId).spawns[w.mode==='infected'?(p.slot??w.players.size)%2:p.team];return opts.reduce((best,a)=>{const d=v=>Math.min(1000,...[...w.players.values()].filter(q=>q!==p&&q.hp>0).map(q=>Math.hypot(q.x-v[0],q.z-v[1])));return d(a)>d(best)?a:best;},opts[0]);}let opts=p.team===0?[[-27,-15],[-27,15],[-25,27],[-25,-27],[-28,-7],[-28,7],[-29,-22],[-29,22]]:[[27,15],[27,-15],[25,-27],[25,27],[28,7],[28,-7],[29,22],[29,-22]];if(w.mode==='ffa')opts=[...opts,[-27,15],[27,15],[0,28],[0,-28],[-27,-15],[27,-15]];return opts.reduce((best,a)=>{const distance=a=>Math.min(1000,...[...w.players.values()].filter(q=>q!==p&&q.hp>0).map(q=>Math.hypot(q.x-a[0],q.z-a[1])));return distance(a)>distance(best)?a:best},opts[0]);}
-export function reset(w,p){[p.x,p.z]=startPos(w,p);p.mapId=w.mapId||'industrial-yard';p.y=0;p.vy=0;p.grounded=true;p.jumpHeld=false;p.crouch=false;p.aim=false;p.bloom=0;p.hp=100;p.gun=0;p.ammo=GUNS.map(g=>g.mag);p.cool=0;p.reload=0;p.dead=0;p.shield=w.time+2;p.input=cleanInput();p.lastInput=w.time;p.yaw=(w.mode==='infected'?(p.slot??w.players.size)%2:p.team)===0?-Math.PI/2:Math.PI/2;p.pitch=0;p.botHit=null;resetInfectedPlayer(p);if(w.mode==='infected'){p.team=0;p.shield=0;}}
+export function reset(w,p,random=Math.random,occupied=null){p.mapId=w.mapId||'industrial-yard';if(w.mode==='infected'){const s=chooseInfectedSpawn(occupied??[...w.players.values()].filter(q=>q!==p&&q.hp>0),random);Object.assign(p,{x:s.x,z:s.z,y:s.y,spawnZone:s.zone});}else{[p.x,p.z]=startPos(w,p);p.y=0;}p.vy=0;p.grounded=true;p.jumpHeld=false;p.crouch=false;p.aim=false;p.bloom=0;p.hp=100;p.gun=0;p.ammo=GUNS.map(g=>g.mag);p.cool=0;p.reload=0;p.dead=0;p.shield=w.time+2;p.input=cleanInput();p.lastInput=w.time;p.yaw=(w.mode==='infected'?(p.slot??w.players.size)%2:p.team)===0?-Math.PI/2:Math.PI/2;p.pitch=0;p.botHit=null;resetInfectedPlayer(p);if(w.mode==='infected'){p.team=0;p.shield=0;p.yaw=random()*Math.PI*2-Math.PI;p.input=cleanInput({yaw:p.yaw});}}
 export function spawn(w,id,name,{team,bot=false,slot=null}={}){if(w.players.size>=LIMIT||w.players.has(id))return null;let counts=[0,0];for(let q of w.players.values())counts[q.team]++;let p={id,name:String(name??'Player').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,20)||'Player',team:team===0||team===1?team:counts[0]<=counts[1]?0:1,bot:!!bot,slot,kills:0,deaths:0,seq:-1};reset(w,p);w.players.set(id,p);return p;}
 export function setInput(w,p,input,seq){if(!Number.isSafeInteger(seq)||seq<=p.seq)return false;p.seq=seq;p.input=cleanInput(input);p.lastInput=w.time;return true;}
 export function rayBox(o,d,min,max){let lo=0,hi=Infinity;for(let k=0;k<3;k++){if(Math.abs(d[k])<1e-8){if(o[k]<min[k]||o[k]>max[k])return Infinity;continue}let a=(min[k]-o[k])/d[k],b=(max[k]-o[k])/d[k];lo=Math.max(lo,Math.min(a,b));hi=Math.min(hi,Math.max(a,b));if(hi<lo)return Infinity;}return lo;}
@@ -70,9 +71,9 @@ export function fire(w,p,random=Math.random){
  w.shots.push({id:p.id,from:o,to:o.map((v,k)=>v+d[k]*dist),hit,headshot,damage,weapon:p.zombie?1:p.gun,zombie:!!p.zombie,aim:aimed,crouch:!!p.crouch});
 }
 function reachedLimit(w){if(w.mode==='infected')return false;return w.mode==='tdm'?w.score.some(s=>s>=TDM_LIMIT):[...w.players.values()].some(p=>p.kills>=FFA_LIMIT);}
-function beginRound(w){
+function beginRound(w,random=Math.random){
  w.round=w.time;w.roundId++;w.ended=0;w.result=null;w.score=[0,0];w.feed=[];w.shots=[];w.noises=[];
- for(const p of w.players.values()){p.kills=0;p.deaths=0;reset(w,p);}if(w.mode==='infected')beginInfected(w);
+ const assigned=[];for(const p of w.players.values()){p.kills=0;p.deaths=0;reset(w,p,random,w.mode==='infected'?assigned:null);assigned.push(p);}if(w.mode==='infected')beginInfected(w);
 }
 function finishRound(w,reason,infectedWinner=null){
  if(w.ended)return;
@@ -86,8 +87,8 @@ function finishRound(w,reason,infectedWinner=null){
 export function step(w,dt=TICK,random=Math.random){
  w.time+=dt;
  if(w.players.size<(w.mode==='infected'?3:2)){w.round=0;w.ended=0;w.result=null;w.infected=null;return;}
- if(w.ended){if(w.time+1e-8>=w.ended)beginRound(w);return;}
- if(!w.round){beginRound(w);return;}
+ if(w.ended){if(w.time+1e-8>=w.ended)beginRound(w,random);return;}
+ if(!w.round){beginRound(w,random);return;}
  if(w.mode==='infected'){if(w.infected?.phase==='prep'&&w.time+1e-8>=w.infected.prepUntil)startInfection(w,random);const result=infectedOutcome(w);if(result){finishRound(w,result.reason,result.team);return;}}else if(w.time-w.round+1e-8>=ROUND_SECONDS){finishRound(w,'time');return;}
  if(reachedLimit(w)){finishRound(w,'kills');return;}
  for(let p of w.players.values()){if(p.hp<=0){if(w.mode!=='infected'&&w.time>=p.dead)reset(w,p);continue;}if(w.mode==='infected'&&p.convertedAt===w.time)continue;let i=w.time-p.lastInput>.35?cleanInput({yaw:p.yaw,pitch:p.pitch,gun:p.gun,crouch:p.crouch}):p.input;if(p.zombie)i={...i,gun:1,aim:false,reload:false,crouch:false};p.yaw=i.yaw;p.pitch=i.pitch;p.aim=i.aim&&i.gun===0;p.bloom=recoverBloom(p.bloom||0,dt);p.cool=Math.max(0,p.cool-dt);if(p.gun!==i.gun){p.gun=i.gun;p.reload=0;p.cool=Math.max(p.cool,.25);}if(p.reload>0){p.reload=Math.max(0,p.reload-dt);if(!p.reload)p.ammo[p.gun]=GUNS[p.gun].mag;}if(!GUNS[p.gun].melee&&(i.reload||p.ammo[p.gun]===0)&&!p.reload&&p.ammo[p.gun]<GUNS[p.gun].mag)p.reload=GUNS[p.gun].reload;const oldX=p.x,oldY=p.y,oldZ=p.z;move(p,i,dt);if(p.zombie)tickZombie(p,w.time,dt,Math.hypot(p.x-oldX,p.y-oldY,p.z-oldZ)>.002||Math.hypot(i.x,i.z)>.1);if(i.fire)fire(w,p,random);if(w.mode==='infected'){const result=infectedOutcome(w);if(result){finishRound(w,result.reason,result.team);break;}}if(reachedLimit(w)){finishRound(w,'kills');break;}}

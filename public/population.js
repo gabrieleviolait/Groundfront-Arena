@@ -1,6 +1,6 @@
 // Server-owned population of fictional arena matches. No client can create bots.
-import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=744';
-import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=744';
+import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=745';
+import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=745';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT,mapId='industrial-yard'){
  if(!Number.isInteger(slots)||slots<(mode==='infected'?4:2)||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode,mapId),slots,botSerial:0,brains:new Map(),joinSerial:0};
@@ -13,7 +13,7 @@ function addBot(w,slot){
  if(p)w.brains.set(p.id,{state:makeBotState(),target:null,nextTarget:0});
  return p;
 }
-function inheritInfected(w,p,old){if(w.mode!=='infected'||!old)return;for(const k of ['team','hp','maxHp','zombie','alpha','gun','ammo','x','y','z','vy','grounded','yaw','pitch','dead','shield','slow','slowUntil','impact','stillSince','convertedAt','cool','reload','bloom','crouch'])p[k]=Array.isArray(old[k])?[...old[k]]:old[k];p.input={...p.input,gun:p.gun,yaw:p.yaw,pitch:p.pitch};}
+function inheritInfected(w,p,old){if(w.mode!=='infected'||!old)return;for(const k of ['team','hp','maxHp','zombie','alpha','gun','ammo','spawnZone','x','y','z','vy','grounded','yaw','pitch','dead','shield','slow','slowUntil','impact','stillSince','convertedAt','cool','reload','bloom','crouch'])p[k]=Array.isArray(old[k])?[...old[k]]:old[k];p.input={...p.input,gun:p.gun,yaw:p.yaw,pitch:p.pitch};}
 function remove(w,id){w.players.delete(id);w.brains.delete(id);}
 export function joinOnline(w,id,name){
  if(w.players.has(id)||humans(w).length>=w.slots)return null;
