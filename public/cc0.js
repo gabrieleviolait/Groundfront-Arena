@@ -1,4 +1,4 @@
-import {effectOutput} from './audio-settings.js?v=742';
+import {effectOutput} from './audio-settings.js?v=748';
 // Imported CC0 art. See assets/cc0/CREDITS.md for provenance.
 const base=new URL('./assets/cc0/',import.meta.url);
 const models={};let cloneRig=null,loading=null;

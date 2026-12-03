@@ -1,5 +1,5 @@
 import {SERVER_URL} from './config.js';
-import {initArenaAudio,effectOutput} from './audio-settings.js?v=742';
+import {initArenaAudio,effectOutput} from './audio-settings.js?v=748';
 import {infectedRoster,renderInfectedBoard} from './scoreboard.js?v=741';
 import {makeOnlineMatch,joinOnline,stepOnline,onlineSnapshot} from './population.js?v=747';
 import {makeZombieArms,poseZombieArms} from './zombie-art.js?v=740';
@@ -14,7 +14,7 @@ import {AllyVision} from './ally-vision.js?v=747';
 let allyVision;
 import {ACCURACY_VERSION,gameSpread,recoverBloom,crosshairGap,visualKick} from './accuracy.js?v=729';
 import {SUN_POSITION} from './sky-industrial.js?v=712';
-import {ShotEffects,playGunReport} from './shot-fx.js?v=742';
+import {ShotEffects,playGunReport} from './shot-fx.js?v=748';
 let shotEffects;
 import {newStreak,advanceStreak,showStreakBanner,clearStreakBanner,syncCorpse,poseCorpse} from './combat-feedback.js?v=747';
 // COMBAT_FEEDBACK_077
@@ -23,7 +23,7 @@ import {PROTOCOL,INTERMISSION_SECONDS,BOXES,RAY_BOXES,GUNS,HALF,EYE,TICK,makeWor
 import {makeBotState,updateBot} from './bot.js?v=747';
 import {decorateArena,makeWeapon} from './visuals.js?v=725';
 import {makeOperator,equipOperator,animateOperator} from './operator.js?v=740';
-import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=742';
+import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=748';
 let headUntil=0,slashUntil=0;
 import {makeFirstPersonArms,poseArmsForWeapon,reloadCurve} from './fp-arms.js?v=723';
 import {KNIFE_ANIMATION_MS,knifeProgress} from './knife-pose.js?v=718';
@@ -37,27 +37,29 @@ const quality=$('quality');const fps=$('fps');let frames=0,fpsTime=performance.n
 function applyQuality(){if(!renderer)return;let high=quality.value==='high';renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.6:1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=high;sun.castShadow=high;renderer.shadowMap.needsUpdate=true;}
 quality.onchange=applyQuality;
 const arenaAudio=initArenaAudio();
-const fullscreenButton=$('fullscreen');
+const fullscreenButtons=[...document.querySelectorAll('[data-fullscreen-toggle]')];
 function syncFullscreen(){
  const active=!!document.fullscreenElement;
  const label=active?'Esci da schermo intero':'Schermo intero';
+ for(const fullscreenButton of fullscreenButtons){
  fullscreenButton.setAttribute('aria-pressed',String(active));
  fullscreenButton.setAttribute('aria-label',label);
  fullscreenButton.title=label+' (F)';
  fullscreenButton.querySelector('span').textContent=label.toUpperCase();
  fullscreenButton.disabled=!document.fullscreenEnabled&&!active;
+ }
 }
 async function toggleFullscreen(){
  try{
   if(document.fullscreenElement)await document.exitFullscreen();
   else if(document.fullscreenEnabled)await document.documentElement.requestFullscreen();
- }catch(error){console.warn('Fullscreen unavailable',error);$('notice').textContent='Schermo intero non disponibile';}
+ }catch(error){console.warn('Fullscreen unavailable',error);$(game.hidden?'status':'notice').textContent='Schermo intero non disponibile';}
  finally{syncFullscreen();}
 }
-fullscreenButton.addEventListener('click',toggleFullscreen);
+for(const btn of fullscreenButtons)btn.addEventListener('click',toggleFullscreen);
 document.addEventListener('fullscreenchange',syncFullscreen);
 document.addEventListener('keydown',e=>{
- if(game.hidden||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.code!=='KeyF'||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+ if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.code!=='KeyF'||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
  e.preventDefault();toggleFullscreen();
 });
 syncFullscreen();

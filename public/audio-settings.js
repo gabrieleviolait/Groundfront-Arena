@@ -22,10 +22,15 @@ export function initArenaAudio(doc=document){
  const read=(key,fallback)=>{try{return volumeValue(localStorage.getItem('groundfront.audio.'+key),fallback);}catch{return fallback;}};
  const save=(key,value)=>{try{localStorage.setItem('groundfront.audio.'+key,String(value));}catch{}};
  const values={music:read('music',DEFAULT_MUSIC),effects:read('effects',DEFAULT_EFFECTS)};
- music.volume=values.music;setEffectsVolume(values.effects);
+ let muted=read('muted',0)===1;
+ music.volume=values.music;music.muted=muted;setEffectsVolume(muted?0:values.effects);
  let context=null,starting=false;
+ function syncMute(){for(const btn of doc.querySelectorAll('[data-audio-toggle]')){btn.setAttribute('aria-pressed',String(muted));btn.setAttribute('aria-label',muted?'Attiva audio':'Disattiva audio');btn.title=muted?'Attiva audio':'Disattiva audio';btn.querySelector('span').textContent=muted?'AUDIO OFF':'AUDIO ON';}}
+ function toggleMute(){muted=!muted;save('muted',muted?1:0);music.muted=muted;setEffectsVolume(muted?0:values.effects,context);if(muted)music.pause();else unlock();syncMute();}
+ for(const btn of doc.querySelectorAll('[data-audio-toggle]'))btn.addEventListener('click',toggleMute);
+ syncMute();
  function unlock(){
-  if(!music.paused||starting)return;
+  if(muted||!music.paused||starting)return;
   starting=true;
   music.play().catch(()=>{}).finally(()=>{starting=false;});
  }
@@ -42,12 +47,12 @@ export function initArenaAudio(doc=document){
    slider.addEventListener('input',()=>{
     values[key]=volumeValue(Number(slider.value)/100,values[key]);save(key,values[key]);
     if(key==='music'){music.volume=values.music;unlock();}
-    else setEffectsVolume(values.effects,context);
+    else setEffectsVolume(muted?0:values.effects,context);
     sync(key);
    });
   }
  }
- doc.addEventListener('pointerdown',unlock,{passive:true});
+ doc.addEventListener('pointerdown',e=>{if(!e.target?.closest?.('[data-audio-toggle]'))unlock();},{passive:true});
  doc.addEventListener('keydown',unlock);
- return {unlock,attachEffects(ctx){context=ctx;setEffectsVolume(values.effects,ctx);}};
+ return {unlock,attachEffects(ctx){context=ctx;setEffectsVolume(muted?0:values.effects,ctx);}};
 }

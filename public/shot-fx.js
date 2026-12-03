@@ -1,4 +1,4 @@
-import {effectOutput} from './audio-settings.js?v=742';
+import {effectOutput} from './audio-settings.js?v=748';
 // Cosmetic, client-side audiovisual effects. No changes to authoritative hits.
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export function tracerWindow(distance,age){const duration=clamp(35+distance*.65,35,85),p=clamp(age/duration);const head=Math.min(distance,distance*p);return {start:Math.max(0,head-Math.min(2.4,distance*.3)),end:head,opacity:Math.sin(Math.PI*clamp((age+5)/(duration+5))),duration};}
