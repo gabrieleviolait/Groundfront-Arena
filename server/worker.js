@@ -1,3 +1,4 @@
+import {validModeMap} from '../public/infected.js';
 import {DurableObject} from 'cloudflare:workers';
 import {setInput,LIMIT,TICK,PROTOCOL,isMap} from '../public/sim.js';
 import {makeOnlineMatch,joinOnline,leaveOnline,stepOnline,onlineSnapshot} from '../public/population.js';
@@ -13,7 +14,7 @@ export default {async fetch(req,env){
  const origin=req.headers.get('Origin'),allowed=(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean);
  if(!origin||!allowed.includes(origin))return new Response('Origin forbidden',{status:403});
  const room=u.searchParams.get('room')||'auto',mode=u.searchParams.get('mode')||'tdm',mapId=u.searchParams.get('map')||'industrial-yard';
- if(!isMap(mapId)||!['auto',...CHANNELS].includes(room)||!['tdm','ffa'].includes(mode))return new Response('Invalid room',{status:400});
+ if(!isMap(mapId)||!['auto',...CHANNELS].includes(room)||!validModeMap(mode,mapId))return new Response('Invalid room',{status:400});
  u.searchParams.set('mode',mode);u.searchParams.set('map',mapId);
  if(room!=='auto')return stubFor(env,mode,room,mapId).fetch(new Request(u,req));
  u.pathname='/matchmake';return stubFor(env,mode,'matchmaker',mapId).fetch(new Request(u,req));

@@ -1,8 +1,8 @@
 // Server-owned population of fictional arena matches. No client can create bots.
-import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=737';
-import {makeBotState,updateBot} from './bot.js?v=737';
+import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=738';
+import {makeBotState,updateBot} from './bot.js?v=738';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT,mapId='industrial-yard'){
- if(!Number.isInteger(slots)||slots<2||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
+ if(!Number.isInteger(slots)||slots<(mode==='infected'?4:2)||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode,mapId),slots,botSerial:0,brains:new Map(),joinSerial:0};
 }
 export function humanCounts(w){const n=[0,0];for(const p of w.players.values())if(!p.bot)n[p.team]++;return n;}
@@ -13,26 +13,27 @@ function addBot(w,slot){
  if(p)w.brains.set(p.id,{state:makeBotState(),target:null,nextTarget:0});
  return p;
 }
+function inheritInfected(w,p,old){if(w.mode!=='infected'||!old)return;for(const k of ['team','hp','maxHp','zombie','alpha','gun','ammo','x','y','z','vy','grounded','yaw','pitch','dead','shield','slow','slowUntil','impact','stillSince','convertedAt','cool','reload','bloom','crouch'])p[k]=Array.isArray(old[k])?[...old[k]]:old[k];p.input={...p.input,gun:p.gun,yaw:p.yaw,pitch:p.pitch};}
 function remove(w,id){w.players.delete(id);w.brains.delete(id);}
 export function joinOnline(w,id,name){
  if(w.players.has(id)||humans(w).length>=w.slots)return null;
- let slot;
+ let slot,old=null;
  if(!w.players.size)slot=0;
  else{
   const counts=humanCounts(w);
   const candidates=[...w.players.values()].filter(p=>p.bot).sort((a,b)=>w.mode==='tdm'?counts[a.team]-counts[b.team]||a.slot-b.slot:a.slot-b.slot);
-  const bot=candidates[0];if(!bot)return null;slot=bot.slot;remove(w,bot.id);
+  const bot=candidates[0];if(!bot)return null;old=bot;slot=bot.slot;remove(w,bot.id);
  }
  const p=spawn(w,id,name,{team:slot%2,slot});if(!p)return null;
- p.joinOrder=++w.joinSerial;
+ inheritInfected(w,p,old);p.joinOrder=++w.joinSerial;
  if(w.players.size===1){for(let i=0;i<w.slots;i++)if(i!==slot)addBot(w,i);}
  return p;
 }
 export function leaveOnline(w,id){
  const p=w.players.get(id);if(!p||p.bot)return false;
  remove(w,id);
- if(!humans(w).length){w.players.clear();w.brains.clear();w.time=0;w.round=0;w.roundId=0;w.ended=0;w.result=null;w.score=[0,0];w.feed=[];w.shots=[];return true;}
- addBot(w,p.slot);
+ if(!humans(w).length){w.players.clear();w.brains.clear();w.time=0;w.round=0;w.roundId=0;w.ended=0;w.result=null;w.infected=null;w.score=[0,0];w.feed=[];w.shots=[];return true;}
+ const replacement=addBot(w,p.slot);inheritInfected(w,replacement,p);
  // Keep real-player team counts within one even after uneven departures.
  // Move only as many humans as needed, newest first; retain their personal score.
  if(w.mode==='tdm'){
@@ -51,7 +52,7 @@ export function leaveOnline(w,id){
 }
 export function stepOnline(w,dt=TICK,random=Math.random){
  if(!humans(w).length)return;
- if(w.ended||!w.round){const before=w.roundId;step(w,dt);if(w.roundId!==before)for(const brain of w.brains.values()){brain.state=makeBotState();brain.target=null;brain.nextTarget=0;}return;}
+ if(w.ended||!w.round){const before=w.roundId;step(w,dt,random);if(w.roundId!==before)for(const brain of w.brains.values()){brain.state=makeBotState();brain.target=null;brain.nextTarget=0;}return;}
  const roster=[...w.players.values()];
  for(const p of roster){
   if(!p.bot)continue;
@@ -66,7 +67,7 @@ export function stepOnline(w,dt=TICK,random=Math.random){
   }
   updateBot(w,p,target||{hp:0},brain.state,dt,random);
  }
- step(w,dt);
+ step(w,dt,random);
 }
 export function onlineSnapshot(w){
  const s=snapshot(w),human=humans(w).length;
