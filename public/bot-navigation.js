@@ -1,7 +1,7 @@
 // Multi-layer walk graph. Every edge follows the same collision/support rules as movement.
 // No edge crosses a wall, an unsupported ledge or an arbitrary vertical gap.
-import {blockedAt,supportAt,advancePlatform,isGrounded} from './platforms.js?v=737';
-import {getMap} from './maps.js?v=737';
+import {blockedAt,supportAt,advancePlatform,isGrounded} from './platforms.js?v=747';
+import {getMap} from './maps.js?v=747';
 const S=1,STEP=.22,EPS=.0001,graphs=new Map();
 const y=p=>p.y||0;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

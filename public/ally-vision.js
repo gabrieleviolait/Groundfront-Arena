@@ -1,6 +1,6 @@
-import {RAY_BOXES,rayBox} from './sim.js?v=740';
-import {getMap} from './maps.js?v=737';
-import {CROUCH_DROP} from './stance.js?v=737';
+import {RAY_BOXES,rayBox} from './sim.js?v=747';
+import {getMap} from './maps.js?v=747';
+import {CROUCH_DROP} from './stance.js?v=747';
 // Client-only team identification. FFA, self and opponents never get a marker.
 export function isAlly(mode,self,other){return !!((mode==='tdm'||mode==='infected')&&self&&other&&self.id!==other.id&&(self.team===0||self.team===1)&&self.team===other.team);}
 export function healthFraction(hp,max=100){return Math.max(0,Math.min(1,Number.isFinite(hp)&&max>0?hp/max:0));}

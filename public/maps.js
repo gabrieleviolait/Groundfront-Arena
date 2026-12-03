@@ -2,6 +2,13 @@ import {WALK_BOXES,SOLID_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
 const parts=[],buildings=[],ladders=[],bridges=[],stairs=[],tunnels=[],fixtures=[],windows=[],parkour=[],roofAccess=[];
 const add=(kind,x,z,w,d,top,bottom)=>{const box=[x,z,w,d,top,bottom];parts.push({kind,box});return box;};
 const slab=(kind,x,z,w,d,y)=>add(kind,x,z,w,d,y,y-.20);
+// Solid, continuous roof coping shared by visuals and collision.
+function cornice(x,z,w,d,h){
+ for(const s of [-1,1]){
+  add('cornice',x,z+s*(d/2+.34),w+1.44,.76,h,h-.16);
+  add('cornice',x+s*(w/2+.34),z,.76,d+.12,h,h-.16);
+ }
+}
 const cells=new Set(),holes=new Set(),key=(x,z)=>x+','+z;
 for(const x of [-34,34])for(let z=-34;z<=34;z+=4)cells.add(key(x,z));
 for(let x=-34;x<=34;x+=4)for(const z of [-10,2,18])cells.add(key(x,z));
@@ -29,7 +36,7 @@ function facadeWindow(x,z,w,bottom,top){
  add('glass',x,z,pane,.075,head,sill);windows.push({x,z,w:pane,y:(sill+head)/2,h:head-sill,axis:'z'});
 }
 function building(id,x,z,levels){
- const w=14,d=16,h=levels*3.2;buildings.push({id,x,z,w,d,h,levels});
+ const w=14,d=16,h=levels*3.2;buildings.push({id,x,z,w,d,h,levels});cornice(x,z,w,d,h);
  const lane=x-5.0,main=x+1.65;
  for(let level=0;level<levels;level++){
   const y=level*3.2,top=y+3.2;
@@ -103,7 +110,7 @@ for(const [x,z,w,d,h] of [[-25,0,3,3,1.25],[25,0,4,3,1.25],[28,6,5,3,2.5],[-5,32
 ladders.push({x:25,z:1.75,low:0,high:1.25},{x:28,z:7.75,low:0,high:2.5},{x:-5,z:33.75,low:0,high:1.3},{x:15,z:33.75,low:0,high:2.5});
 // Four peripheral service buildings, separate from the central tower stair geometry.
 function annex(id,x,z){
- const w=10,d=8,h=3.25;buildings.push({id,x,z,w,d,h,levels:1,annex:true});
+ const w=10,d=8,h=3.25;buildings.push({id,x,z,w,d,h,levels:1,annex:true});cornice(x,z,w,d,h);
  for(const s of [-1,1]){
   const end=z+s*d/2;
   for(const a of [-1,1])facadeWindow(x+a*3.35,end,3.3,0,h);

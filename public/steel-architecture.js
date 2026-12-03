@@ -29,9 +29,7 @@ export function addArchitecturalDetail(T,scene,map,box,sign){
     // Industrial warning paint stays on door jambs, not across the opening.
     if(i===0)for(const q of [-1,1])for(let n=0;n<5;n++)box(n%2?'steelDark':'hazard',door+q*(dw/2+.12),.18+n*.17,end+s*.048,.16,.14,.025);
    }
-   // A narrow exterior cornice rather than coplanar decorative planes.
-   box('steelDark',x,h-.04,end+s*.025,w+.08,.16,.15);
-   box('steelDark',side+s*.025,h-.04,z,.15,.16,d-.08);
+   // Cornices are rendered from shared solid map geometry.
   }
   // Upper-floor orientation labels and wall-mounted service panels.
   for(let i=0;i<levels;i++){

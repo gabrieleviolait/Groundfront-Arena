@@ -1,5 +1,5 @@
 // COMBAT_FEEDBACK: client-only corpses and lifetime streak announcements.
-import {supportAt} from './platforms.js?v=737';
+import {supportAt} from './platforms.js?v=747';
 export const corpseSurface=p=>supportAt(p.x,p.z,p.y||0,p.mapId);
 export const streakText = n => n<2?'':n===2?'Double kill!':n===3?'Triple kill!':n===4?'Quadra kill!':n===5?'Penta kill!':n===6?'Death Reapers!':'Death Reapers!+';
 export const newStreak = () => ({kills:null,deaths:null,count:0});

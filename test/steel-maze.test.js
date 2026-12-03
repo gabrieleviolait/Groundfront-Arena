@@ -22,3 +22,22 @@ test('roof access shelters have clear exit and protected stair openings',()=>{as
 test('crane cabin and intermediate tip step leave boom passage open',()=>{assert.ok(steelBlocked(20,-18,13.55));assert.equal(steelBlocked(19,-16,13.55),false);assert.equal(steelSupport(29.95,-16,13.83),13.83);assert.equal(steelSupport(31.3,-16,14.15),14.15);});
 
 test('each peripheral service ladder reaches its roof without crossing a doorway',()=>{const ls=STEEL.ladders.filter(l=>l.roof);assert.equal(ls.length,4);for(const l of ls){const p={mapId:STEEL.id,x:l.x,z:l.z,y:0,vy:0};assert.ok(!steelBlocked(p.x,p.z,p.y),JSON.stringify(l));for(let n=0;n<26;n++)move(p,cleanInput({climb:true}),.05);assert.equal(p.y,l.high,JSON.stringify(p));for(let n=0;n<6;n++)move(p,cleanInput({z:-1}),.05);assert.ok(steelGrounded(p),JSON.stringify(p));assert.equal(p.y,l.high);}});
+
+test('all buildings have continuous physical roof cornices',()=>{
+ for(const b of STEEL.buildings){
+  const lips=STEEL.parts.filter(p=>p.kind==='cornice'&&Math.abs(p.box[4]-b.h)<1e-8&&Math.abs(p.box[0]-b.x)<=b.w/2+.35&&Math.abs(p.box[1]-b.z)<=b.d/2+.35);
+  assert.equal(lips.length,4,b.id);
+  for(const {box:p} of lips)assert.equal(steelSupport(p[0],p[1],b.h),b.h);
+ }
+});
+test('player can run and jump along a cornice and falls after leaving its support',()=>{
+ const b=STEEL.buildings.find(b=>b.annex),p={mapId:STEEL.id,x:b.x-2,z:b.z-b.d/2-.5,y:b.h,vy:0};
+ assert.ok(steelGrounded(p));for(let i=0;i<10;i++)move(p,cleanInput({x:1,sprint:true}),.05);
+ assert.ok(p.x>b.x+1);assert.equal(p.y,b.h);assert.ok(steelGrounded(p));
+ for(let i=0;i<10;i++)steelMove(p,-.15,0,.05,i===0);
+ for(let i=0;i<30;i++)steelMove(p,0,0,.05,false);
+ assert.equal(p.y,b.h);assert.ok(steelGrounded(p));
+ for(let i=0;i<18;i++)steelMove(p,0,-.12,.05,false);
+ for(let i=0;i<30;i++)steelMove(p,0,0,.05,false);
+ assert.ok(p.y<b.h-.5,JSON.stringify(p));
+});

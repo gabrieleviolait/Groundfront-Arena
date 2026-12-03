@@ -1,8 +1,8 @@
-import {rayBox,cleanInput,move} from './sim.js?v=746';
-import {eyeHeight} from './stance.js?v=737';
-import {blockedAt,supportAt,isGrounded} from './platforms.js?v=737';
-import {getMap} from './maps.js?v=737';
-import {route,walkSegment,roamRoute,DROP_SPEED} from './bot-navigation.js?v=746';
+import {rayBox,cleanInput,move} from './sim.js?v=747';
+import {eyeHeight} from './stance.js?v=747';
+import {blockedAt,supportAt,isGrounded} from './platforms.js?v=747';
+import {getMap} from './maps.js?v=747';
+import {route,walkSegment,roamRoute,DROP_SPEED} from './bot-navigation.js?v=747';
 export {route};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

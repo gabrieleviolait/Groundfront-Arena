@@ -1,13 +1,13 @@
-import {STEEL} from './maps.js?v=737';
-import {addArchitecturalDetail} from './steel-architecture.js?v=737';
+import {STEEL} from './maps.js?v=747';
+import {addArchitecturalDetail} from './steel-architecture.js?v=747';
 import {buildIndustrialSky} from './sky-industrial.js?v=712';
 export function decorateSteel(T,scene){
- const mats={},colors={earth:0x777970,ceiling:0x777970,foundation:0x525b56,wall:0x8e9288,lintel:0x717c75,partition:0x9b9e8e,floor:0x888d82,landing:0x626e68,step:0x515e58,tunnelStep:0x676f68,cabinet:0x424f49,desk:0x8b7757,parapet:0x5c6860,wood:0x9a7850,crane:0xc2a14d,craneDeck:0x82754e,cargo:0x6d7860,craneRail:0xbba052,roofWall:0x858e89,roofCap:0x45534e,roofGuard:0x586964,hvac:0x687a78,craneCabin:0x9ca5a0,craneBase:0x696b64,steelDark:0x3e4b4d,steelLight:0x81908e,brick:0x776659,cladding:0x687b7b,rubber:0x303a37,screen:0x243b3d,hazard:0xcfac48,boundary:0x555e56,trim:0x303c35,glass:0x506971,paint:0xc8ae62,pipe:0x657a78,lamp:0xd9e8d2};
+ const mats={},colors={earth:0x777970,ceiling:0x777970,foundation:0x525b56,wall:0x8e9288,lintel:0x717c75,partition:0x9b9e8e,floor:0x888d82,landing:0x626e68,step:0x515e58,tunnelStep:0x676f68,cabinet:0x424f49,desk:0x8b7757,parapet:0x5c6860,cornice:0x3e4b4d,wood:0x9a7850,crane:0xc2a14d,craneDeck:0x82754e,cargo:0x6d7860,craneRail:0xbba052,roofWall:0x858e89,roofCap:0x45534e,roofGuard:0x586964,hvac:0x687a78,craneCabin:0x9ca5a0,craneBase:0x696b64,steelDark:0x3e4b4d,steelLight:0x81908e,brick:0x776659,cladding:0x687b7b,rubber:0x303a37,screen:0x243b3d,hazard:0xcfac48,boundary:0x555e56,trim:0x303c35,glass:0x506971,paint:0xc8ae62,pipe:0x657a78,lamp:0xd9e8d2};
 
  // Scale texture coordinates by the actual face dimensions, not the unit cube.
  function material(k){
   if(mats[k])return mats[k];
-  const plain=['glass','lamp','paint','trim','pipe','crane','craneRail','roofGuard','steelDark','steelLight','screen','hazard'].includes(k);
+  const plain=['cornice','glass','lamp','paint','trim','pipe','crane','craneRail','roofGuard','steelDark','steelLight','screen','hazard'].includes(k);
   let map=null;
   if(!plain){
    const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');
@@ -20,7 +20,7 @@ export function decorateSteel(T,scene){
    else if(k==='cargo'){for(let y=0;y<256;y+=32){ctx.fillStyle='#38383824';ctx.fillRect(0,y,256,2);ctx.fillStyle='#e0e0e017';ctx.fillRect(0,y+2,256,1);}}
    map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;
   }
-  const glass=k==='glass',metal=['crane','step','craneDeck','craneRail','trim','pipe','cargo','roofCap','roofGuard','hvac','steelDark','steelLight','cladding'].includes(k);
+  const glass=k==='glass',metal=['cornice','crane','step','craneDeck','craneRail','trim','pipe','cargo','roofCap','roofGuard','hvac','steelDark','steelLight','cladding'].includes(k);
   const mat=new T.MeshStandardMaterial({color:colors[k]??0x777d70,map,roughness:glass?.22:metal?.67:.94,metalness:glass?.12:metal?.32:.02,transparent:glass,opacity:glass?.48:1,depthWrite:!glass,emissive:k==='lamp'?0xbaccc0:0,emissiveIntensity:k==='lamp'?.8:0});
   if(map){mat.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
 #ifdef USE_MAP

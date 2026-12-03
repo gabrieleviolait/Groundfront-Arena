@@ -1,6 +1,6 @@
 // Safe, balanced random starts for Steel Maze Infected only.
-import {STEEL} from './maps.js?v=737';
-import {blockedAt,supportAt} from './platforms.js?v=737';
+import {STEEL} from './maps.js?v=747';
+import {blockedAt,supportAt} from './platforms.js?v=747';
 const ID=STEEL.id;
 const zones=['surface','interior','roof','tunnel'];
 const cache=new Map(zones.map(z=>[z,[]]));
