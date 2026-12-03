@@ -59,3 +59,12 @@ test('elevated annex route includes a physically simulated drop to ground',()=>{
  const path=route(a,b);assert.ok(path.some(p=>p.action==='drop'));
  assert.equal(path.at(-1).y,0);
 });
+
+test('crane navigation has actual jumps and reaches the center of the boom',()=>{
+ const a={mapId:'steel-maze',x:16.5,z:-16,y:12.8},b={mapId:'steel-maze',x:26,z:-16,y:13.55};
+ const path=route(a,b);assert.ok(path.some(p=>p.action==='jump'),JSON.stringify(path));assert.equal(path.at(-1).x,26);assert.equal(path.at(-1).y,13.55);
+});
+test('ground to crane route includes tower ascent and bridge jump',()=>{
+ const a={mapId:'steel-maze',x:-1,z:-22.8,y:0},b={mapId:'steel-maze',x:26,z:-16,y:13.55};
+ const path=route(a,b);assert.ok(path.some(p=>p.y>=3.2&&p.y<12.8));assert.ok(path.some(p=>p.action==='jump'));assert.equal(path.at(-1).y,13.55);
+});

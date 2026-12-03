@@ -1,8 +1,8 @@
-import {rayBox,cleanInput,move} from './sim.js?v=747';
+import {rayBox,cleanInput,move} from './sim.js?v=749';
 import {eyeHeight} from './stance.js?v=747';
 import {blockedAt,supportAt,isGrounded} from './platforms.js?v=747';
 import {getMap} from './maps.js?v=747';
-import {route,walkSegment,roamRoute,DROP_SPEED} from './bot-navigation.js?v=747';
+import {route,walkSegment,roamRoute,DROP_SPEED,isCraneArea,craneClue} from './bot-navigation.js?v=749';
 export {route};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -39,29 +39,34 @@ function stop(world,bot){bot.input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});
 function advancePath(bot,s){
  while(s.path.length){
   const p=s.path[0];
-  if(p.action==='drop'){if(isGrounded(bot)&&height(bot)<=p.y+.035&&distance(bot,p)<.65){s.path.shift();s.dropAction=null;}else break;}
+  if(p.action==='drop'||p.action==='jump'){if(isGrounded(bot)&&Math.abs(height(bot)-p.y)<.035&&distance(bot,p)<.20){s.path.shift();s.dropAction=null;}else break;}
   else if(p.action==='climb'){if(height(bot)>=p.y-.025&&distance(bot,p)<.65)s.path.shift();else break;}
-  else if(distance(bot,p)<(s.path[1]?.action==='drop'?.15:.34)&&Math.abs(height(bot)-height(p))<.42)s.path.shift();
+  else if(distance(bot,p)<(['drop','jump'].includes(s.path[1]?.action)?.12:.24)&&Math.abs(height(bot)-height(p))<.42)s.path.shift();
   else break;
  }
 }
 function remember(s,p,time,kind,ttl){
  const next=location(p);
+ if(isCraneArea(next))ttl=Math.max(ttl,75);
  if(!s.memory||distance3(s.memory,next)>2||s.memory.kind!==kind){s.scanUntil=0;if(s.kind==='roam')clearPath(s);}
- s.memory={...next,kind,at:time,until:time+ttl};
+ s.memory={...next,kind,sourceId:p.id??p.sourceId??null,at:time,until:time+ttl};
 }
 function estimateNoise(bot,event,random,spread){
  // Auditory clues are approximate, not a live target reference.
  const a=random()*Math.PI*2,r=spread*(.35+random()*.65);
- return {...event,x:event.x+Math.cos(a)*r,z:event.z+Math.sin(a)*r};
+ const guess={...event,x:event.x+Math.cos(a)*r,z:event.z+Math.sin(a)*r};
+ const clue=isCraneArea(event)?craneClue({...guess,x:clamp(guess.x,15.2,32.2),z:clamp(guess.z,-18.5,-13.5)}):null;
+ return clue?{...guess,...clue}:guess;
 }
 function sense(world,bot,s,random,seeing){
  const hit=bot.botHit;
  if(hit&&hit!==s.lastHit){
   s.lastHit=hit;
-  if(!seeing&&world.time-hit.time<2){
-   remember(s,estimateNoise(bot,hit,random,1.4),world.time,'damage',18);
-   clearPath(s);s.avoidUntil=0;
+  if((!seeing||bot.zombie&&isCraneArea(hit))&&world.time-hit.time<2){
+   const clue=estimateNoise(bot,hit,random,1.4);
+   const same=s.memory&&isCraneArea(clue)&&isCraneArea(s.memory)&&s.memory.sourceId===hit.id;
+   remember(s,clue,world.time,'damage',18);
+   if(!same){clearPath(s);s.avoidUntil=0;}
   }
  }
  const since=s.lastNoise;let best=null,bestScore=Infinity;
@@ -84,7 +89,7 @@ function investigate(world,bot,s,goal,random){
  const time=world.time;
  if(time<s.avoidUntil)return null;
  advancePath(bot,s);
- if(s.kind!=='investigate'||!s.routeGoal||distance3(s.routeGoal,goal)>2&&time>=s.nextRoute){
+ if(s.kind!=='investigate'||!s.routeGoal||distance3(s.routeGoal,goal)>2&&time>=s.nextRoute&&!(isCraneArea(s.routeGoal)&&isCraneArea(goal)&&s.path.length)){
   s.kind='investigate';s.routeGoal=location(goal);
   s.path=route(bot,goal);
   // A noisy estimate may fall inside a wall or off a roof. Try nearby reachable positions.
@@ -179,8 +184,9 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  if(!bot.hp){Object.assign(state,makeBotState());stop(world,bot);return;}
  if(state.role!==!!bot.zombie){Object.assign(state,makeBotState());state.role=!!bot.zombie;}
  progress(world,bot,state,dt);
- if(state.dropAction?.started&&state.path[0]?.action==='drop'){advancePath(bot,state);if(state.path[0]?.action==='drop'){executeDrop(world,bot,state,state.path[0],dt);return;}}
- const canSee=canPerceive(bot,target)&&(world.mode==='ffa'||target.team!==bot.team);
+ if(state.dropAction?.started&&['drop','jump'].includes(state.path[0]?.action)){advancePath(bot,state);if(['drop','jump'].includes(state.path[0]?.action)){executeDrop(world,bot,state,state.path[0],dt);return;}}
+ const cranePriority=bot.zombie&&state.memory&&isCraneArea(state.memory)&&height(bot)<12.7&&state.memory.until>world.time;
+ const canSee=canPerceive(bot,target)&&(world.mode==='ffa'||target.team!==bot.team)&&(!cranePriority||target.id===state.memory.sourceId);
  const seenId=canSee?target.id:null;
  if(seenId!==state.targetId){
   state.targetId=seenId;state.seenAt=canSee?world.time:Infinity;state.burst=0;state.nextFire=0;
@@ -195,7 +201,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  if(canSee){
   dist=distance(bot,target);vertical=Math.abs(height(bot)-height(target));
   // Humans can return fire across elevation changes; zombies must actually reach the victim.
-  combat=bot.zombie?dist<1.35&&vertical<.8:distance3(bot,target)<=11||vertical>1&&distance3(bot,target)<=27;
+  combat=bot.zombie?dist<1.65&&vertical<.9:(!isCraneArea(target)||height(bot)>=12.7)&&(distance3(bot,target)<=11||vertical>1&&distance3(bot,target)<=27);
   if(combat){if(state.kind!=='combat')clearPath(state);state.kind='combat';}
  }
  if(!combat&&state.memory){
@@ -210,7 +216,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  }
  if(!dest&&!combat&&!(state.scanUntil>world.time))dest=wander(world,bot,state,random);
  let input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});
- if(dest?.action==='drop'){executeDrop(world,bot,state,dest,dt);return;}
+ if(['drop','jump'].includes(dest?.action)){executeDrop(world,bot,state,dest,dt);return;}
  if(dest?.action==='climb'){
   input=climbInput(bot,dest,dt);drive(world,bot,state,input,dt,random);return;
  }
@@ -235,7 +241,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
   const aimPitch=Math.atan2(eyeHeight(target)-eyeHeight(bot)-(bot.zombie?.32:.46),Math.max(.01,dist));
   if(Math.abs(delta)<.65)input.pitch=clamp(aimPitch,-1.42,1.42);
   if(bot.zombie){
-   input.fire=dist<1.8&&vertical<=1&&Math.abs(delta)<.55;
+   input.fire=dist<2.2&&vertical<=1.15&&Math.abs(delta)<.75;
   }else{
    const fire=distance3(bot,target)<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
    input.fire=fire;
@@ -249,7 +255,7 @@ export function updatePrepBot(world,bot,state,dt,random=Math.random){
  if(!bot.hp){stop(world,bot);return;}
  progress(world,bot,state,dt);
  const dest=wander(world,bot,state,random);
- if(dest?.action==='drop'){executeDrop(world,bot,state,dest,dt);return;}
+ if(['drop','jump'].includes(dest?.action)){executeDrop(world,bot,state,dest,dt);return;}
  const input=dest?.action==='climb'?climbInput(bot,dest,dt):cleanInput(dest?{...steer(bot,dest,dt,false,.78),gun:0}:{yaw:wrap(bot.yaw+dt*1.6),gun:0});
  drive(world,bot,state,input,dt,random);
 }

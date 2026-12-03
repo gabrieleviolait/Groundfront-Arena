@@ -1,9 +1,9 @@
 import {SERVER_URL} from './config.js';
 import {initArenaAudio,effectOutput} from './audio-settings.js?v=748';
 import {infectedRoster,renderInfectedBoard} from './scoreboard.js?v=741';
-import {makeOnlineMatch,joinOnline,stepOnline,onlineSnapshot} from './population.js?v=747';
+import {makeOnlineMatch,joinOnline,stepOnline,onlineSnapshot} from './population.js?v=749';
 import {makeZombieArms,poseZombieArms} from './zombie-art.js?v=740';
-import {validModeMap} from './infected.js?v=747';
+import {validModeMap} from './infected.js?v=749';
 let zombieArms,lastZombie=null,roleUntil=0,lastConversions=null,bonusUntil=0,meleeQueued=false,lastMeleeVisual=-Infinity,zombieMotion=0,zombieRun=0;
 import {getMap} from './maps.js?v=747';
 import {decorateSteel} from './steel-art.js?v=747';
@@ -19,8 +19,8 @@ let shotEffects;
 import {newStreak,advanceStreak,showStreakBanner,clearStreakBanner,syncCorpse,poseCorpse} from './combat-feedback.js?v=747';
 // COMBAT_FEEDBACK_077
 let killStreak=newStreak();
-import {PROTOCOL,INTERMISSION_SECONDS,BOXES,RAY_BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=747';
-import {makeBotState,updateBot} from './bot.js?v=747';
+import {PROTOCOL,INTERMISSION_SECONDS,BOXES,RAY_BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=749';
+import {makeBotState,updateBot} from './bot.js?v=749';
 import {decorateArena,makeWeapon} from './visuals.js?v=725';
 import {makeOperator,equipOperator,animateOperator} from './operator.js?v=740';
 import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=748';

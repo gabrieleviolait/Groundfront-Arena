@@ -2,7 +2,7 @@ import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from
 import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=747';
 import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=747';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_DAMAGE_MULTIPLIER,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=747';
+import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_DAMAGE_MULTIPLIER,ZOMBIE_MELEE_RANGE,ZOMBIE_MELEE_HALF_ANGLE,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=749';
 import {getMap,isMap} from './maps.js?v=747';
 import {chooseInfectedSpawn} from './infected-spawns.js?v=747';
 export {RAY_BOXES,getMap,isMap};
@@ -26,16 +26,25 @@ function zombieMelee(w,p){
  if(p.cool>0||p.reload>0)return;
  p.cool=GUNS[1].interval;p.shield=0;
  const o=[p.x,eyeHeight(p),p.z],forward=spreadDirection(p.yaw,p.pitch,0);
- let target=null,best=Infinity,to=o.map((v,k)=>v+forward[k]*GUNS[1].range);
+ let target=null,best=Infinity,to=o.map((v,k)=>v+forward[k]*ZOMBIE_MELEE_RANGE);
+ const boxes=getMap(w.mapId).boxes;
  for(const q of w.players.values()){
   if(q===p||q.zombie||q.hp<=0)continue;
   const dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz);
-  if(dist>GUNS[1].range||Math.abs((q.y||0)-(p.y||0))>1.0)continue;
-  if(dist>.12&&(-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz)/dist<.5)continue;
-  const hitbox=stanceHitbox(q),end=[q.x,Math.max(hitbox.floor+.15,Math.min(hitbox.top-.12,o[1]-.12)),q.z];
-  const delta=end.map((v,k)=>v-o[k]),len=Math.hypot(...delta),dir=delta.map(v=>v/Math.max(.00001,len));
-  if(getMap(w.mapId).boxes.some(([x,z,width,depth,h,bottom=0])=>rayBox(o,dir,[x-width/2,bottom,z-depth/2],[x+width/2,h,z+depth/2])<len-.03))continue;
-  if(dist<best){best=dist;target=q;to=end;}
+  if(dist>ZOMBIE_MELEE_RANGE+.25||Math.abs((q.y||0)-(p.y||0))>1.15)continue;
+  // Cone intersects the target's body radius, not just its exact center.
+  const forwardDist=-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz;
+  if(dist>.12&&(forwardDist<=0||Math.acos(clamp(forwardDist/dist,-1,1))>ZOMBIE_MELEE_HALF_ANGLE+Math.asin(Math.min(.85,.28/dist))))continue;
+  const hitbox=stanceHitbox(q);
+  const sx=dist>.001?dz/dist*.23:0,sz=dist>.001?-dx/dist*.23:0;
+  const chest=Math.max(hitbox.floor+.2,Math.min(hitbox.top-.12,hitbox.floor+.98));
+  const points=[[q.x,chest,q.z],[q.x+sx,chest,q.z+sz],[q.x-sx,chest,q.z-sz],[q.x,hitbox.top-.16,q.z]];
+  let end=null;
+  for(const sample of points){
+   const delta=sample.map((v,k)=>v-o[k]),len=Math.hypot(...delta),dir=delta.map(v=>v/Math.max(.00001,len));
+   if(!boxes.some(([x,z,width,depth,h,bottom=0])=>rayBox(o,dir,[x-width/2,bottom,z-depth/2],[x+width/2,h,z+depth/2])<len-.03)){end=sample;break;}
+  }
+  if(end&&dist<best){best=dist;target=q;to=end;}
  }
  let damage=0;
  if(target){damage=target.hp;target.deaths++;p.kills++;turnZombie(w,target);w.feed.unshift({killer:p.name,victim:target.name,t:w.time,infection:true,weapon:1});w.feed=w.feed.slice(0,6);separateInfected(w);}

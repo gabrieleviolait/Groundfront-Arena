@@ -182,7 +182,92 @@ function dropRoute(a,b,exitOnly=false){
  }
  return [];
 }
+// The crane has a narrow centerline and a mandatory jump from the tower bridge.
+// A 1 m grid cannot represent the rail corridor; use validated special links.
+const cranePoint=(x,z,y)=>({mapId:'steel-maze',x,z,y});
+export function isCraneArea(p){return (p.mapId||'steel-maze')==='steel-maze'&&y(p)>=12.7&&p.x>=15&&p.x<=32.6&&Math.abs(p.z+16)<3;}
+const craneWaypoints=[
+ cranePoint(16.5,-16,12.8),cranePoint(18.05,-16,13.55),
+ cranePoint(18.0,-14.0,13.55),cranePoint(22.0,-14.0,13.55),
+ cranePoint(22.2,-16,13.55),cranePoint(28.45,-16,13.55),
+ cranePoint(29.55,-16,13.83),cranePoint(31.3,-16,14.15)
+];
+export function craneClue(p){
+ if(!isCraneArea(p))return null;
+ const same=craneWaypoints.filter(q=>Math.abs(q.y-y(p))<.08);
+ if(!same.length)return null;
+ // Only snap an observed/noisy position onto the known structure, not a live enemy.
+ const onBoom=p.x>=22.2&&p.x<=28.8&&Math.abs(y(p)-13.55)<.08;
+ return onBoom?cranePoint(Math.max(22.2,Math.min(28.8,p.x)),-16,13.55):same.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0];
+}
+function jumpLink(a,b){
+ const p={...a,vy:0,grounded:true,jumpHeld:false,crouch:false};
+ for(let i=0;i<60;i++){
+  const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),step=Math.min(d,DROP_SPEED*.05);
+  advancePlatform(p,d?dx/d*step:0,d?dz/d*step:0,.05,i===0,false);
+  if(i>4&&isGrounded(p)&&Math.abs(p.y-b.y)<.035&&dist(p,b)<.15)return {...b,action:'jump',jump:true,takeoff:a};
+ }
+ return null;
+}
+function craneRoute(a,b){
+ if(!isCraneArea(b))return [];
+ const goal=craneClue(b);if(!goal)return [];
+ const path=[],append=p=>{if(!path.length||dist(path.at(-1),p)>.01||Math.abs(y(path.at(-1))-y(p))>.01)path.push(p);};
+ // Find a reachable point on the centerline or approach from the tower staircase.
+ let from={...a,mapId:'steel-maze'},idx=-1;
+ for(let i=craneWaypoints.length-1;i>=0;i--){
+  const q=craneWaypoints[i];
+  if(q.x>goal.x+.1&&goal.x>=22.2)continue;
+  if(Math.abs(y(from)-y(q))<.1&&walkSegment(from,q)){append(q);from=q;idx=i;break;}
+ }
+ if(idx<0){
+  const entry=craneWaypoints[0];
+  const direct=find(from,entry,false);
+  if(direct.length){for(const p of direct)append(p);from=entry;idx=0;}
+  else{
+   const tower=getMap('steel-maze').buildings.find(b=>b.levels===4);
+   const land=(x,z,y)=>cranePoint(tower.x+x,tower.z+z,y);
+   // Try the closest floor entrance; stairs run in the same direction each storey.
+   const levels=[0,1,2,3].sort((l,r)=>Math.abs(l*3.2-y(a))-Math.abs(r*3.2-y(a)));
+   let start=-1;
+   for(const level of levels){
+    const p=land(-5,-6.8,level*3.2),lead=find(from,p,false);
+    if(lead.length||dist(from,p)<.15&&Math.abs(y(from)-y(p))<.04){for(const q of lead)append(q);append(p);start=level;break;}
+   }
+   if(start<0)return [];
+   for(let level=start;level<4;level++){
+    const h=(level+1)*3.2;
+    append(land(-5,6.8,h));
+    append(land(1.5,6.8,h));
+    if(level<3){append(land(1.5,-6.8,h));append(land(-5,-6.8,h));}
+    else{append(land(1.5,0,h));append(entry);}
+   }
+   from=entry;idx=0;
+  }
+ }
+ // The last waypoint before each jump is reached precisely, then physics handles the jump.
+ let end=craneWaypoints.indexOf(goal);
+ if(end<0)end=5;
+ if(goal.x>=22.2&&goal.x<28.45)end=4;
+ if(idx>end){
+  if(walkSegment(from,goal)){append(goal);return path;}
+  return [];
+ }
+ for(let i=idx+1;i<=end;i++){
+  const q=craneWaypoints[i];
+  if(i===1||i===6||i===7){const link=jumpLink(from,q);if(!link)return [];append(link);}
+  else {if(!walkSegment(from,q))return [];append(q);}
+  from=q;
+ }
+ if(dist(from,goal)>.05||Math.abs(y(from)-y(goal))>.035){
+  if(!walkSegment(from,goal))return [];
+  append(goal);
+ }
+ if(walkSegment(goal,b))append(point(b));
+ return path;
+}
 export function route(a,b){
+ if(isCraneArea(b)){const special=craneRoute(a,b);if(special.length)return special;}
  if(y(a)>2.8&&y(b)<1){const drop=dropRoute(a,b);if(drop.length)return drop;}
  const ladder=ladderRoute(a,b);if(ladder.length)return ladder;
  const walk=find(a,b,false);return walk.length?walk:dropRoute(a,b);
