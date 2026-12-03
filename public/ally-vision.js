@@ -1,4 +1,4 @@
-import {RAY_BOXES,rayBox} from './sim.js?v=739';
+import {RAY_BOXES,rayBox} from './sim.js?v=740';
 import {getMap} from './maps.js?v=737';
 import {CROUCH_DROP} from './stance.js?v=737';
 // Client-only team identification. FFA, self and opponents never get a marker.

@@ -1,5 +1,5 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
-import {makeZombieArms,poseZombieArms,tintZombie} from './zombie-art.js?v=739';
+import {makeZombieArms,poseZombieArms,tintZombie} from './zombie-art.js?v=740';
 import {gaitFoot,legAngles} from './locomotion.js?v=730';
 import {crouchPose} from './stance.js?v=737';
 import {makeWeapon} from './visuals.js?v=725';
@@ -79,7 +79,7 @@ export function makeOperator(T,color,zombie=false){let g=new T.Group(),upper=new
  }
  const legs=[];for(let s of [-1,1]){const leg=new T.Group();leg.position.set(s*.102,.88,0);g.add(leg);let l=build(T,leg);
  l.limb([0,0,0],[s*.012,-.38,0],.112,.083,'cloth');l.ell(s*.012,-.38,-.045,.078,.09,.053,'dark');const shin=new T.Group();shin.position.set(s*.012,-.38,0);leg.add(shin);let lower=build(T,shin);lower.limb([0,-.02,0],[s*.002,-.34,.005],.078,.057,'cloth');const foot=new T.Group();foot.position.set(0,-.38,0);shin.add(foot);lower.ell(s*.002,-.01,-.045,.073,.085,.133,'dark',foot);lower.box(s*.002,-.088,-.045,.14,.026,.24,'dark',foot);leg.userData.foot=foot;l.box(s*.065,-.20,.015,.079,.15,.11,'vest');l.ell(s*.015,-.20,.005,.104,.18,.094,'cloth');leg.userData.shin=shin;legs.push(leg);}
- const weaponRig=new T.Group();weaponRig.position.set(.13,.25,-.11);upper.add(weaponRig);g.userData.legs=legs;g.userData.weaponRig=weaponRig;g.userData.upper=upper;g.userData.armRoot=makeFirstPersonArms(T,{world:true,clothMap:camo(T)});upper.add(g.userData.armRoot);for(const arm of g.userData.armRoot.userData.pair)for(const part of [arm.upper,arm.lower,arm.elbow,arm.cuff])part.userData.allyOutline=true;g.userData.phase=0;g.userData.motion=0;g.userData.crouchBlend=0;g.userData.shotAt=-Infinity;g.userData.zombie=zombie;if(zombie){tintZombie(T,g);g.userData.zombieArms=makeZombieArms(T,{world:true});upper.add(g.userData.zombieArms);g.userData.armRoot.visible=false;weaponRig.visible=false;}return g;
+ const weaponRig=new T.Group();weaponRig.position.set(.13,.25,-.11);upper.add(weaponRig);g.userData.legs=legs;g.userData.weaponRig=weaponRig;g.userData.upper=upper;g.userData.armRoot=makeFirstPersonArms(T,{world:true,clothMap:camo(T)});upper.add(g.userData.armRoot);for(const arm of g.userData.armRoot.userData.pair)for(const part of [arm.upper,arm.lower,arm.elbow,arm.cuff])part.userData.allyOutline=true;g.userData.phase=0;g.userData.motion=0;g.userData.zombieRun=0;g.userData.crouchBlend=0;g.userData.shotAt=-Infinity;g.userData.zombie=zombie;if(zombie){tintZombie(T,g);g.userData.zombieArms=makeZombieArms(T,{world:true});upper.add(g.userData.zombieArms);g.userData.armRoot.visible=false;weaponRig.visible=false;}return g;
 }
 function clear(root){for(const c of [...root.children]){c.traverse(o=>{if(o.userData.sharedAsset)return;o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});c.removeFromParent();}}
 export function equipOperator(T,g,id){if(g.userData.zombie){g.userData.equipped=1;return;}if(g.userData.equipped===id)return;const root=g.userData.weaponRig;clear(root);
@@ -88,13 +88,13 @@ export function equipOperator(T,g,id){if(g.userData.zombie){g.userData.equipped=
 }
 export function animateOperator(T,g,p,{dt,t,distance,reload=0}){
  const u=g.userData,gun=u.weapon;if(!gun&&!u.zombie)return;const id=u.equipped,air=p.grounded===false||(p.grounded==null&&(p.y||0)>.05);
- const speed=Math.min(1,distance/Math.max(.001,dt)/4.7),smooth=1-Math.exp(-dt*14);u.motion+=(speed-u.motion)*smooth;u.phase+=dt*(4+7*u.motion)*(u.motion>.025?1:0);
+ const speed=Math.min(1,distance/Math.max(.001,dt)/4.7),smooth=1-Math.exp(-dt*14);u.motion+=(speed-u.motion)*smooth;u.zombieRun+=(Number(!!u.zombie&&!!p.sprinting)-u.zombieRun)*smooth;u.phase+=dt*(4+7*u.motion+2*u.zombieRun*u.motion)*(u.motion>.025?1:0);
  u.crouchBlend+=(Number(!!p.crouch)-u.crouchBlend)*(1-Math.exp(-dt*18));const pose=crouchPose(u.crouchBlend);
  const walking=air?0:u.motion*(1-.65*u.crouchBlend);
  for(let j=0;j<u.legs.length;j++){const leg=u.legs[j],foot=gaitFoot(u.phase+j*Math.PI,walking,u.crouchBlend,air,p.vy||0),angles=legAngles(foot.hip,foot.z,foot.lift);leg.position.y=foot.hip;leg.rotation.x=angles.thigh;leg.userData.shin.rotation.x=angles.shin;leg.userData.foot.rotation.x=angles.foot;}
  const lean=(id===1?.13:.045)*walking,aim=p.aim&&id===0?1:0,c=reloadCurve(reload),shot=Math.max(0,1-(t-u.shotAt)/160);
  u.upper.rotation.x+=(Math.max(-.30,Math.min(.30,-p.pitch*.28+lean))-u.upper.rotation.x)*smooth;
- u.upper.position.y=1.03-pose.drop+Math.sin(u.phase*2)*.012*walking;if(u.zombie){poseZombieArms(T,u.zombieArms,{phase:u.phase,moving:walking,strike:Math.max(0,1-(t-u.shotAt)/380)});return;}
+ u.upper.position.y=1.03-pose.drop+Math.sin(u.phase*2)*.012*walking;if(u.zombie){poseZombieArms(T,u.zombieArms,{phase:u.phase,moving:walking,sprint:u.zombieRun,strike:Math.max(0,1-(t-u.shotAt)/380)});return;}
  const readyX=id===1?.20:.11,readyY=id===1?.10:.285+aim*.04;
  u.weaponRig.position.set(readyX,readyY-.055*c.tilt,-.095+.035*shot);
  u.weaponRig.rotation.set(id===1?.27*walking:.09*(1-aim)+.24*c.tilt-shot*.055,0,id===1?-.22:-.32*c.tilt);

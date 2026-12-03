@@ -155,3 +155,6 @@ Steel Maze only, online hybrid and local 16-slot bot practice. 20-second prepara
 
 ## Alpha 0.9.1 — Infected fixes
 Preparation bots roam independently on the navigation graph. Zombie left-click uses a short frontal virtual melee overlap with map occlusion, broadcasts even missed attacks and has buffered click input plus a clearer retract/lunge animation. Living Infected avatars separate with geometry checks; eliminated avatars do not block movement. Low-ceiling conversions keep a safe low posture until standing is possible. Zombie corpses lower their arms as they fall. Protocol 17 requires Worker deployment. Browser animation and exact overlap cases need playtesting.
+
+## Alpha 0.9.2 — Infected movement
+Shift now enables zombie sprint, 10.8 units/s versus 7.05 walking (150% of standard human carbine sprint/walk). Impact slow applies to both speeds, with sprint disabled under forced low posture. Sprint is permitted during melee. AI sprints on longer chases. First- and third-person arms use a mild alternating reach, lift and wrist sway, amplified while running and blended with melee. The established leg rig remains intact; sprint increases cadence. Server snapshots carry zombie sprint state. Protocol 18 requires Worker deployment. Visual amplitude and live balance need playtesting.

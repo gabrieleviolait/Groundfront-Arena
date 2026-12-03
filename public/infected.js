@@ -2,10 +2,10 @@
 import {blockedAt,isGrounded,supportAt} from './platforms.js?v=737';
 export const PREP_SECONDS=20,SURVIVAL_SECONDS=150,INFECTION_BONUS=30,ALPHA_HP=350,ZOMBIE_HP=250,REGEN_DELAY=5,REGEN_RATE=25;
 export const validModeMap=(mode,map)=>['tdm','ffa'].includes(mode)||mode==='infected'&&map==='steel-maze';
-export function resetInfectedPlayer(p){Object.assign(p,{zombie:false,alpha:false,maxHp:100,stillSince:null,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:-1});}
+export function resetInfectedPlayer(p){Object.assign(p,{zombie:false,alpha:false,maxHp:100,sprinting:false,stillSince:null,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:-1});}
 export function beginInfected(w){w.infected={phase:'prep',prepUntil:w.time+PREP_SECONDS,deadline:null,conversions:0};}
 export function turnZombie(w,p,alpha=false){
- Object.assign(p,{zombie:true,alpha,team:1,hp:alpha?ALPHA_HP:ZOMBIE_HP,maxHp:alpha?ALPHA_HP:ZOMBIE_HP,gun:1,aim:false,crouch:false,reload:0,cool:.35,shield:0,dead:0,bloom:0,stillSince:w.time,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:w.time});
+ Object.assign(p,{zombie:true,alpha,team:1,hp:alpha?ALPHA_HP:ZOMBIE_HP,maxHp:alpha?ALPHA_HP:ZOMBIE_HP,sprinting:false,gun:1,aim:false,crouch:false,reload:0,cool:.35,shield:0,dead:0,bloom:0,stillSince:w.time,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:w.time});
  // Retain a low posture under low geometry until the zombie can stand safely.
  p.crouch=blockedAt(p.x,p.z,p.y||0,1.83,p.mapId)&&!blockedAt(p.x,p.z,p.y||0,1.27,p.mapId);
  p.input={...p.input,fire:false,aim:false,reload:false,crouch:false,gun:1};
@@ -24,7 +24,8 @@ export function infectedCounts(w){let survivors=0,zombies=0,eliminated=0;for(con
 export function infectedOutcome(w){if(w.infected?.phase!=='active')return null;const c=infectedCounts(w);if(!c.survivors)return {team:1,reason:'all-infected'};if(!c.zombies)return {team:0,reason:'zombies-eliminated'};if(w.time+1e-8>=w.infected.deadline)return {team:0,reason:'survived'};return null;}
 export function infectedRemaining(w){return w.infected?.phase==='active'?Math.max(0,w.infected.deadline-w.time):SURVIVAL_SECONDS;}
 export function infectedState(w){return {...infectedCounts(w),phase:w.infected?.phase||'prep',prepRemaining:w.infected?.phase==='prep'?Math.max(0,w.infected.prepUntil-w.time):0,conversions:w.infected?.conversions||0};}
-export function zombieSpeed(p){return 4.7*1.5*Math.max(.35,Math.min(1,p.slow??1));}
+export const ZOMBIE_WALK_SPEED=4.7*1.5,ZOMBIE_SPRINT_SPEED=7.2*1.5;
+export function zombieSpeed(p,sprint=false){return (sprint?ZOMBIE_SPRINT_SPEED:ZOMBIE_WALK_SPEED)*Math.max(.35,Math.min(1,p.slow??1));}
 export function zombieImpact(p,time,damage,dir){
  p.stillSince=time;p.slowUntil=time+.5;p.slow=Math.max(.35,(p.slow??1)-.15);p.impact=Math.min(150,(p.impact||0)+damage);
  if(p.impact>=75){const n=Math.hypot(dir[0],dir[2])||1;p.pushX=(p.pushX||0)+dir[0]/n*.42;p.pushZ=(p.pushZ||0)+dir[2]/n*.42;p.impact-=75;}
