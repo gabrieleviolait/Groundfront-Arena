@@ -1,4 +1,4 @@
-import {STEEL} from './maps.js?v=732';
+import {STEEL} from './maps.js?v=733';
 import {buildIndustrialSky} from './sky-industrial.js?v=712';
 export function decorateSteel(T,scene){
  const mats={},colors={earth:0x777970,ceiling:0x777970,foundation:0x525b56,wall:0x8e9288,lintel:0x717c75,partition:0x9b9e8e,floor:0x888d82,landing:0x626e68,step:0x515e58,tunnelStep:0x676f68,cabinet:0x424f49,desk:0x8b7757,parapet:0x5c6860,wood:0x9a7850,crane:0xc2a14d,craneDeck:0x82754e,cargo:0x6d7860,boundary:0x555e56,trim:0x303c35,glass:0x506971,paint:0xc8ae62,pipe:0x657a78,lamp:0xd9e8d2};

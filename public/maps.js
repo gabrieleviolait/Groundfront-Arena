@@ -47,7 +47,7 @@ function building(id,x,z,levels){
   // Stair shaft open throughout; at each end a landing joins the room floor.
   slab('floor',main,z,10.7,15.8,top);
   for(const s of [-1,1])slab('landing',lane,z+s*6.9,3.9,2.2,top);
-  stair('step',lane,z,3.4,11.6,y,top,level%2===0?1:-1);
+  stair('step',lane,z,3.4,11.6,y,top,1);
  }
  for(const s of [-1,1]){add('parapet',x+s*6.9,z,.18,15.8,h+.38,h);add('parapet',x,z+s*7.9,13.8,.18,h+.38,h);}
 }
