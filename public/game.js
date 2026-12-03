@@ -37,6 +37,30 @@ const quality=$('quality');const fps=$('fps');let frames=0,fpsTime=performance.n
 function applyQuality(){if(!renderer)return;let high=quality.value==='high';renderer.setPixelRatio(Math.min(devicePixelRatio,high?1.6:1));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=high;sun.castShadow=high;renderer.shadowMap.needsUpdate=true;}
 quality.onchange=applyQuality;
 const arenaAudio=initArenaAudio();
+const fullscreenButton=$('fullscreen');
+function syncFullscreen(){
+ const active=!!document.fullscreenElement;
+ const label=active?'Esci da schermo intero':'Schermo intero';
+ fullscreenButton.setAttribute('aria-pressed',String(active));
+ fullscreenButton.setAttribute('aria-label',label);
+ fullscreenButton.title=label+' (F)';
+ fullscreenButton.querySelector('span').textContent=label.toUpperCase();
+ fullscreenButton.disabled=!document.fullscreenEnabled&&!active;
+}
+async function toggleFullscreen(){
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else if(document.fullscreenEnabled)await document.documentElement.requestFullscreen();
+ }catch(error){console.warn('Fullscreen unavailable',error);$('notice').textContent='Schermo intero non disponibile';}
+ finally{syncFullscreen();}
+}
+fullscreenButton.addEventListener('click',toggleFullscreen);
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('keydown',e=>{
+ if(game.hidden||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.code!=='KeyF'||e.target?.closest?.('input,textarea,select,[contenteditable=true]'))return;
+ e.preventDefault();toggleFullscreen();
+});
+syncFullscreen();
 const sensitivity=$('sensitivity');sensitivity.oninput=()=>$('sensValue').textContent=sensitivity.value+'%';
 function input(){if(snap?.ended)return cleanInput({yaw,pitch,gun:selected});let has=k=>locked&&keys.has(k),zombie=!!snap?.players.find(p=>p.id===me)?.zombie;return cleanInput({x:Number(has('KeyD'))-Number(has('KeyA')),z:Number(has('KeyS'))-Number(has('KeyW')),yaw,pitch,fire:locked&&(firing||zombie&&meleeQueued),reload:has('KeyR'),crouch:!zombie&&has('KeyC'),climb:has('KeyE'),sprint:(zombie||!has('KeyC')&&(selected===1||!aiming))&&(has('ShiftLeft')||has('ShiftRight')),aim:!zombie&&selected===0&&locked&&aiming,jump:locked&&!has('KeyC')&&(has('Space')||jumpQueued),gun:zombie?1:selected});}
 function active(){return snap&&!snap.waiting&&!snap.ended&&snap.players.find(p=>p.id===me)?.hp>0;}
