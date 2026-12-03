@@ -1,4 +1,4 @@
-import {STEEL} from './maps.js?v=734';
+import {STEEL} from './maps.js?v=735';
 const R=.36,E=.00001,STEP=.22,G=13.5,J=6.9;
 const overlap=(x,z,b,r=R)=>Math.abs(x-b[0])<b[2]/2+r&&Math.abs(z-b[1])<b[3]/2+r;
 const index=new Map(),cell=4;
