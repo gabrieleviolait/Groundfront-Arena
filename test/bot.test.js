@@ -53,3 +53,9 @@ test('annex roof routes use an explicit ladder climb',()=>{
  const a={mapId:'steel-maze',x:-39,z:-9,y:0},b={mapId:'steel-maze',x:-39,z:-11,y:3.25};
  const p=route(a,b);assert.ok(p.some(q=>q.action==='climb'));
 });
+
+test('elevated annex route includes a physically simulated drop to ground',()=>{
+ const a={mapId:'steel-maze',x:-36,z:-14,y:3.25},b={mapId:'steel-maze',x:-36,z:-6,y:0};
+ const path=route(a,b);assert.ok(path.some(p=>p.action==='drop'));
+ assert.equal(path.at(-1).y,0);
+});

@@ -1,6 +1,6 @@
 // Multi-layer walk graph. Every edge follows the same collision/support rules as movement.
 // No edge crosses a wall, an unsupported ledge or an arbitrary vertical gap.
-import {blockedAt,supportAt} from './platforms.js?v=737';
+import {blockedAt,supportAt,advancePlatform,isGrounded} from './platforms.js?v=737';
 import {getMap} from './maps.js?v=737';
 const S=1,STEP=.22,EPS=.0001,graphs=new Map();
 const y=p=>p.y||0;
@@ -124,12 +124,76 @@ function ladderRoute(a,b){
  }
  return [];
 }
+// A drop is a simulated jump/step off an actual edge, never a vertical teleport.
+const dropCache=new Map();
+export const DROP_SPEED=3.5;
+function simulateDrop(start,end,jump){
+ const p={...start,vy:0,grounded:true,jumpHeld:false,crouch:false};
+ for(let i=0;i<100;i++){
+  const dx=end.x-p.x,dz=end.z-p.z,d=Math.hypot(dx,dz),step=Math.min(d,DROP_SPEED*.05);
+  advancePlatform(p,d?dx/d*step:0,d?dz/d*step:0,.05,jump&&i===0,false);
+  if(i>2&&isGrounded(p)&&p.y<start.y-.7){
+   if(Math.hypot(p.x-end.x,p.z-end.z)<.35&&Math.abs(p.y-end.y)<.035)return true;
+   return false;
+  }
+ }
+ return false;
+}
+function dropOptions(bot){
+ const map=getMap(bot.mapId);if(map.id!=='steel-maze'||y(bot)<.8)return [];
+ const surfaces=map.parts.filter(({kind,box:b})=>['floor','cargo','craneDeck','landing'].includes(kind)&&Math.abs(b[4]-y(bot))<.035&&Math.abs(bot.x-b[0])<b[2]/2+1&&Math.abs(bot.z-b[1])<b[3]/2+1);
+ const result=[];
+ for(const {box:b} of surfaces){
+  const key=b.join(',');
+  if(!dropCache.has(key)){
+   const candidates=[];
+   for(const axis of ['x','z'])for(const sign of [-1,1])for(const offset of [0,-.25,.25]){
+    const along=axis==='x'?b[2]:b[3],across=axis==='x'?b[3]:b[2],inset=Math.min(1.05,along*.35);
+    const start={mapId:map.id,x:b[0],z:b[1],y:b[4]};
+    start[axis]+=sign*(along/2-inset);
+    start[axis==='x'?'z':'x']+=offset*across;
+    if(blockedAt(start.x,start.z,start.y,1.83,map.id)||Math.abs(supportAt(start.x,start.z,start.y,map.id)-start.y)>.035)continue;
+    for(const reach of [1.4,2.4,3.4]){
+     const end={...start};end[axis]+=sign*(inset+reach);
+     end.y=supportAt(end.x,end.z,start.y-.7,map.id);
+     if(end.y<-0.1||end.y>=start.y-.7||blockedAt(end.x,end.z,end.y,1.83,map.id))continue;
+     // Keep a full player footprint away from the destination edge.
+     if(![[.4,0],[-.4,0],[0,.4],[0,-.4]].every(([dx,dz])=>!blockedAt(end.x+dx,end.z+dz,end.y,1.83,map.id)&&Math.abs(supportAt(end.x+dx,end.z+dz,end.y,map.id)-end.y)<.035))continue;
+     const jump=simulateDrop(start,end,false)?false:simulateDrop(start,end,true)?true:null;
+     if(jump===null)continue;
+     candidates.push({start,end,jump});break;
+    }
+   }
+   dropCache.set(key,candidates);
+  }
+  result.push(...dropCache.get(key));
+ }
+ return result;
+}
+function dropRoute(a,b,exitOnly=false){
+ if(y(a)<.8||y(b)>y(a)-.7)return [];
+ const candidates=dropOptions(a).sort((l,r)=>dist(a,l.start)+dist(l.end,b)*.5-dist(a,r.start)-dist(r.end,b)*.5);
+ for(const {start,end,jump} of candidates.slice(0,8)){
+  const lead=find(a,start,false);
+  if(!lead.length&&dist(a,start)>.25)continue;
+  const tail=exitOnly?[]:find(end,b,false);
+  if(!exitOnly&&!tail.length&&(dist(end,b)>.4||Math.abs(y(end)-y(b))>.035))continue;
+  return [...lead,{...end,action:'drop',jump,takeoff:start},...tail];
+ }
+ return [];
+}
 export function route(a,b){
- // Short roof access ladders are much cheaper than trying the whole walk graph.
- const ladder=ladderRoute(a,b);return ladder.length?ladder:find(a,b,false);
+ if(y(a)>2.8&&y(b)<1){const drop=dropRoute(a,b);if(drop.length)return drop;}
+ const ladder=ladderRoute(a,b);if(ladder.length)return ladder;
+ const walk=find(a,b,false);return walk.length?walk:dropRoute(a,b);
 }
 export function roamRoute(bot,random=Math.random){
  const map=getMap(bot.mapId);
+ // High positions must not become permanent camping islands.
+ if(map.id==='steel-maze'&&y(bot)>.8&&random()<.65){
+  const goal={...bot,y:0,x:bot.x+Math.cos(random()*Math.PI*2)*8,z:bot.z+Math.sin(random()*Math.PI*2)*8};
+  const exit=dropRoute(bot,goal,true);if(exit.length)return exit;
+ }
  // Independent patrols occasionally choose a different level or sector, even without enemies.
  if(map.id==='steel-maze'&&random()<.38){
   const anchors=[

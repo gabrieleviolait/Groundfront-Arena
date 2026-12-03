@@ -1,8 +1,8 @@
-import {rayBox,cleanInput,move} from './sim.js?v=745';
+import {rayBox,cleanInput,move} from './sim.js?v=746';
 import {eyeHeight} from './stance.js?v=737';
 import {blockedAt,supportAt,isGrounded} from './platforms.js?v=737';
 import {getMap} from './maps.js?v=737';
-import {route,walkSegment,roamRoute} from './bot-navigation.js?v=744';
+import {route,walkSegment,roamRoute,DROP_SPEED} from './bot-navigation.js?v=746';
 export {route};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -33,14 +33,15 @@ export function selectVisibleEnemy(world,bot,roster=world.players.values()){
  }
  return best;
 }
-export function makeBotState(){return {path:[],kind:null,nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,roamUntil:0,avoidUntil:0,stuck:0,last:null,targetId:null,role:null,memory:null,lastNoise:-Infinity,lastHit:null,routeGoal:null,scanUntil:0,scanPitch:0,nextScan:0,patrolLong:false};}
-function clearPath(s){s.path=[];s.kind=null;s.nextRoute=0;s.roamUntil=0;s.routeGoal=null;}
+export function makeBotState(){return {path:[],kind:null,nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,roamUntil:0,avoidUntil:0,stuck:0,last:null,targetId:null,role:null,memory:null,lastNoise:-Infinity,lastHit:null,routeGoal:null,scanUntil:0,scanPitch:0,nextScan:0,patrolLong:false,dropAction:null};}
+function clearPath(s){s.path=[];s.kind=null;s.nextRoute=0;s.roamUntil=0;s.routeGoal=null;s.dropAction=null;}
 function stop(world,bot){bot.input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});bot.lastInput=world.time;}
 function advancePath(bot,s){
  while(s.path.length){
   const p=s.path[0];
-  if(p.action==='climb'){if(height(bot)>=p.y-.025&&distance(bot,p)<.65)s.path.shift();else break;}
-  else if(distance(bot,p)<.34&&Math.abs(height(bot)-height(p))<.42)s.path.shift();
+  if(p.action==='drop'){if(isGrounded(bot)&&height(bot)<=p.y+.035&&distance(bot,p)<.65){s.path.shift();s.dropAction=null;}else break;}
+  else if(p.action==='climb'){if(height(bot)>=p.y-.025&&distance(bot,p)<.65)s.path.shift();else break;}
+  else if(distance(bot,p)<(s.path[1]?.action==='drop'?.15:.34)&&Math.abs(height(bot)-height(p))<.42)s.path.shift();
   else break;
  }
 }
@@ -106,6 +107,24 @@ function climbInput(bot,dest,dt){
   return cleanInput({yaw:bot.yaw,pitch:.6,climb:true,gun:bot.zombie?1:0});
  return cleanInput({...steer(bot,{x:l.x,z:l.z},dt,false,.6),gun:bot.zombie?1:0});
 }
+function dropInput(bot,dest,s,dt){
+ // Preserve a planned descent across ticks and use real movement inputs.
+ if(s.dropAction?.dest!==dest)s.dropAction={dest,started:false};
+ const action=s.dropAction;
+ if(!action.started&&distance(bot,dest.takeoff)>.16)return cleanInput({...steer(bot,dest.takeoff,dt,false,.6),gun:bot.zombie?1:0});
+ const first=!action.started;action.started=true;
+ const dx=dest.x-bot.x,dz=dest.z-bot.z,d=Math.hypot(dx,dz);
+ const speed=bot.zombie?7.05*Math.max(.35,Math.min(1,bot.slow??1)):4.7;
+ const amount=Math.min(1,DROP_SPEED/speed,d/Math.max(.001,speed*dt));
+ const yaw=d>.02?angle(bot,dest):bot.yaw;
+ return cleanInput({yaw,z:d>.025?-amount:0,jump:first&&dest.jump,gun:bot.zombie?1:0,pitch:-.5});
+}
+function executeDrop(world,bot,s,dest,dt){
+ const input=dropInput(bot,dest,s,dt);
+ if(!s.dropAction?.started){drive(world,bot,s,input,dt,Math.random);return;}
+ // The navigation module has already simulated the edge with collision physics.
+ s.last.requested=true;bot.input=input;bot.lastInput=world.time;
+}
 function progress(world,bot,s,dt){
  if(s.last&&s.last.requested&&distance(bot,s.last)<.025&&Math.abs(height(bot)-s.last.y)<.06)s.stuck+=dt;
  else s.stuck=Math.max(0,s.stuck-dt*2);
@@ -160,6 +179,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  if(!bot.hp){Object.assign(state,makeBotState());stop(world,bot);return;}
  if(state.role!==!!bot.zombie){Object.assign(state,makeBotState());state.role=!!bot.zombie;}
  progress(world,bot,state,dt);
+ if(state.dropAction?.started&&state.path[0]?.action==='drop'){advancePath(bot,state);if(state.path[0]?.action==='drop'){executeDrop(world,bot,state,state.path[0],dt);return;}}
  const canSee=canPerceive(bot,target)&&(world.mode==='ffa'||target.team!==bot.team);
  const seenId=canSee?target.id:null;
  if(seenId!==state.targetId){
@@ -190,6 +210,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  }
  if(!dest&&!combat&&!(state.scanUntil>world.time))dest=wander(world,bot,state,random);
  let input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});
+ if(dest?.action==='drop'){executeDrop(world,bot,state,dest,dt);return;}
  if(dest?.action==='climb'){
   input=climbInput(bot,dest,dt);drive(world,bot,state,input,dt,random);return;
  }
@@ -228,6 +249,7 @@ export function updatePrepBot(world,bot,state,dt,random=Math.random){
  if(!bot.hp){stop(world,bot);return;}
  progress(world,bot,state,dt);
  const dest=wander(world,bot,state,random);
+ if(dest?.action==='drop'){executeDrop(world,bot,state,dest,dt);return;}
  const input=dest?.action==='climb'?climbInput(bot,dest,dt):cleanInput(dest?{...steer(bot,dest,dt,false,.78),gun:0}:{yaw:wrap(bot.yaw+dt*1.6),gun:0});
  drive(world,bot,state,input,dt,random);
 }

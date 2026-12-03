@@ -2,7 +2,7 @@ import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from
 import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=737';
 import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=737';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-import {PREP_SECONDS,SURVIVAL_SECONDS,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=742';
+import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_DAMAGE_MULTIPLIER,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=746';
 import {getMap,isMap} from './maps.js?v=737';
 import {chooseInfectedSpawn} from './infected-spawns.js?v=745';
 export {RAY_BOXES,getMap,isMap};
@@ -65,7 +65,7 @@ export function fire(w,p,random=Math.random){
  }
  let hit=false,headshot=false,damage=0;
  if(target&&(w.mode==='ffa'||target.team!==p.team)&&target.shield<=w.time){
-  headshot=!g.melee&&part==='head';damage=headshot?100:g.damage;target.hp=Math.max(0,target.hp-damage);target.botHit={id:p.id,x:p.x,y:p.y||0,z:p.z,mapId:w.mapId,time:w.time};hit=true;if(w.mode==='infected'&&target.zombie&&target.hp)zombieImpact(target,w.time,damage,d);
+  headshot=!g.melee&&part==='head';const rawDamage=headshot?100:g.damage;damage=w.mode==='infected'&&target.zombie?rawDamage*ZOMBIE_DAMAGE_MULTIPLIER:rawDamage;target.hp=Math.max(0,target.hp-damage);target.botHit={id:p.id,x:p.x,y:p.y||0,z:p.z,mapId:w.mapId,time:w.time};hit=true;if(w.mode==='infected'&&target.zombie&&target.hp)zombieImpact(target,w.time,rawDamage,d);
   if(!target.hp){target.dead=w.mode==='infected'?0:w.time+3;target.deaths++;p.kills++;if(w.mode==='tdm')w.score[p.team]++;w.feed.unshift({killer:p.name,victim:target.name,t:w.time,headshot,weapon:p.gun});w.feed=w.feed.slice(0,6);}
  }
  w.shots.push({id:p.id,from:o,to:o.map((v,k)=>v+d[k]*dist),hit,headshot,damage,weapon:p.zombie?1:p.gun,zombie:!!p.zombie,aim:aimed,crouch:!!p.crouch});
