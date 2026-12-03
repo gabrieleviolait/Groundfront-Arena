@@ -29,6 +29,7 @@ export function corpseProgress(elapsed){const t=Math.max(0,Math.min(1,elapsed/36
 export function syncCorpse(actor,p,now){
  const u=actor.userData;
  if(p.hp>0){
+  if(u.zombieArms)u.zombieArms.rotation.x=0;
   if(u.corpse){delete u.corpse;actor.position.set(p.x,p.y||0,p.z);actor.rotation.set(0,p.yaw,0,'YXZ');}
   actor.visible=true;return;
  }
@@ -39,6 +40,6 @@ export function poseCorpse(actor,now){
  const d=actor.userData.corpse;if(!d)return false;
  const k=corpseProgress(now-d.at);
  actor.position.set(d.x,d.y*(1-k)+(d.floor+.23)*k,d.z);
- actor.rotation.set(1.48*k,d.yaw,.07*k,'YXZ');
+ actor.rotation.set(1.48*k,d.yaw,.07*k,'YXZ');if(actor.userData.zombieArms)actor.userData.zombieArms.rotation.x=-1.42*k;
  return true;
 }

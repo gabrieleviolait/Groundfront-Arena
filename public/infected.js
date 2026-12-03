@@ -1,10 +1,13 @@
 // Fictional Infected arena rules, shared by server and browser.
+import {blockedAt,isGrounded,supportAt} from './platforms.js?v=737';
 export const PREP_SECONDS=20,SURVIVAL_SECONDS=150,INFECTION_BONUS=30,ALPHA_HP=350,ZOMBIE_HP=250,REGEN_DELAY=5,REGEN_RATE=25;
 export const validModeMap=(mode,map)=>['tdm','ffa'].includes(mode)||mode==='infected'&&map==='steel-maze';
 export function resetInfectedPlayer(p){Object.assign(p,{zombie:false,alpha:false,maxHp:100,stillSince:null,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:-1});}
 export function beginInfected(w){w.infected={phase:'prep',prepUntil:w.time+PREP_SECONDS,deadline:null,conversions:0};}
 export function turnZombie(w,p,alpha=false){
  Object.assign(p,{zombie:true,alpha,team:1,hp:alpha?ALPHA_HP:ZOMBIE_HP,maxHp:alpha?ALPHA_HP:ZOMBIE_HP,gun:1,aim:false,crouch:false,reload:0,cool:.35,shield:0,dead:0,bloom:0,stillSince:w.time,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:w.time});
+ // Retain a low posture under low geometry until the zombie can stand safely.
+ p.crouch=blockedAt(p.x,p.z,p.y||0,1.83,p.mapId)&&!blockedAt(p.x,p.z,p.y||0,1.27,p.mapId);
  p.input={...p.input,fire:false,aim:false,reload:false,crouch:false,gun:1};
  if(!alpha){w.infected.deadline+=INFECTION_BONUS;w.infected.conversions++;}
 }
@@ -33,4 +36,26 @@ export function tickZombie(p,time,dt,moved){
  p.impact=Math.max(0,p.impact-dt*42);
  if(p.stillSince==null)p.stillSince=time;
  if(time-p.stillSince+1e-8>=REGEN_DELAY)p.hp=Math.min(p.maxHp,p.hp+REGEN_RATE*dt);
+}
+
+export function zombieLowPosture(p){return blockedAt(p.x,p.z,p.y||0,1.83,p.mapId)&&!blockedAt(p.x,p.z,p.y||0,1.27,p.mapId);}
+export function separateInfected(w){
+ if(w.mode!=='infected')return;
+ const live=[...w.players.values()].filter(p=>p.hp>0);
+ const nudge=(p,dx,dz)=>{
+  const x=p.x+dx,z=p.z+dz,y=p.y||0;
+  if(blockedAt(x,z,y,p.crouch?1.27:1.83,p.mapId))return false;
+  if(isGrounded(p)&&Math.abs(supportAt(x,z,y,p.mapId)-y)>.23)return false;
+  p.x=x;p.z=z;return true;
+ };
+ for(let pass=0;pass<3;pass++)for(let a=0;a<live.length;a++)for(let b=a+1;b<live.length;b++){
+  const p=live[a],q=live[b];if(Math.abs((p.y||0)-(q.y||0))>.9)continue;
+  let dx=q.x-p.x,dz=q.z-p.z,dist=Math.hypot(dx,dz);if(dist>=.72)continue;
+  if(dist<1e-6){const angle=(a*7+b*13)*2.399963;dx=Math.cos(angle);dz=Math.sin(angle);}else{dx/=dist;dz/=dist;}
+  const push=(.72-dist+.001)/2;
+  const left=nudge(p,-dx*push,-dz*push),right=nudge(q,dx*push,dz*push);
+  if(!left&&right)nudge(q,dx*push,dz*push);
+  if(!right&&left)nudge(p,-dx*push,-dz*push);
+  if(!left&&!right){nudge(p,-dz*push,dx*push);nudge(q,dz*push,-dx*push);}
+ }
 }

@@ -16,11 +16,11 @@ export function makeZombieArms(T,{world=false}={}){
 export function poseZombieArms(T,root,{phase=0,moving=0,strike=0}={}){
  const world=root.userData.world,segment=(m,a,b)=>{const v=b.clone().sub(a);m.position.copy(a).lerp(b,.5);m.scale.set(1,v.length(),1);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());};
  for(const a of root.userData.pair){
-  const s=a.side,wave=Math.sin(phase+s*.7)*.018*moving,lunge=Math.sin(Math.PI*Math.max(0,Math.min(1,strike)))*(.10+(s===1?.035:0));
+  const s=a.side,wave=Math.sin(phase+s*.7)*.018*moving,t=1-Math.max(0,Math.min(1,strike)),wind=t<.22?Math.sin(t/.22*Math.PI/2):0,hit=t<.22?0:t<.48?Math.sin((t-.22)/.26*Math.PI/2):Math.max(0,1-(t-.48)/.52),lunge=hit*.23-wind*.16;
   const shoulder=world?new T.Vector3(s*.205,.37,0):new T.Vector3(s*.30,-.46,-.10);
   const elbow=world?new T.Vector3(s*.24,.34+wave,-.27-lunge*.3):new T.Vector3(s*.22,-.27+wave,-.43-lunge*.3);
-  const hand=world?new T.Vector3(s*.18,.36+wave,-.56-lunge):new T.Vector3(s*.17,-.16+wave,-.70-lunge);
-  segment(a.upper,shoulder,elbow);segment(a.lower,elbow,hand);a.elbow.position.copy(elbow);a.hand.position.copy(hand);a.hand.rotation.set(-.10-strike*.12,s*.10,s*.06);
+  const hand=world?new T.Vector3(s*(.18-hit*.065+wind*.05),.36+wave+hit*.06,-.56-lunge):new T.Vector3(s*(.17-hit*.075+wind*.06),-.16+wave+hit*.07,-.70-lunge);
+  segment(a.upper,shoulder,elbow);segment(a.lower,elbow,hand);a.elbow.position.copy(elbow);a.hand.position.copy(hand);a.hand.rotation.set(-.10-hit*.36+wind*.20,s*(.10+hit*.25),s*.06);
  }
 }
 export function tintZombie(T,actor){

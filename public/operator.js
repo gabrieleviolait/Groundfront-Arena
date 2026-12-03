@@ -1,5 +1,5 @@
 // Adult-proportioned tactical operator, original geometry, no cartoon assets.
-import {makeZombieArms,poseZombieArms,tintZombie} from './zombie-art.js?v=738';
+import {makeZombieArms,poseZombieArms,tintZombie} from './zombie-art.js?v=739';
 import {gaitFoot,legAngles} from './locomotion.js?v=730';
 import {crouchPose} from './stance.js?v=737';
 import {makeWeapon} from './visuals.js?v=725';

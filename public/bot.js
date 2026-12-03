@@ -1,4 +1,4 @@
-import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=738';
+import {RAY_BOXES,HALF,EYE,blocked,rayBox,cleanInput,move} from './sim.js?v=739';
 import {eyeHeight} from './stance.js?v=737';
 import {blockedAt,supportAt} from './platforms.js?v=737';
 import {getMap} from './maps.js?v=737';
@@ -36,7 +36,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  const dest=canSee?target:state.path[0]||target;
  const aim=Math.atan2(bot.x-dest.x,bot.z-dest.z),delta=wrap(aim-bot.yaw),yaw=wrap(bot.yaw+clamp(delta,-2.25*dt,2.25*dt));
  if(world.time>=state.nextStrafe){state.strafe=random()>.5?1:-1;state.nextStrafe=world.time+.7+random()*.8;}
- if(world.mode==='infected'&&bot.zombie){if(!canSee&&bot.hp<bot.maxHp*.45&&dist>7){bot.input=cleanInput({yaw:bot.yaw,gun:1});bot.lastInput=world.time;return;}const chase=cleanInput({yaw,pitch:Math.atan2(eyeHeight(target)-eyeHeight(bot)-.32,Math.max(.01,dist)),z:Math.abs(delta)<.65&&dist>1.0?-1:0,jump:canSee&&(target.y||0)>(bot.y||0)+.45&&dist<4&&bot.grounded!==false,fire:canSee&&dist<1.65&&Math.abs(delta)<.20,gun:1});bot.input=chase;bot.lastInput=world.time;return;}
+ if(world.mode==='infected'&&bot.zombie){if(!canSee&&bot.hp<bot.maxHp*.45&&dist>7){bot.input=cleanInput({yaw:bot.yaw,gun:1});bot.lastInput=world.time;return;}const chase=cleanInput({yaw,pitch:Math.atan2(eyeHeight(target)-eyeHeight(bot)-.32,Math.max(.01,dist)),z:Math.abs(delta)<.65&&dist>1.0?-1:0,jump:canSee&&(target.y||0)>(bot.y||0)+.45&&dist<4&&bot.grounded!==false,fire:canSee&&dist<1.8&&Math.abs(delta)<.55,gun:1});bot.input=chase;bot.lastInput=world.time;return;}
  let z=canSee?(dist>11?-1:dist<5?.45:0):-1,x=canSee&&dist<22?state.strafe*.65:0;
  if(Math.abs(delta)>1.1){z=0;x=0;}
  const fire=canSee&&dist<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
@@ -44,4 +44,29 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  const input=cleanInput({x:x*.72,z:z*.82,yaw,pitch:canSee?Math.atan2(eyeHeight(target)-eyeHeight(bot)-.46,Math.max(.01,dist))+(fire?(random()-.5)*.085:0):0,fire,reload:bot.ammo[0]<5&&!canSee,sprint:false,gun:0});
  let p={mapId:bot.mapId,x:bot.x,z:bot.z,y:bot.y||0,vy:bot.vy||0,jumpHeld:bot.jumpHeld};move(p,input,dt);if(Math.hypot(p.x-bot.x,p.z-bot.z)<.005&&(x||z)){state.nextRoute=0;input.x=-state.strafe*.65;input.z=0;}
  bot.input=input;bot.lastInput=world.time;
+}
+
+export function updatePrepBot(world,bot,state,dt,random=Math.random){
+ if(!bot.hp)return;
+ const time=world.time;
+ if(!state.roam||time>=state.roamUntil||Math.hypot(state.roam.x-bot.x,state.roam.z-bot.z)<1){
+  const {N,coord,nearest}=graph(bot.mapId),start=nearest(bot);state.path=[];state.roam=null;
+  for(let tries=0;tries<12;tries++){
+   const angle=random()*Math.PI*2+bot.slot*.71+tries*2.399963,dist=6+random()*15;
+   const candidate={mapId:bot.mapId,x:Math.max(-45,Math.min(45,bot.x+Math.cos(angle)*dist)),z:Math.max(-45,Math.min(45,bot.z+Math.sin(angle)*dist))};
+   const path=route(bot,candidate);
+   if(path.length>1){state.path=path;state.roam=path[path.length-1];break;}
+  }
+  state.roamUntil=time+5+random()*5;
+ }
+ while(state.path.length&&Math.hypot(state.path[0].x-bot.x,state.path[0].z-bot.z)<.55)state.path.shift();
+ const dest=state.path[0]||state.roam;
+ let input=cleanInput({yaw:bot.yaw,gun:0});
+ if(dest){
+  const aim=Math.atan2(bot.x-dest.x,bot.z-dest.z),delta=wrap(aim-bot.yaw);
+  input=cleanInput({yaw:wrap(bot.yaw+clamp(delta,-4*dt,4*dt)),z:Math.abs(delta)<.6?-.78:0,gun:0});
+  const probe={...bot};move(probe,input,dt);
+  if(input.z&&Math.hypot(probe.x-bot.x,probe.z-bot.z)<.005)state.roamUntil=time;
+ }
+ bot.input=input;bot.lastInput=time;
 }

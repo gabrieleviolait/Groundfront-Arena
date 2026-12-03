@@ -1,6 +1,6 @@
 // Server-owned population of fictional arena matches. No client can create bots.
-import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=738';
-import {makeBotState,updateBot} from './bot.js?v=738';
+import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=739';
+import {makeBotState,updateBot,updatePrepBot} from './bot.js?v=739';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT,mapId='industrial-yard'){
  if(!Number.isInteger(slots)||slots<(mode==='infected'?4:2)||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode,mapId),slots,botSerial:0,brains:new Map(),joinSerial:0};
@@ -57,6 +57,7 @@ export function stepOnline(w,dt=TICK,random=Math.random){
  for(const p of roster){
   if(!p.bot)continue;
   const brain=w.brains.get(p.id);if(!brain)continue;
+  if(w.mode==='infected'&&w.infected?.phase==='prep'){updatePrepBot(w,p,brain.state,dt,random);continue;}
   const eligible=q=>q&&q.id!==p.id&&q.hp>0&&(w.mode==='ffa'||q.team!==p.team);
   let target=w.players.get(brain.target);
   if(!eligible(target)||w.time>=brain.nextTarget){
