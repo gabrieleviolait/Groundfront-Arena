@@ -1,4 +1,4 @@
-import {STEEL} from './maps.js?v=735';
+import {STEEL} from './maps.js?v=736';
 import {addArchitecturalDetail} from './steel-architecture.js?v=736';
 import {buildIndustrialSky} from './sky-industrial.js?v=712';
 export function decorateSteel(T,scene){
@@ -72,7 +72,7 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
   for(let n=.25;n<length-.25;n+=1.2){const u=n/length;box('trim',x-width/2+.065,low+rise*u+.45,z+dir*(n-length/2),.045,.90,.045);}
   box('trim',x-width/2+.065,(low+high)/2+.90,z,.065,.065,Math.hypot(length-.5,rise*(length-.5)/length),-dir*Math.atan2(rise,length));
  }
- for(const l of STEEL.ladders){sign('E / CLIMB',l.x,l.high*.62,l.z+.075,1.0,.22);for(const s of [-1,1])box('crane',l.x+s*.28,l.high/2,l.z,.065,l.high,.065);for(let y=.22;y<l.high;y+=.26)box('crane',l.x,y,l.z,.60,.045,.055);}
+ for(const l of STEEL.ladders){sign('E / CLIMB',l.x,l.high*.62,l.z+.075,1.0,.22);for(const s of [-1,1]){box('crane',l.x+s*.28,l.high/2,l.z,.065,l.high,.065);if(l.roof){box('crane',l.x+s*.28,l.high+.23,l.z,.065,.46,.065);for(let y=.45;y<l.high;y+=1.1)box('steelDark',l.x+s*.28,y,l.z-.12,.095,.075,.22);}}for(let y=.22;y<l.high;y+=.26)box('crane',l.x,y,l.z,.60,.045,.055);}
  addArchitecturalDetail(T,scene,STEEL,box,sign);
  for(const b of STEEL.bridges)for(let x=b.x1+.3;x<b.x2;x+=.55)box('trim',x,b.y+.016,b.z,.025,.008,b.width-.05);
  for(const [x,z] of [[-34,-36],[34,-36],[-34,36],[34,36]])sign('UNDERGROUND',x,1.55,z+(z<0?-.2:.2),2.65,.43,z<0?Math.PI:0);

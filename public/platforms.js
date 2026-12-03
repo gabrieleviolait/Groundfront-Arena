@@ -1,5 +1,5 @@
 // Shared arcade platform physics. Outdoor solid blocks are reachable by elevation, not a fixed height cutoff.
-import {steelSupport,steelBlocked,steelGrounded,steelMove} from './steel-physics.js?v=735';
+import {steelSupport,steelBlocked,steelGrounded,steelMove} from './steel-physics.js?v=736';
 import {WALK_BOXES,SOLID_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
 export const PLAYER_RADIUS=.36,MAP_HALF=32,JUMP_SPEED=6.9,GRAVITY=13.5;
 export const CLIMBABLE=WALK_BOXES.filter(b=>SOLID_BOXES.includes(b)||(b[4]<=1.30&&(b[5]||0)===0));
