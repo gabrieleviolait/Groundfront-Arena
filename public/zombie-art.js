@@ -24,5 +24,5 @@ export function poseZombieArms(T,root,{phase=0,moving=0,strike=0}={}){
  }
 }
 export function tintZombie(T,actor){
- actor.traverse(m=>{if(!m.isMesh||!m.material)return;for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat.color){mat.color.multiply(new T.Color(0x719947));mat.roughness=.96;}});
+ const seen=new Set(),green=new T.Color(0x637c3f);actor.traverse(m=>{if(!m.isMesh||!m.material)return;for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat.color&&!seen.has(mat)){seen.add(mat);const bright=mat.color.r+mat.color.g+mat.color.b;mat.color.multiply(new T.Color(0x9cb574));if(bright>.18)mat.color.lerp(green,.28);mat.roughness=.96;}});
 }

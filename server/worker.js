@@ -33,6 +33,7 @@ export class ArenaRoom extends DurableObject{
   if(u.pathname==='/status')return Response.json({connected:this.clients.size,joined:[...this.clients.values()].filter(c=>c.joined).length});
   if(u.pathname==='/matchmake'){const task=this.matchmaking.then(()=>this.quickJoin(req,u));this.matchmaking=task.then(()=>{},()=>{});return task;}
   const mode=u.searchParams.get('mode')||'tdm',room=u.searchParams.get('room')||'public',mapId=u.searchParams.get('map')||'industrial-yard';
+  if(!isMap(mapId)||!validModeMap(mode,mapId))return new Response('Invalid mode/map',{status:400});
   if(!this.clients.size)this.world=makeOnlineMatch(mode,LIMIT,mapId);
   if(this.world.mode!==mode||this.world.mapId!==mapId)return new Response('Arena mismatch',{status:409});
   if(this.clients.size>=LIMIT)return new Response('Room full',{status:503});

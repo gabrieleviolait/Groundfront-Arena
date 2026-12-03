@@ -36,7 +36,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  const dest=canSee?target:state.path[0]||target;
  const aim=Math.atan2(bot.x-dest.x,bot.z-dest.z),delta=wrap(aim-bot.yaw),yaw=wrap(bot.yaw+clamp(delta,-2.25*dt,2.25*dt));
  if(world.time>=state.nextStrafe){state.strafe=random()>.5?1:-1;state.nextStrafe=world.time+.7+random()*.8;}
- if(world.mode==='infected'&&bot.zombie){const chase=cleanInput({yaw,pitch:Math.atan2(eyeHeight(target)-eyeHeight(bot)-.32,Math.max(.01,dist)),z:Math.abs(delta)<.65&&dist>1.0?-1:0,jump:canSee&&(target.y||0)>(bot.y||0)+.45&&dist<4&&bot.grounded!==false,fire:canSee&&dist<1.65&&Math.abs(delta)<.20,gun:1});bot.input=chase;bot.lastInput=world.time;return;}
+ if(world.mode==='infected'&&bot.zombie){if(!canSee&&bot.hp<bot.maxHp*.45&&dist>7){bot.input=cleanInput({yaw:bot.yaw,gun:1});bot.lastInput=world.time;return;}const chase=cleanInput({yaw,pitch:Math.atan2(eyeHeight(target)-eyeHeight(bot)-.32,Math.max(.01,dist)),z:Math.abs(delta)<.65&&dist>1.0?-1:0,jump:canSee&&(target.y||0)>(bot.y||0)+.45&&dist<4&&bot.grounded!==false,fire:canSee&&dist<1.65&&Math.abs(delta)<.20,gun:1});bot.input=chase;bot.lastInput=world.time;return;}
  let z=canSee?(dist>11?-1:dist<5?.45:0):-1,x=canSee&&dist<22?state.strafe*.65:0;
  if(Math.abs(delta)>1.1){z=0;x=0;}
  const fire=canSee&&dist<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
