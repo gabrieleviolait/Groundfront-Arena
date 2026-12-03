@@ -1,5 +1,5 @@
 import {WALK_BOXES,SOLID_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-const parts=[],buildings=[],ladders=[],bridges=[],stairs=[],tunnels=[],fixtures=[],windows=[],parkour=[];
+const parts=[],buildings=[],ladders=[],bridges=[],stairs=[],tunnels=[],fixtures=[],windows=[],parkour=[],roofAccess=[];
 const add=(kind,x,z,w,d,top,bottom)=>{const box=[x,z,w,d,top,bottom];parts.push({kind,box});return box;};
 const slab=(kind,x,z,w,d,y)=>add(kind,x,z,w,d,y,y-.20);
 const cells=new Set(),holes=new Set(),key=(x,z)=>x+','+z;
@@ -63,7 +63,23 @@ function building(id,x,z,levels){
   for(const s of [-1,1])slab('landing',lane,z+s*6.9,3.9,2.2,top);
   stair('step',lane,z,3.4,11.6,y,top,1);
  }
- for(const s of [-1,1]){add('parapet',x+s*6.9,z,.18,15.8,h+.38,h);add('parapet',x,z+s*7.9,13.8,.18,h+.38,h);}
+ // Roof landing has a weather shelter open toward the staircase and main roof.
+ const access={x:lane,z:z+6.75,y:h};roofAccess.push(access);
+ add('roofWall',lane-1.67,z+6.7,.16,2.4,h+2.65,h);
+ add('roofWall',lane,z+7.75,3.4,.16,h+2.65,h);
+ slab('roofCap',lane,z+6.65,3.55,2.65,h+2.85);
+ // Protect the open stair shaft while leaving both landings clear.
+ add('roofGuard',x-3.48,z,.075,9.3,h+.98,h);
+ // Leave a proper opening at each actual roof-level wooden bridge.
+ for(const s of [-1,1]){
+  const exit=(s===1&&(id.startsWith('A /')||id.startsWith('B /')||id.startsWith('C /')))||(s===-1&&id.startsWith('D /'));
+  if(exit){for(const k of [-1,1])add('parapet',x+s*6.9,z+k*4.5,.18,6.8,h+.38,h);}
+  else add('parapet',x+s*6.9,z,.18,15.8,h+.38,h);
+  add('parapet',x,z+s*7.9,13.8,.18,h+.38,h);
+ }
+ // Rooftop ventilation units occupy a corner outside the traversal lane.
+ add('hvac',x+4.9,z-5.8,1.35,1.45,h+.85,h);
+
 }
 building('A / CONTROL',-16,-16,3);building('B / TOWER',4,-16,4);
 building('C / WORKSHOP',-16,14,2);building('D / STORAGE',4,14,2);
@@ -78,6 +94,10 @@ slab('craneDeck',27.425,-16,9.65,1.65,13.55);
 add('crane',20,-16,.7,.7,17,13.55);
 for(const s of [-1,1])add('craneRail',27.425,-16+s*.81,9.65,.065,14.35,13.55);
 slab('craneDeck',31.3,-16,1.7,1.62,14.15);
+slab('craneDeck',29.95,-16,1.0,1.45,13.83);
+// Cabin is on the outside of the deck, not across the bridge or boom approach.
+add('craneCabin',20,-18.0,1.65,1.04,15.78,13.55);
+add('craneBase',20,-16,3.42,3.42,.34,0);
 for(const [x,z,w,d,h] of [[-25,0,3,3,1.25],[25,0,4,3,1.25],[28,6,5,3,2.5],[-5,32,4,3,1.3],[15,32,5,3,2.5],[-24,-30,6,2.5,2.6],[25,-30,6,2.5,2.6],[-25,27,3,3,1.25],[28,25,4,3,1.3]])add('cargo',x,z,w,d,h,0);
 // Low ladders: E at the marked face, move onto the roof at the top.
 ladders.push({x:25,z:1.75,low:0,high:1.25},{x:28,z:7.75,low:0,high:2.5},{x:-5,z:33.75,low:0,high:1.3},{x:15,z:33.75,low:0,high:2.5});
@@ -113,7 +133,7 @@ bridge(-30.1,-31,-14,1.95,1.35);bridge(30.1,31,12,1.95,1.35);
 plankZ(-15,32.8,34,1.95);plankZ(15,-34,-32.8,1.95);
 for(const s of [-1,1]){add('boundary',s*48,0,.3,96,4,-4);add('boundary',0,s*48,96,.3,4,-4);}
 const spawns=[[-43,-40],[-43,-24],[-43,-8],[-43,8],[-43,24],[-43,40],[-28,40],[-28,-40]];
-export const STEEL={id:'steel-maze',name:'Steel Maze',half:48,parts,boxes:parts.map(p=>p.box),buildings,ladders,bridges,stairs,tunnels,fixtures,windows,parkour,spawns:[spawns,spawns.map(([x,z])=>[-x,-z])]};
+export const STEEL={id:'steel-maze',name:'Steel Maze',half:48,parts,boxes:parts.map(p=>p.box),buildings,ladders,bridges,stairs,tunnels,fixtures,windows,parkour,roofAccess,spawns:[spawns,spawns.map(([x,z])=>[-x,-z])]};
 export const INDUSTRIAL={id:'industrial-yard',name:'Industrial Yard',half:32,boxes:RAY_BOXES,walk:WALK_BOXES,solid:SOLID_BOXES};
 export const MAP_IDS=[INDUSTRIAL.id,STEEL.id];
 export function getMap(id){return id===STEEL.id?STEEL:INDUSTRIAL;}

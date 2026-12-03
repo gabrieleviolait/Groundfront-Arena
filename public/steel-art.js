@@ -1,12 +1,13 @@
 import {STEEL} from './maps.js?v=735';
+import {addArchitecturalDetail} from './steel-architecture.js?v=736';
 import {buildIndustrialSky} from './sky-industrial.js?v=712';
 export function decorateSteel(T,scene){
- const mats={},colors={earth:0x777970,ceiling:0x777970,foundation:0x525b56,wall:0x8e9288,lintel:0x717c75,partition:0x9b9e8e,floor:0x888d82,landing:0x626e68,step:0x515e58,tunnelStep:0x676f68,cabinet:0x424f49,desk:0x8b7757,parapet:0x5c6860,wood:0x9a7850,crane:0xc2a14d,craneDeck:0x82754e,cargo:0x6d7860,craneRail:0xbba052,boundary:0x555e56,trim:0x303c35,glass:0x506971,paint:0xc8ae62,pipe:0x657a78,lamp:0xd9e8d2};
+ const mats={},colors={earth:0x777970,ceiling:0x777970,foundation:0x525b56,wall:0x8e9288,lintel:0x717c75,partition:0x9b9e8e,floor:0x888d82,landing:0x626e68,step:0x515e58,tunnelStep:0x676f68,cabinet:0x424f49,desk:0x8b7757,parapet:0x5c6860,wood:0x9a7850,crane:0xc2a14d,craneDeck:0x82754e,cargo:0x6d7860,craneRail:0xbba052,roofWall:0x858e89,roofCap:0x45534e,roofGuard:0x586964,hvac:0x687a78,craneCabin:0x9ca5a0,craneBase:0x696b64,steelDark:0x3e4b4d,steelLight:0x81908e,brick:0x776659,cladding:0x687b7b,rubber:0x303a37,screen:0x243b3d,hazard:0xcfac48,boundary:0x555e56,trim:0x303c35,glass:0x506971,paint:0xc8ae62,pipe:0x657a78,lamp:0xd9e8d2};
 
  // Scale texture coordinates by the actual face dimensions, not the unit cube.
  function material(k){
   if(mats[k])return mats[k];
-  const plain=['glass','lamp','paint','trim','pipe','crane','craneRail'].includes(k);
+  const plain=['glass','lamp','paint','trim','pipe','crane','craneRail','roofGuard','steelDark','steelLight','screen','hazard'].includes(k);
   let map=null;
   if(!plain){
    const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');
@@ -19,7 +20,7 @@ export function decorateSteel(T,scene){
    else if(k==='cargo'){for(let y=0;y<256;y+=32){ctx.fillStyle='#38383824';ctx.fillRect(0,y,256,2);ctx.fillStyle='#e0e0e017';ctx.fillRect(0,y+2,256,1);}}
    map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;
   }
-  const glass=k==='glass',metal=['crane','step','craneDeck','craneRail','trim','pipe','cargo'].includes(k);
+  const glass=k==='glass',metal=['crane','step','craneDeck','craneRail','trim','pipe','cargo','roofCap','roofGuard','hvac','steelDark','steelLight','cladding'].includes(k);
   const mat=new T.MeshStandardMaterial({color:colors[k]??0x777d70,map,roughness:glass?.22:metal?.67:.94,metalness:glass?.12:metal?.32:.02,transparent:glass,opacity:glass?.48:1,depthWrite:!glass,emissive:k==='lamp'?0xbaccc0:0,emissiveIntensity:k==='lamp'?.8:0});
   if(map){mat.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
 #ifdef USE_MAP
@@ -34,7 +35,7 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
 
  const batches=new Map(),tmp=new T.Object3D();
  function box(k,x,y,z,w,h,d,rx=0,rz=0){if(h<=0)return;tmp.position.set(x,y,z);tmp.rotation.set(rx,0,rz);tmp.scale.set(w,h,d);tmp.updateMatrix();if(!batches.has(k))batches.set(k,[]);batches.get(k).push(tmp.matrix.clone());}
- for(const {kind,box:b} of STEEL.parts){const [x,z,w,d,top,bottom]=b;if(kind==='craneCore'||kind==='craneRail'||kind==='stairGuard')continue;box(kind,x,(top+bottom)/2,z,w,top-bottom,d);
+ for(const {kind,box:b} of STEEL.parts){const [x,z,w,d,top,bottom]=b;if(kind==='craneCore'||kind==='craneRail'||kind==='stairGuard'||kind==='roofGuard'||kind==='desk'||kind==='cabinet'||kind==='craneCabin')continue;box(kind,x,(top+bottom)/2,z,w,top-bottom,d);
   if(kind==='cargo'){for(let i=-w/2+.24;i<w/2;i+=.38)for(const s of [-1,1])box('trim',x+i,top/2,z+s*(d/2+.026),.045,Math.max(.05,top-.12),.04);for(const s of [-1,1]){box('trim',x,top-.075,z+s*(d/2+.024),w,.08,.04);box('trim',x+s*(w/2+.024),top-.075,z,.04,.08,d);}}
   if(kind==='step'||kind==='tunnelStep')box('paint',x,top+.018,z,w-.08,.008,.045);
  }
@@ -72,16 +73,7 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
   box('trim',x-width/2+.065,(low+high)/2+.90,z,.065,.065,Math.hypot(length-.5,rise*(length-.5)/length),-dir*Math.atan2(rise,length));
  }
  for(const l of STEEL.ladders){sign('E / CLIMB',l.x,l.high*.62,l.z+.075,1.0,.22);for(const s of [-1,1])box('crane',l.x+s*.28,l.high/2,l.z,.065,l.high,.065);for(let y=.22;y<l.high;y+=.26)box('crane',l.x,y,l.z,.60,.045,.055);}
- for(let y=.75;y<13.4;y+=1.45){for(const s of [-1,1]){
-  box('crane',20,y,-16+s*1.54,.09,3.12,.09,0,Math.PI/3);box('crane',20,y,-16+s*1.54,.09,3.12,.09,0,-Math.PI/3);
-  box('crane',20+s*1.54,y,-16,.09,3.12,.09,Math.PI/3,0);box('crane',20+s*1.54,y,-16,.09,3.12,.09,-Math.PI/3,0);
- }}
- for(const s of [-1,1]){
-  // Guardrail on the boom outside the walking lane, collision supplied by craneRail.
-  box('crane',27.425,14.31,-16+s*.81,9.65,.08,.065);
-  box('crane',27.425,13.60,-16+s*.81,9.65,.08,.065);
-  for(let x=22;x<32.3;x+=1.15){box('crane',x,13.96,-16+s*.81,.065,.75,.065);box('crane',x,13.96,-16+s*.81,.055,1.28,.055,0,.68);}
- }
+ addArchitecturalDetail(T,scene,STEEL,box,sign);
  for(const b of STEEL.bridges)for(let x=b.x1+.3;x<b.x2;x+=.55)box('trim',x,b.y+.016,b.z,.025,.008,b.width-.05);
  for(const [x,z] of [[-34,-36],[34,-36],[-34,36],[34,36]])sign('UNDERGROUND',x,1.55,z+(z<0?-.2:.2),2.65,.43,z<0?Math.PI:0);
  sign('CRANE / B-24',20,13.83,-18.62,3.1,.42,Math.PI);
@@ -89,8 +81,7 @@ vMapUv=(mapTransform*vec3(uv*faceUv/2.5,1.)).xy;
  for(const [x,z] of [[-34,-36],[34,-36],[-34,36],[34,36]])for(const s of [-1,1])box('crane',x+s*2.1,.7,z,.14,1.4,.14);
  const geo=new T.BoxGeometry(1,1,1);for(const [k,list] of batches){const m=new T.InstancedMesh(geo,material(k),list.length);list.forEach((v,i)=>m.setMatrixAt(i,v));m.instanceMatrix.needsUpdate=true;m.castShadow=!['earth','foundation','paint','lamp','ceiling','glass'].includes(k);m.receiveShadow=!['paint','lamp','glass'].includes(k);if(k==='glass')m.renderOrder=2;scene.add(m);}
  // Local lighting rather than dozens of realtime shadow-casting lights.
- for(const b of STEEL.buildings){const light=new T.PointLight(0xffedc9,15,12);light.position.set(b.x+2,2.6,b.z);scene.add(light);}
- for(const b of STEEL.buildings){const light=new T.PointLight(0xffeed2,5,8);light.position.set(b.x+2,b.h-.8,b.z);scene.add(light);}
+ for(const b of STEEL.buildings){for(let i=0;i<b.levels;i++){const light=new T.PointLight(0xffedcf,9,5.5,2);light.position.set(b.x+1.5,i*3.2+2.65,b.z);scene.add(light);}}
  for(const [x,z] of [[-34,2],[34,2],[6,-10],[6,18],[-14,2],[22,2]]){const light=new T.PointLight(0xb9e8df,5,3.3);light.position.set(x,-2.1,z);scene.add(light);}
  buildIndustrialSky(T,scene);
 }
