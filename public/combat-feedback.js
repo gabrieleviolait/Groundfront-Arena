@@ -1,6 +1,6 @@
 // COMBAT_FEEDBACK: client-only corpses and lifetime streak announcements.
-import {supportAt} from './platforms.js?v=731';
-export const corpseSurface=p=>supportAt(p.x,p.z,Math.max(0,p.y||0));
+import {supportAt} from './platforms.js?v=732';
+export const corpseSurface=p=>supportAt(p.x,p.z,p.y||0,p.mapId);
 export const streakText = n => n<2?'':n===2?'Double kill!':n===3?'Triple kill!':n===4?'Quadra kill!':n===5?'Penta kill!':n===6?'Death Reapers!':'Death Reapers!+';
 export const newStreak = () => ({kills:null,deaths:null,count:0});
 export function advanceStreak(state,p,{waiting=false,ended=false}={}){
@@ -32,7 +32,7 @@ export function syncCorpse(actor,p,now){
   if(u.corpse){delete u.corpse;actor.position.set(p.x,p.y||0,p.z);actor.rotation.set(0,p.yaw,0,'YXZ');}
   actor.visible=true;return;
  }
- if(!u.corpse){u.corpse={at:now,x:p.x,z:p.z,y:Math.max(0,p.y||0),floor:corpseSurface(p),yaw:p.yaw||0};actor.position.set(p.x,p.y||0,p.z);}
+ if(!u.corpse){u.corpse={at:now,x:p.x,z:p.z,y:p.y||0,floor:corpseSurface(p),yaw:p.yaw||0};actor.position.set(p.x,p.y||0,p.z);}
  actor.visible=true;if(u.weapon?.userData?.flash)u.weapon.userData.flash.visible=false;
 }
 export function poseCorpse(actor,now){

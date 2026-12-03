@@ -1,5 +1,6 @@
-import {RAY_BOXES,rayBox} from './sim.js?v=731';
-import {CROUCH_DROP} from './stance.js?v=731';
+import {RAY_BOXES,rayBox} from './sim.js?v=732';
+import {getMap} from './maps.js?v=732';
+import {CROUCH_DROP} from './stance.js?v=732';
 // Client-only team identification. FFA, self and opponents never get a marker.
 export function isAlly(mode,self,other){return !!(mode==='tdm'&&self&&other&&self.id!==other.id&&(self.team===0||self.team===1)&&self.team===other.team);}
 export function healthFraction(hp){return Math.max(0,Math.min(1,Number.isFinite(hp)?hp/100:0));}
@@ -55,7 +56,7 @@ export class AllyVision{
    if(!isAlly(snap.mode,self,p))continue;
    const actor=actors.get(p.id);if(!actor)continue;valid.add(p.id);
    let e=this.entries.get(p.id);if(e&&e.actor!==actor){this.remove(p.id);e=null;}e=e||this.make(p.id,actor);
-   const alive=p.hp>0,drop=CROUCH_DROP*(actor.userData.crouchBlend??Number(!!p.crouch)),hidden=alive&&allyOccluded(origin,actor.position.x,actor.position.y,actor.position.z,RAY_BOXES,drop);
+   const alive=p.hp>0,drop=CROUCH_DROP*(actor.userData.crouchBlend??Number(!!p.crouch)),hidden=alive&&allyOccluded(origin,actor.position.x,actor.position.y,actor.position.z,getMap(snap.mapId).boxes,drop);
    this.anchor.set(actor.position.x,actor.position.y+(alive?1.99-drop:.42),actor.position.z);
    this.screen.copy(this.anchor).project(camera);
    const onScreen=this.screen.z>=-1&&this.screen.z<=1&&Math.abs(this.screen.x)<=1.05&&Math.abs(this.screen.y)<=1.05;
