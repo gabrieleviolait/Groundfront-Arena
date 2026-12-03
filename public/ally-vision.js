@@ -1,9 +1,9 @@
-import {RAY_BOXES,rayBox} from './sim.js?v=737';
+import {RAY_BOXES,rayBox} from './sim.js?v=738';
 import {getMap} from './maps.js?v=737';
 import {CROUCH_DROP} from './stance.js?v=737';
 // Client-only team identification. FFA, self and opponents never get a marker.
-export function isAlly(mode,self,other){return !!(mode==='tdm'&&self&&other&&self.id!==other.id&&(self.team===0||self.team===1)&&self.team===other.team);}
-export function healthFraction(hp){return Math.max(0,Math.min(1,Number.isFinite(hp)?hp/100:0));}
+export function isAlly(mode,self,other){return !!((mode==='tdm'||mode==='infected')&&self&&other&&self.id!==other.id&&(self.team===0||self.team===1)&&self.team===other.team);}
+export function healthFraction(hp,max=100){return Math.max(0,Math.min(1,Number.isFinite(hp)&&max>0?hp/max:0));}
 export function occludedAt(origin,target,boxes=RAY_BOXES){
  const delta=target.map((v,i)=>v-origin[i]),d=Math.hypot(...delta);
  if(d<.15)return false;
@@ -49,7 +49,7 @@ export class AllyVision{
  remove(id){const e=this.entries.get(id);if(!e)return;e.root.removeFromParent();e.tag.remove();this.entries.delete(id);}
  clear(){for(const id of this.entries.keys())this.remove(id);}
  sync(renderer,camera,snap,self,actors,width,height){
-  if(!snap||!self||snap.mode!=='tdm'){this.clear();return;}
+  if(!snap||!self||!['tdm','infected'].includes(snap.mode)){this.clear();return;}
   camera.updateMatrixWorld(true);
   const origin=camera.position.toArray(),valid=new Set();let hasMask=false;
   for(const p of snap.players){
@@ -66,8 +66,8 @@ export class AllyVision{
     e.tag.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) translate(-50%,-100%)';
     e.tag.classList.toggle('occluded',hidden);e.tag.classList.toggle('down',!alive);
     const label=p.name+(p.bot?' [AI]':'');if(e.name.textContent!==label)e.name.textContent=label;
-    const value=alive?Math.round(healthFraction(p.hp)*100)+' HP':'0 HP / KO';if(e.hp.textContent!==value)e.hp.textContent=value;
-    e.fill.style.width=(healthFraction(p.hp)*100)+'%';
+    const value=alive?Math.ceil(p.hp)+' HP':'0 HP / KO';if(e.hp.textContent!==value)e.hp.textContent=value;
+    e.fill.style.width=(healthFraction(p.hp,p.maxHp||100)*100)+'%';
    }
    if(e.root.visible){
     actor.updateMatrixWorld(true);

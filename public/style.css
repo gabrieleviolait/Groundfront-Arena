@@ -92,3 +92,5 @@
 #stanceStatus{margin-top:5px;font-size:10px;color:#a6b0a1}#stanceStatus.crouched{color:#93e5ad} 
 
 .map-choice{display:block;margin:12px 0}.map-choice select{display:block;width:100%;margin-top:5px}#mapHud{font-size:10px;letter-spacing:.03em}
+
+#infectedRules{margin:8px 0;padding:10px 12px;border:1px solid #536e42;background:#17271b;color:#b6d59c;font:11px Consolas,monospace}#infectedRules p{margin:7px 0 0;line-height:1.55}#infectedRole{color:#a7d584;font-weight:800;font-size:10px}#infectedAlert{position:absolute;top:24%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:7;color:#a6e474;font:clamp(32px,5vw,65px) Impact,Arial,sans-serif;text-align:center;text-shadow:0 2px 8px #000;white-space:nowrap}#infectedAlert small{display:block;font:12px Consolas,monospace;margin-top:8px}.infected-zombie #hpbar{background:#83b850}.infected-zombie #cross i{background:#c2ed91}.infected-zombie #cross.hit i{background:#ffdf8b}

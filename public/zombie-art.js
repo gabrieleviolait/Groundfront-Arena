@@ -1,0 +1,28 @@
+// Original non-graphic green/black infected avatar and outstretched arms.
+export function makeZombieArms(T,{world=false}={}){
+ const root=new T.Group(),skin=new T.MeshStandardMaterial({color:0x728a47,roughness:.96}),dark=new T.MeshStandardMaterial({color:0x25372b,roughness:.98}),sleeve=new T.MeshStandardMaterial({color:0x303a2c,roughness:.96});
+ const pair=[];
+ const mesh=(geo,mat,parent=root)=>{const m=new T.Mesh(geo,mat);parent.add(m);m.castShadow=world;m.receiveShadow=world;if(world)m.userData.allyOutline=true;return m;};
+ for(const side of [-1,1]){
+  const upper=mesh(new T.CylinderGeometry(.062,.075,1,12),sleeve),lower=mesh(new T.CylinderGeometry(.039,.058,1,12),skin),elbow=mesh(new T.SphereGeometry(.052,12,8),dark);
+  const hand=new T.Group();root.add(hand);
+  const palm=mesh(new T.SphereGeometry(1,14,10),skin,hand);palm.scale.set(.054,.028,.068);
+  for(let i=0;i<4;i++){const finger=mesh(new T.CapsuleGeometry(.010,.060-(i===3?.014:0),3,6),skin,hand);finger.position.set((i-1.5)*.026,.005,-.078);finger.rotation.x=-Math.PI/2+.24;}
+  const thumb=mesh(new T.CapsuleGeometry(.013,.035,3,7),dark,hand);thumb.position.set(-side*.054,.008,-.018);thumb.rotation.set(-1.05,0,side*.52);
+  pair.push({side,upper,lower,elbow,hand});
+ }
+ root.userData={pair,world};return root;
+}
+export function poseZombieArms(T,root,{phase=0,moving=0,strike=0}={}){
+ const world=root.userData.world,segment=(m,a,b)=>{const v=b.clone().sub(a);m.position.copy(a).lerp(b,.5);m.scale.set(1,v.length(),1);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());};
+ for(const a of root.userData.pair){
+  const s=a.side,wave=Math.sin(phase+s*.7)*.018*moving,lunge=Math.sin(Math.PI*Math.max(0,Math.min(1,strike)))*(.10+(s===1?.035:0));
+  const shoulder=world?new T.Vector3(s*.205,.37,0):new T.Vector3(s*.30,-.46,-.10);
+  const elbow=world?new T.Vector3(s*.24,.34+wave,-.27-lunge*.3):new T.Vector3(s*.22,-.27+wave,-.43-lunge*.3);
+  const hand=world?new T.Vector3(s*.18,.36+wave,-.56-lunge):new T.Vector3(s*.17,-.16+wave,-.70-lunge);
+  segment(a.upper,shoulder,elbow);segment(a.lower,elbow,hand);a.elbow.position.copy(elbow);a.hand.position.copy(hand);a.hand.rotation.set(-.10-strike*.12,s*.10,s*.06);
+ }
+}
+export function tintZombie(T,actor){
+ actor.traverse(m=>{if(!m.isMesh||!m.material)return;for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat.color){mat.color.multiply(new T.Color(0x719947));mat.roughness=.96;}});
+}
