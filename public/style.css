@@ -96,3 +96,30 @@
 #infectedRules{margin:8px 0;padding:10px 12px;border:1px solid #536e42;background:#17271b;color:#b6d59c;font:11px Consolas,monospace}#infectedRules p{margin:7px 0 0;line-height:1.55}#infectedRole{color:#a7d584;font-weight:800;font-size:10px}#infectedAlert{position:absolute;top:24%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:7;color:#a6e474;font:clamp(32px,5vw,65px) Impact,Arial,sans-serif;text-align:center;text-shadow:0 2px 8px #000;white-space:nowrap}#infectedAlert small{display:block;font:12px Consolas,monospace;margin-top:8px}.infected-zombie #hpbar{background:#83b850}.infected-zombie #cross i{background:#c2ed91}.infected-zombie #cross.hit i{background:#ffdf8b}
 
 #infectionBonus{color:#91d65b;font-weight:800;font-size:12px;letter-spacing:.08em}#infectionBonus[hidden],#infectedAlert[hidden],#infectedRules[hidden],#infectedRole[hidden]{display:none}
+
+/* Infected TAB scoreboard: two independently changing factions. */
+#board.infected-board{top:50%;transform:translate(-50%,-50%);width:min(980px,94vw);max-height:88vh;overflow:auto;padding:clamp(10px,2vw,22px);background:#101610f5;border:1px solid #738063;box-shadow:0 12px 55px #0009;pointer-events:none;z-index:9;font:12px Consolas,monospace}
+.inf-board-title{margin:0 0 5px;font:900 clamp(18px,3vw,26px) Arial,sans-serif;letter-spacing:.07em;color:#e5e9d8}
+.inf-board-subtitle,.inf-board-footer{margin:0;color:#a1aa97;font-size:10px;letter-spacing:.07em}
+.inf-board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.inf-team{min-width:0;--team:#92badb;background:#141e22;border:1px solid #465d70;padding:9px}
+.inf-team.zombie{--team:#a3d66c;background:#1a2316;border-color:#516b3b}
+.inf-team-title{margin:0;color:var(--team);font:900 19px Arial,sans-serif;letter-spacing:.08em}
+.inf-team-count{margin:4px 0 9px;color:var(--team);font-size:11px}
+.inf-board-columns,.inf-player{display:grid;grid-template-columns:minmax(0,1fr) 74px 24px 24px;align-items:center;gap:6px}
+.inf-board-columns{font-size:10px;color:#a1aa97;margin:0;padding:5px;border-bottom:1px solid #ffffff25}
+.inf-team-list{margin:0;padding:0;list-style:none}
+.inf-player{min-height:26px;padding:4px 5px;border-bottom:1px solid #ffffff12;font-variant-numeric:tabular-nums}
+.inf-player.self{background:#ffffff12;box-shadow:inset 2px 0 var(--team)}
+.inf-player.eliminated{color:#91978d;background:#0002}
+.inf-player-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.inf-player-role{display:inline;color:var(--team);font-size:9px;margin-left:5px;letter-spacing:0}
+.inf-player.eliminated .inf-player-role{color:#df9b8c}
+.inf-player-health{font-size:10px;color:var(--team)}
+.inf-player.eliminated .inf-player-health{color:#df9b8c}
+.inf-health-track{display:block;background:#ffffff16;height:3px;margin-top:3px}
+.inf-health-track i{display:block;background:var(--team);height:100%}
+.inf-player>span:nth-last-child(-n+2),.inf-board-columns>span:nth-last-child(-n+2){text-align:right}
+.inf-empty{padding:10px 5px;color:#a1aa97;font-size:11px}
+@media(max-height:650px){#board.infected-board{padding:9px}.inf-board-grid{margin:6px 0}.inf-player{min-height:20px;padding:2px 4px}.inf-team{padding:5px}.inf-team-count{margin:2px 0 4px}}
+@media(max-width:600px){.inf-board-grid{gap:5px}.inf-team{padding:4px}.inf-player,.inf-board-columns{grid-template-columns:minmax(0,1fr) 48px 14px 14px;gap:3px;padding-left:2px;padding-right:2px}.inf-player{font-size:10px}.inf-player-health,.inf-player-role{font-size:9px}.inf-team-title{font-size:15px}}

@@ -158,3 +158,6 @@ Preparation bots roam independently on the navigation graph. Zombie left-click u
 
 ## Alpha 0.9.2 — Infected movement
 Shift now enables zombie sprint, 10.8 units/s versus 7.05 walking (150% of standard human carbine sprint/walk). Impact slow applies to both speeds, with sprint disabled under forced low posture. Sprint is permitted during melee. AI sprints on longer chases. First- and third-person arms use a mild alternating reach, lift and wrist sway, amplified while running and blended with melee. The established leg rig remains intact; sprint increases cadence. Server snapshots carry zombie sprint state. Protocol 18 requires Worker deployment. Visual amplitude and live balance need playtesting.
+
+## Alpha 0.9.3 — Infected scoreboard
+Hold TAB to view separate Human and Zombie rosters, including living/total counts, Alpha markers, bot/local-player labels, KO status, health with role-specific maximum, and kills/deaths. Conversions transfer players immediately between rosters using the snapshot; eliminated zombies remain listed. Original TDM and FFA boards are unchanged. Client-only update, protocol 18 unchanged.
