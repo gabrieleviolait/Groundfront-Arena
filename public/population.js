@@ -1,6 +1,6 @@
 // Server-owned population of fictional arena matches. No client can create bots.
-import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=742';
-import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=742';
+import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=744';
+import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=744';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT,mapId='industrial-yard'){
  if(!Number.isInteger(slots)||slots<(mode==='infected'?4:2)||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode,mapId),slots,botSerial:0,brains:new Map(),joinSerial:0};
@@ -32,7 +32,7 @@ export function joinOnline(w,id,name){
 export function leaveOnline(w,id){
  const p=w.players.get(id);if(!p||p.bot)return false;
  remove(w,id);
- if(!humans(w).length){w.players.clear();w.brains.clear();w.time=0;w.round=0;w.roundId=0;w.ended=0;w.result=null;w.infected=null;w.score=[0,0];w.feed=[];w.shots=[];return true;}
+ if(!humans(w).length){w.players.clear();w.brains.clear();w.time=0;w.round=0;w.roundId=0;w.ended=0;w.result=null;w.infected=null;w.score=[0,0];w.feed=[];w.shots=[];w.noises=[];return true;}
  const replacement=addBot(w,p.slot);inheritInfected(w,replacement,p);
  // Keep real-player team counts within one even after uneven departures.
  // Move only as many humans as needed, newest first; retain their personal score.

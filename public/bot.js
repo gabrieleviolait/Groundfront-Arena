@@ -1,13 +1,15 @@
-import {rayBox,cleanInput,move} from './sim.js?v=742';
+import {rayBox,cleanInput,move} from './sim.js?v=744';
 import {eyeHeight} from './stance.js?v=737';
 import {blockedAt,supportAt,isGrounded} from './platforms.js?v=737';
 import {getMap} from './maps.js?v=737';
-import {route,walkSegment,roamRoute} from './bot-navigation.js?v=742';
+import {route,walkSegment,roamRoute} from './bot-navigation.js?v=744';
 export {route};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const height=p=>p.y||0;
+const distance3=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,height(a)-height(b));
+const location=p=>({x:p.x,y:height(p),z:p.z,mapId:p.mapId});
 const angle=(a,b)=>Math.atan2(a.x-b.x,a.z-b.z);
 export function visible(a,b){
   const dx=b.x-a.x,dz=b.z-a.z,dy=eyeHeight(b)-eyeHeight(a),d=Math.hypot(dx,dz,dy);
@@ -17,9 +19,9 @@ export function visible(a,b){
 export function canPerceive(a,b){
  if(!a?.hp||!b?.hp||a===b)return false;
  const d=distance(a,b),dy=eyeHeight(b)-eyeHeight(a);
- if(Math.hypot(d,dy)>(a.zombie?32:42))return false;
- if(d>.15&&Math.abs(wrap(angle(a,b)-a.yaw))>Math.PI*70/180)return false;
- if(Math.abs(Math.atan2(dy,Math.max(.15,d))-(a.pitch||0))>Math.PI*65/180)return false;
+ if(Math.hypot(d,dy)>(a.zombie?40:55))return false;
+ if(d>.15&&Math.abs(wrap(angle(a,b)-a.yaw))>Math.PI*80/180)return false;
+ if(Math.abs(Math.atan2(dy,Math.max(.15,d))-(a.pitch||0))>Math.PI*80/180)return false;
  return visible(a,b);
 }
 export function selectVisibleEnemy(world,bot,roster=world.players.values()){
@@ -31,33 +33,103 @@ export function selectVisibleEnemy(world,bot,roster=world.players.values()){
  }
  return best;
 }
-export function makeBotState(){return {path:[],kind:null,nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,roamUntil:0,avoidUntil:0,stuck:0,last:null,targetId:null,role:null};}
-function clearPath(s){s.path=[];s.kind=null;s.nextRoute=0;s.roamUntil=0;}
+export function makeBotState(){return {path:[],kind:null,nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,roamUntil:0,avoidUntil:0,stuck:0,last:null,targetId:null,role:null,memory:null,lastNoise:-Infinity,lastHit:null,routeGoal:null,scanUntil:0,scanPitch:0,nextScan:0,patrolLong:false};}
+function clearPath(s){s.path=[];s.kind=null;s.nextRoute=0;s.roamUntil=0;s.routeGoal=null;}
 function stop(world,bot){bot.input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});bot.lastInput=world.time;}
-function advancePath(bot,s){while(s.path.length&&distance(bot,s.path[0])<.34&&Math.abs(height(bot)-height(s.path[0]))<.42)s.path.shift();}
+function advancePath(bot,s){
+ while(s.path.length){
+  const p=s.path[0];
+  if(p.action==='climb'){if(height(bot)>=p.y-.025&&distance(bot,p)<.65)s.path.shift();else break;}
+  else if(distance(bot,p)<.34&&Math.abs(height(bot)-height(p))<.42)s.path.shift();
+  else break;
+ }
+}
+function remember(s,p,time,kind,ttl){
+ const next=location(p);
+ if(!s.memory||distance3(s.memory,next)>2||s.memory.kind!==kind){s.scanUntil=0;if(s.kind==='roam')clearPath(s);}
+ s.memory={...next,kind,at:time,until:time+ttl};
+}
+function estimateNoise(bot,event,random,spread){
+ // Auditory clues are approximate, not a live target reference.
+ const a=random()*Math.PI*2,r=spread*(.35+random()*.65);
+ return {...event,x:event.x+Math.cos(a)*r,z:event.z+Math.sin(a)*r};
+}
+function sense(world,bot,s,random,seeing){
+ const hit=bot.botHit;
+ if(hit&&hit!==s.lastHit){
+  s.lastHit=hit;
+  if(!seeing&&world.time-hit.time<2){
+   remember(s,estimateNoise(bot,hit,random,1.4),world.time,'damage',18);
+   clearPath(s);s.avoidUntil=0;
+  }
+ }
+ const since=s.lastNoise;let best=null,bestScore=Infinity;
+ for(const n of world.noises||[]){
+  if(n.time<=since||world.time-n.time>1.8||n.id===bot.id||(world.mode!=='ffa'&&n.team===bot.team))continue;
+  const d=distance3(bot,n),clear=visible(bot,n);
+  const reach=clear?55:29;
+  if(d>reach)continue;
+  const score=d+(clear?0:12);
+  if(score<bestScore){bestScore=score;best={event:n,clear,d};}
+ }
+ s.lastNoise=world.time-1e-6;
+ if(!seeing&&best&&(!s.memory||world.time>=s.memory.until||s.memory.kind==='sound'||world.time-s.memory.at>5)){
+  const {event,clear,d}=best;
+  remember(s,estimateNoise(bot,event,random,clear?1.5+d*.035:3+d*.09),world.time,'sound',13);
+ }
+ if(s.memory&&world.time>=s.memory.until){s.memory=null;if(s.kind==='investigate')clearPath(s);}
+}
+function investigate(world,bot,s,goal,random){
+ const time=world.time;
+ if(time<s.avoidUntil)return null;
+ advancePath(bot,s);
+ if(s.kind!=='investigate'||!s.routeGoal||distance3(s.routeGoal,goal)>2&&time>=s.nextRoute){
+  s.kind='investigate';s.routeGoal=location(goal);
+  s.path=route(bot,goal);
+  // A noisy estimate may fall inside a wall or off a roof. Try nearby reachable positions.
+  if(!s.path.length)for(let i=0;i<3;i++){
+   const a=random()*Math.PI*2+i*2.399963;
+   const p={...goal,x:goal.x+Math.cos(a)*(2+i),z:goal.z+Math.sin(a)*(2+i)};
+   if(blockedAt(p.x,p.z,height(p),1.83,bot.mapId))continue;
+   if(Math.abs(supportAt(p.x,p.z,height(p),bot.mapId)-height(p))>.035)continue;
+   s.path=route(bot,p);if(s.path.length)break;
+  }
+  s.nextRoute=time+1.2+(bot.slot||0)%5*.14;
+  advancePath(bot,s);
+  if(!s.path.length){s.avoidUntil=time+3+(bot.slot||0)%5*.2;return null;}
+ }
+ return s.path[0]||null;
+}
+function climbInput(bot,dest,dt){
+ const l=dest.ladder;
+ if(Math.abs(bot.x-l.x)<.64&&Math.abs(bot.z-l.z)<.64&&height(bot)<l.high-.001)
+  return cleanInput({yaw:bot.yaw,pitch:.6,climb:true,gun:bot.zombie?1:0});
+ return cleanInput({...steer(bot,{x:l.x,z:l.z},dt,false,.6),gun:bot.zombie?1:0});
+}
 function progress(world,bot,s,dt){
  if(s.last&&s.last.requested&&distance(bot,s.last)<.025&&Math.abs(height(bot)-s.last.y)<.06)s.stuck+=dt;
  else s.stuck=Math.max(0,s.stuck-dt*2);
- if(s.stuck>.65){clearPath(s);s.avoidUntil=world.time+1.6+(bot.slot||0)%5*.17;s.stuck=0;}
+ if(s.stuck>1.05){clearPath(s);s.avoidUntil=world.time+1.6+(bot.slot||0)%5*.17;s.stuck=0;}
  s.last={x:bot.x,z:bot.z,y:height(bot),requested:false};
 }
 function wander(world,bot,s,random){
  advancePath(bot,s);
  if(s.kind!=='roam'||!s.path.length||world.time>=s.roamUntil){
   if(s.kind==='roam'&&world.time<s.nextRoute&&!s.path.length)return null;
-  s.kind='roam';s.path=roamRoute(bot,random);s.nextRoute=world.time+.55;s.roamUntil=world.time+8+random()*5;
+  s.kind='roam';s.path=roamRoute(bot,random);s.nextRoute=world.time+.55;s.roamUntil=world.time+Math.max(10,s.path.reduce((d,p,i)=>d+distance3(i?s.path[i-1]:bot,p),0)/3)+random()*6;
   advancePath(bot,s);
  }
  return s.path[0]||null;
 }
 function crowdAhead(world,bot,probe){
  for(const p of world.players.values()){
-  if(p===bot||!p.hp||Math.abs(height(p)-height(bot))>.8)continue;
+  if(p===bot||p.id===bot.id||!p.hp||Math.abs(height(p)-height(bot))>.8)continue;
   if(distance(probe,p)<.73&&distance(probe,p)<distance(bot,p)-.015)return true;
  }
  return false;
 }
 function drive(world,bot,s,input,dt,random){
+ if(input.climb){s.last.requested=true;bot.input=input;bot.lastInput=world.time;return;}
  if(Math.hypot(input.x,input.z)>.05){
   s.last.requested=true;
   const safe=i=>{
@@ -91,38 +163,51 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  const canSee=canPerceive(bot,target)&&(world.mode==='ffa'||target.team!==bot.team);
  const seenId=canSee?target.id:null;
  if(seenId!==state.targetId){
-  clearPath(state);state.targetId=seenId;state.seenAt=canSee?world.time:Infinity;state.burst=0;state.nextFire=0;
+  state.targetId=seenId;state.seenAt=canSee?world.time:Infinity;state.burst=0;state.nextFire=0;
  }
- if(canSee&&!Number.isFinite(state.seenAt))state.seenAt=world.time;
- if(!canSee){
-  // Never use a hidden opponent's position, including as a fallback destination.
-  if(state.kind==='chase')clearPath(state);
-  state.seenAt=Infinity;state.burst=0;
- }
+ if(canSee){
+  if(!Number.isFinite(state.seenAt))state.seenAt=world.time;
+  remember(state,target,world.time,'visual',28);
+ }else{state.seenAt=Infinity;state.burst=0;}
+ sense(world,bot,state,random,canSee);
  if(world.time>=state.nextStrafe){state.strafe=random()>.5?1:-1;state.nextStrafe=world.time+.7+random()*.8;}
  let dest=null,combat=false,dist=Infinity,vertical=Infinity;
  if(canSee){
   dist=distance(bot,target);vertical=Math.abs(height(bot)-height(target));
-  const close=bot.zombie?dist<1.35&&vertical<.8:dist<=11&&vertical<1;
-  if(close){combat=true;state.kind='chase';state.path=[];}
-  else if(world.time>=state.avoidUntil){
-   if(state.kind!=='chase'||world.time>=state.nextRoute){
-    state.kind='chase';state.path=route(bot,target);state.nextRoute=world.time+.75+(bot.slot||0)%5*.09;
-    if(!state.path.length){clearPath(state);state.avoidUntil=world.time+2.5+(bot.slot||0)%5*.21;}
-   }
-   advancePath(bot,state);dest=state.path[0]||null;
+  // Humans can return fire across elevation changes; zombies must actually reach the victim.
+  combat=bot.zombie?dist<1.35&&vertical<.8:distance3(bot,target)<=11||vertical>1&&distance3(bot,target)<=27;
+  if(combat){if(state.kind!=='combat')clearPath(state);state.kind='combat';}
+ }
+ if(!combat&&state.memory){
+  if(state.kind==='combat')clearPath(state);
+  dest=investigate(world,bot,state,state.memory,random);
+  if(!dest&&state.kind==='investigate'&&!state.path.length&&world.time>=state.avoidUntil){
+   if(distance3(bot,state.memory)<4){
+    if(!state.scanUntil)state.scanUntil=world.time+2.5;
+    if(world.time>=state.scanUntil){state.memory=null;clearPath(state);state.scanUntil=0;}
+   }else{clearPath(state);state.avoidUntil=world.time+2;}
   }
  }
- if(!dest&&!combat)dest=wander(world,bot,state,random);
+ if(!dest&&!combat&&!(state.scanUntil>world.time))dest=wander(world,bot,state,random);
  let input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});
+ if(dest?.action==='climb'){
+  input=climbInput(bot,dest,dt);drive(world,bot,state,input,dt,random);return;
+ }
  if(dest){
-  const sprint=!!bot.zombie&&(canSee&&state.kind==='chase'&&dist>3.5||!canSee&&distance(bot,state.path.at(-1)||dest)>5);
+  const sprint=!!bot.zombie&&distance3(bot,state.path.at(-1)||dest)>3.5;
   input=cleanInput({...steer(bot,dest,dt,sprint,bot.zombie?1:.82),gun:bot.zombie?1:0});
- }else if(!combat){input.yaw=wrap(bot.yaw+dt*(state.strafe||1)*1.6);}
+  if(world.time>=state.nextScan){state.nextScan=world.time+1.5+random()*2;state.scanPitch=(random()-.5)*.8;}
+  const focus=state.memory;
+  if(focus&&Math.abs(wrap(angle(bot,focus)-input.yaw))<.9)input.pitch=clamp(Math.atan2(height(focus)-height(bot),Math.max(.1,distance(bot,focus))),-1.42,1.42);
+  else input.pitch=state.scanPitch;
+ }else if(!combat){
+  input.yaw=wrap(bot.yaw+dt*(state.strafe||1)*1.6);
+  input.pitch=clamp(Math.sin(world.time*1.6+(bot.slot||0))*.65,-1.42,1.42);
+ }
  if(combat){
   const delta=wrap(angle(bot,target)-bot.yaw);
   input.yaw=wrap(bot.yaw+clamp(delta,-5*dt,5*dt));
-  if(!bot.zombie&&Math.abs(delta)<.6){input.x=state.strafe*.42;input.z=dist<5?.35:0;}
+  if(!bot.zombie&&Math.abs(delta)<.6){input.x=state.strafe*.42;input.z=dist<5&&vertical<1?.35:0;}
  }
  if(canSee){
   const delta=wrap(angle(bot,target)-input.yaw);
@@ -131,7 +216,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
   if(bot.zombie){
    input.fire=dist<1.8&&vertical<=1&&Math.abs(delta)<.55;
   }else{
-   const fire=dist<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
+   const fire=distance3(bot,target)<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
    input.fire=fire;
    if(fire){input.pitch=clamp(input.pitch+(random()-.5)*.085,-1.42,1.42);state.burst++;if(state.burst>=3){state.burst=0;state.nextFire=world.time+.80+random()*.35;}else state.nextFire=world.time+.32+random()*.13;}
   }
@@ -143,6 +228,6 @@ export function updatePrepBot(world,bot,state,dt,random=Math.random){
  if(!bot.hp){stop(world,bot);return;}
  progress(world,bot,state,dt);
  const dest=wander(world,bot,state,random);
- const input=cleanInput(dest?{...steer(bot,dest,dt,false,.78),gun:0}:{yaw:wrap(bot.yaw+dt*1.6),gun:0});
+ const input=dest?.action==='climb'?climbInput(bot,dest,dt):cleanInput(dest?{...steer(bot,dest,dt,false,.78),gun:0}:{yaw:wrap(bot.yaw+dt*1.6),gun:0});
  drive(world,bot,state,input,dt,random);
 }

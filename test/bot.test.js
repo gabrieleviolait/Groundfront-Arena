@@ -26,3 +26,30 @@ test('steel navigation distinguishes the tunnel from the surface and rejects ver
  assert.ok(path.some(p=>p.y>-4&&p.y<0));
  assert.ok(path.some(p=>Math.abs(p.z)>=24));
 });
+
+test('bot remembers a seen target without tracking its later hidden coordinates',()=>{
+ const w=makeWorld('ffa'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(a,{x:0,z:15,y:0});Object.assign(b,{x:0,z:20,y:0,yaw:0});
+ const s=makeBotState();w.time=1;updateBot(w,b,a,s,.05,()=>.6);
+ assert.equal(s.memory.kind,'visual');assert.equal(s.memory.z,15);
+ Object.assign(a,{x:0,z:29});w.time=2;updateBot(w,b,a,s,.05,()=>.6);
+ assert.equal(s.memory.z,15);assert.equal(b.input.fire,false);
+});
+test('a nearby enemy shot creates a temporary approximate clue even outside the view',()=>{
+ const w=makeWorld('ffa'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(a,{x:0,z:25,y:0});Object.assign(b,{x:0,z:20,y:0,yaw:0});
+ const s=makeBotState();w.time=10;w.noises.push({id:a.id,team:a.team,x:a.x,y:a.y,z:a.z,mapId:w.mapId,time:10});
+ updateBot(w,b,a,s,.05,()=>.6);
+ assert.equal(s.memory.kind,'sound');assert.notEqual(s.memory.z,a.z);assert.equal(b.input.fire,false);
+ w.time=24;updateBot(w,b,a,s,.05,()=>.6);assert.equal(s.memory,null);
+});
+test('human bot can engage a visibly elevated opponent instead of only seeking its floor',()=>{
+ const w=makeWorld('ffa','steel-maze'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(a,{x:-43,z:-40,y:5,shield:0});Object.assign(b,{x:-43,z:-32,y:0,yaw:0,cool:0,reload:0});
+ const s=makeBotState();w.time=10;updateBot(w,b,a,s,.05,()=>.5);w.time=11;updateBot(w,b,a,s,.05,()=>.5);
+ assert.equal(b.input.fire,true);assert.ok(b.input.pitch>.2);
+});
+test('annex roof routes use an explicit ladder climb',()=>{
+ const a={mapId:'steel-maze',x:-39,z:-9,y:0},b={mapId:'steel-maze',x:-39,z:-11,y:3.25};
+ const p=route(a,b);assert.ok(p.some(q=>q.action==='climb'));
+});

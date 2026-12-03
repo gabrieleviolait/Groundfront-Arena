@@ -103,9 +103,48 @@ function find(a,b,snapGoal=false){
  }
  return result;
 }
-export function route(a,b){return find(a,b,false);}
+// A ladder is an explicit movement action, not an imaginary walk edge.
+function ladderRoute(a,b){
+ const map=getMap(a.mapId||b.mapId);
+ if(map.id!=='steel-maze'||y(b)<=y(a)+.8)return [];
+ const choices=map.ladders.filter(l=>Math.abs(l.low-y(a))<.55&&Math.abs(l.high-y(b))<.85)
+ .sort((l,r)=>dist(l,b)-dist(r,b));
+ for(const l of choices.slice(0,2)){
+  const end={mapId:map.id,x:l.x,z:l.exitZ??l.z,y:l.high};
+  if(blockedAt(end.x,end.z,end.y,1.83,map.id)||Math.abs(supportAt(end.x,end.z,end.y,map.id)-end.y)>.03)continue;
+  const tail=find(end,b,false);
+  if(!tail.length&&dist(end,b)>.4)continue;
+  const offsets=[[0,0],[0,.4],[0,-.4],[.4,0],[-.4,0]];
+  for(const [dx,dz] of offsets){
+   const start={mapId:map.id,x:l.x+dx,z:l.z+dz,y:l.low};
+   if(blockedAt(start.x,start.z,start.y,1.83,map.id)||Math.abs(supportAt(start.x,start.z,start.y,map.id)-start.y)>.03)continue;
+   const lead=find(a,start,false);if(!lead.length&&dist(a,start)>.4)continue;
+   return [...lead,{...end,action:'climb',ladder:{x:l.x,z:l.z,low:l.low,high:l.high}},...tail];
+  }
+ }
+ return [];
+}
+export function route(a,b){
+ // Short roof access ladders are much cheaper than trying the whole walk graph.
+ const ladder=ladderRoute(a,b);return ladder.length?ladder:find(a,b,false);
+}
 export function roamRoute(bot,random=Math.random){
  const map=getMap(bot.mapId);
+ // Independent patrols occasionally choose a different level or sector, even without enemies.
+ if(map.id==='steel-maze'&&random()<.38){
+  const anchors=[
+   ...map.tunnels.filter((_,i)=>i%5===0).map(([x,z])=>({x,z,y:-4})),
+   ...map.stairs.filter(s=>s.low<0).map(s=>({x:s.x,z:s.z+s.dir*s.length*.42,y:0})),
+   ...map.buildings.flatMap(b=>[{x:b.x,z:b.z,y:0},...Array.from({length:b.levels},(_,i)=>({x:b.x+1.65,z:b.z,y:(i+1)*3.2}))]),
+   ...map.roofAccess.map(a=>({x:a.x+2,z:a.z,y:a.y})),
+   ...map.ladders.filter(l=>l.roof).map(l=>({x:l.x,z:(l.exitZ??l.z)-.8,y:l.high}))
+  ].filter(a=>Math.abs(y(a)-y(bot))>.8||dist(a,bot)>12);
+  for(let i=0;i<3&&anchors.length;i++){
+   const k=Math.min(anchors.length-1,Math.floor(random()*anchors.length)),goal={...anchors.splice(k,1)[0],mapId:map.id};
+   if(blockedAt(goal.x,goal.z,goal.y,1.83,map.id)||Math.abs(supportAt(goal.x,goal.z,goal.y,map.id)-goal.y)>.03)continue;
+   const path=route(bot,goal);if(path.length&&(dist(bot,path.at(-1))>2||Math.abs(y(bot)-y(path.at(-1)))>.8))return path;
+  }
+ }
  for(let i=0;i<5;i++){
   const angle=random()*Math.PI*2+(bot.slot||0)*.71+i*2.399963,d=5+random()*12;
   const bound=map.half-1;
