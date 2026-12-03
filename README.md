@@ -137,3 +137,5 @@ Outdoor solid map objects support landing at their real top height whenever the 
 
 ## Alpha 0.8.0 — Steel Maze
 Select either original Industrial Yard (64×64) or Steel Maze (96×96) from the lobby. Steel Maze introduces four accessible multi-storey structures, rooms, stair shafts, roof landings, wooden bridges, an internal crane deck/boom, low ladders (hold E near rungs), and underground corridors with four stepped entrances. Shared 3D geometry is used for collision, floor support, visibility, impacts and rendering. Map-specific rooms, snapshot IDs and minimap views avoid cross-map desync. Protocol 10 requires Worker deployment. AI routing is ground-level; vertical traversal and WebGL visual detail need browser playtesting.
+
+Steel Maze detail pass: building and floor signs, ladder markings, tunnel entrance panels, stair rail details, cabinet fixtures, wall trims and upper-floor light accents. Added tower ascent and bridge-to-crane traversal regression tests.

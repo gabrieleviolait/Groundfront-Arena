@@ -1,6 +1,6 @@
 import {SERVER_URL} from './config.js';
 import {getMap} from './maps.js?v=732';
-import {decorateSteel} from './steel-art.js?v=732';
+import {decorateSteel} from './steel-art.js?v=732-detail1';
 let activeMap=getMap('industrial-yard'),arenaRoot=null;
 import {blockedAt,isGrounded,supportAt} from './platforms.js?v=732';
 import {eyeHeight,crouchAllowed} from './stance.js?v=732';
