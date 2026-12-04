@@ -2,7 +2,7 @@ import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from
 import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=747';
 import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=747';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_MELEE_RANGE,ZOMBIE_MELEE_HALF_ANGLE,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=751';
+import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_MELEE_RANGE,ZOMBIE_MELEE_HALF_ANGLE,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=752';
 import {getMap,isMap} from './maps.js?v=747';
 import {chooseInfectedSpawn} from './infected-spawns.js?v=747';
 export {RAY_BOXES,getMap,isMap};
