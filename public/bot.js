@@ -1,4 +1,4 @@
-import {rayBox,cleanInput,move} from './sim.js?v=749';
+import {rayBox,cleanInput,move} from './sim.js?v=750';
 import {eyeHeight} from './stance.js?v=747';
 import {blockedAt,supportAt,isGrounded} from './platforms.js?v=747';
 import {getMap} from './maps.js?v=747';
