@@ -193,3 +193,19 @@ kbd,.audio-settings{background:#263524}
 
 /* Legal links stay accessible without adding tracking or a blocking overlay. */
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-left:auto}.legal-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}.legal-links a:hover,.legal-links a:focus-visible{color:var(--accent)}@media(max-width:650px){.legal-links{margin-left:0;width:100%;padding-top:6px}}
+
+/* TDM TAB: independent team rankings with authoritative team scores. */
+#board.tdm-board{top:50%;transform:translate(-50%,-50%);width:min(980px,94vw);max-height:88vh;overflow:auto;padding:clamp(10px,2vw,22px);background:#101610f5;border:1px solid #738063;box-shadow:0 12px 55px #0009;pointer-events:none;z-index:9;font:12px Consolas,monospace}
+.tdm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.tdm-team{min-width:0;padding:12px;border:1px solid #45647b;background:#141e25;--team:#92c6f0}
+.tdm-team.red{border-color:#79514c;background:#251817;--team:#f39b93}
+.tdm-team-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 8px;border:0}
+.tdm-identity,.tdm-points{min-width:0}.tdm-team-name{font:900 clamp(15px,2vw,22px) Arial,sans-serif;letter-spacing:.07em;color:var(--team);margin:0 0 4px}
+.tdm-team-meta,.tdm-status{color:var(--team);font-size:10px}.tdm-points{text-align:right;white-space:nowrap;color:var(--team)}.tdm-points strong{font:900 clamp(25px,4vw,36px) Arial,sans-serif}.tdm-points small{font-size:10px}
+.tdm-progress{display:block;height:4px;background:#ffffff20}.tdm-progress i{display:block;height:100%;background:var(--team)}
+.tdm-status{margin:5px 0 9px;letter-spacing:.05em}
+.tdm-row{display:grid;grid-template-columns:20px minmax(0,1fr) 28px 28px 44px;gap:6px;align-items:center;padding:6px 5px;border-bottom:1px solid #ffffff15;font-variant-numeric:tabular-nums;min-height:28px}
+.tdm-row>span:nth-last-child(-n+3){text-align:right}.tdm-headings{margin:0;font-size:10px;color:#a1aa97;border-bottom-color:#ffffff30}
+.tdm-list{list-style:none;padding:0;margin:0}.tdm-name{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tdm-rank{color:var(--team)}.tdm-row.self{background:#ffffff12;box-shadow:inset 2px 0 var(--team);color:var(--team)}.tdm-empty{padding:10px;color:#a1aa97}
+@media(max-width:600px){.tdm-grid{gap:5px}.tdm-team{padding:5px}.tdm-team-head{flex-wrap:wrap;gap:4px}.tdm-row{grid-template-columns:13px minmax(0,1fr) 17px 17px 30px;gap:3px;padding:4px 2px;font-size:10px}.tdm-team-meta,.tdm-points small{font-size:9px}}
+@media(max-height:650px){#board.tdm-board{padding:9px}.tdm-grid{margin:6px 0}.tdm-row{min-height:20px;padding-top:2px;padding-bottom:2px}.tdm-team{padding:6px}}
