@@ -194,7 +194,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  if(soldier){
   // A brief obstruction does not erase reaction progress. Actual fire still requires current LOS.
   if(canSee){
-   if(state.lastSeenId!==seenId||world.time-state.lastSeenTime>.65){
+   if(state.lastSeenId!==seenId||(state.targetId!==seenId&&world.time-state.lastSeenTime>.65)){
     state.seenAt=world.time;state.burst=0;state.nextFire=0;
    }
    state.lastSeenId=seenId;state.lastSeenTime=world.time;
