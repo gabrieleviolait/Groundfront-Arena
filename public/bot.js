@@ -33,7 +33,7 @@ export function selectVisibleEnemy(world,bot,roster=world.players.values()){
  }
  return best;
 }
-export function makeBotState(){return {path:[],kind:null,nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,roamUntil:0,avoidUntil:0,stuck:0,last:null,targetId:null,role:null,memory:null,lastNoise:-Infinity,lastHit:null,routeGoal:null,scanUntil:0,scanPitch:0,nextScan:0,patrolLong:false,dropAction:null,lastSeenId:null,lastSeenTime:-Infinity,alertUntil:0,alertCooldown:0};}
+export function makeBotState(){return {path:[],kind:null,nextRoute:0,nextStrafe:0,strafe:1,seenAt:Infinity,nextFire:0,burst:0,roamUntil:0,avoidUntil:0,stuck:0,last:null,targetId:null,role:null,memory:null,lastNoise:-Infinity,lastHit:null,routeGoal:null,scanUntil:0,scanPitch:0,nextScan:0,patrolLong:false,dropAction:null,lastSeenId:null,lastSeenTime:-Infinity,alertUntil:0,alertCooldown:0,searchYaw:null};}
 function clearPath(s){s.path=[];s.kind=null;s.nextRoute=0;s.roamUntil=0;s.routeGoal=null;s.dropAction=null;}
 function stop(world,bot){bot.input=cleanInput({yaw:bot.yaw,gun:bot.zombie?1:0});bot.lastInput=world.time;}
 function advancePath(bot,s){
@@ -48,7 +48,7 @@ function advancePath(bot,s){
 function remember(s,p,time,kind,ttl){
  const next=location(p);
  if(isCraneArea(next))ttl=Math.max(ttl,75);
- if(!s.memory||distance3(s.memory,next)>2||s.memory.kind!==kind){s.scanUntil=0;if(s.kind==='roam')clearPath(s);}
+ if(!s.memory||distance3(s.memory,next)>2||s.memory.kind!==kind){s.scanUntil=0;s.searchYaw=null;if(s.kind==='roam')clearPath(s);}
  s.memory={...next,kind,sourceId:p.id??p.sourceId??null,at:time,until:time+ttl};
 }
 function estimateNoise(bot,event,random,spread){
@@ -135,7 +135,7 @@ function executeDrop(world,bot,s,dest,dt){
 function progress(world,bot,s,dt){
  if(s.last&&s.last.requested&&distance(bot,s.last)<.025&&Math.abs(height(bot)-s.last.y)<.06)s.stuck+=dt;
  else s.stuck=Math.max(0,s.stuck-dt*2);
- if(s.stuck>1.05){clearPath(s);s.avoidUntil=world.time+1.6+(bot.slot||0)%5*.17;s.stuck=0;}
+ if(s.stuck>(bot.zombie?1.05:.95)){clearPath(s);s.avoidUntil=world.time+(bot.zombie?1.6:.85)+(bot.slot||0)%5*.17;s.stuck=0;}
  s.last={x:bot.x,z:bot.z,y:height(bot),requested:false};
 }
 function wander(world,bot,s,random){
@@ -206,6 +206,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  }
  if(canSee){
   if(!Number.isFinite(state.seenAt))state.seenAt=world.time;
+  if(soldier){state.scanUntil=0;state.searchYaw=null;state.avoidUntil=0;}
   remember(state,target,world.time,'visual',28);
  }
  sense(world,bot,state,random,canSee);
@@ -227,8 +228,17 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  }
  if(!combat&&state.memory){
   if(state.kind==='combat')clearPath(state);
-  dest=investigate(world,bot,state,state.memory,random);
-  if(!dest&&state.kind==='investigate'&&!state.path.length&&world.time>=state.avoidUntil){
+  if(soldier&&!canSee&&distance3(bot,state.memory)<3.2){
+   // Search the last observed area before selecting a new patrol; never follow hidden coordinates.
+   if(!state.scanUntil){clearPath(state);state.scanUntil=world.time+1.8;state.searchYaw=bot.yaw;}
+   if(world.time<state.scanUntil){
+    const sweep=wrap(state.searchYaw+state.strafe*(1.8-(state.scanUntil-world.time))*2.2);
+    drive(world,bot,state,cleanInput({yaw:sweep,pitch:Math.sin(world.time*2)*.22,gun:0,reload:bot.ammo[0]<10}),dt,random);return;
+   }
+   state.memory=null;state.scanUntil=0;state.searchYaw=null;clearPath(state);
+  }
+  if(state.memory)dest=investigate(world,bot,state,state.memory,random);
+  if(state.memory&&!dest&&state.kind==='investigate'&&!state.path.length&&world.time>=state.avoidUntil){
    if(distance3(bot,state.memory)<4){
     if(!state.scanUntil)state.scanUntil=world.time+2.5;
     if(world.time>=state.scanUntil){state.memory=null;clearPath(state);state.scanUntil=0;}
@@ -254,9 +264,12 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
  }
  if(combat){
   const delta=wrap(angle(bot,target)-bot.yaw);
-  const turn=fullMatch?8:5;
+  const turn=fullMatch?8.5:5;
   input.yaw=wrap(bot.yaw+clamp(delta,-turn*dt,turn*dt));
-  if(!bot.zombie&&Math.abs(delta)<.6){input.x=state.strafe*.42;input.z=dist<5&&vertical<1?.35:fullMatch&&dist>19&&vertical<1?-.65:0;}
+  if(!bot.zombie&&Math.abs(delta)<.6){input.x=state.strafe*.42;input.z=dist<5&&vertical<1?.35:fullMatch&&dist>18&&vertical<1?-.65:0;
+   // Avoid standing still in front of a nearby opponent during a reload.
+   if(fullMatch&&vertical<1&&dist<9&&(bot.reload>0||bot.ammo[0]===0)){input.z=.55;input.x=state.strafe*.5;}
+  }
  }
  if(canSee){
   const delta=wrap(angle(bot,target)-input.yaw);
@@ -265,13 +278,13 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
   if(bot.zombie){
    input.fire=dist<2.2&&vertical<=1.15&&Math.abs(delta)<.58;
   }else{
-   const fire=distance3(bot,target)<(fullMatch?48:38)&&Math.abs(delta)<(fullMatch?.065:.09)&&world.time-state.seenAt>(fullMatch?.38:.78)&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
+   const fire=distance3(bot,target)<(fullMatch?48:38)&&Math.abs(delta)<(fullMatch?.065:.09)&&world.time-state.seenAt>(fullMatch?.34:.78)&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
    input.fire=fire;
    if(fullMatch&&combat&&Math.abs(delta)<.18&&dist>12)input.aim=true;
    if(fire){input.pitch=clamp(input.pitch+(random()-.5)*(fullMatch?.045:.085),-1.42,1.42);state.burst++;if(state.burst>=3){state.burst=0;state.nextFire=world.time+(fullMatch?.52:.80)+random()*.35;}else state.nextFire=world.time+(fullMatch?.24:.32)+random()*.13;}
   }
  }
- input.reload=!bot.zombie&&bot.ammo[0]<5&&!canSee;
+ input.reload=!bot.zombie&&bot.ammo[0]<(fullMatch?9:5)&&!canSee;
  drive(world,bot,state,input,dt,random);
 }
 export function updatePrepBot(world,bot,state,dt,random=Math.random){

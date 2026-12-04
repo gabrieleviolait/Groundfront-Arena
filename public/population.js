@@ -1,6 +1,6 @@
 // Server-owned population of fictional arena matches. No client can create bots.
 import {makeWorld,spawn,reset,step,snapshot,LIMIT,TICK} from './sim.js?v=753';
-import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=755';
+import {makeBotState,updateBot,updatePrepBot,selectVisibleEnemy,canPerceive} from './bot.js?v=757';
 export function makeOnlineMatch(mode='tdm',slots=LIMIT,mapId='industrial-yard'){
  if(!Number.isInteger(slots)||slots<(mode==='infected'?4:2)||slots>LIMIT||slots%2)throw new Error('Invalid slot count');
  return {...makeWorld(mode,mapId),slots,botSerial:0,brains:new Map(),joinSerial:0};
@@ -67,7 +67,7 @@ export function stepOnline(w,dt=TICK,random=Math.random){
    if(p.zombie||!target)target=candidate;
    else if(candidate&&candidate!==target){
     const d=q=>Math.hypot(q.x-p.x,(q.y||0)-(p.y||0),q.z-p.z);
-    if(d(candidate)<d(target)*.68)target=candidate;
+    if(d(candidate)<d(target)*.74)target=candidate;
    }
    brain.target=target?.id||null;
    brain.nextTarget=w.time+(p.zombie?.25+(p.slot%5)*.035:.10+(p.slot%5)*.018);

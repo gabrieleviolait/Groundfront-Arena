@@ -96,3 +96,19 @@ test('soldier turns toward a heard gunshot outside its field of view, without bl
  updateBot(w,b,a,s,.05,()=>.6);
  assert.ok(Math.abs(b.input.yaw)>=.39);assert.equal(b.input.fire,false);
 });
+
+test('soldier searches last seen location and reloads without tracking a hidden enemy',()=>{
+ const w=makeWorld('ffa');w.brains=new Map();const a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(b,{x:0,z:20,y:0,yaw:0});Object.assign(a,{x:0,z:18,y:0,shield:0});
+ const s=makeBotState();w.time=10;updateBot(w,b,a,s,.05,()=>.5);
+ b.ammo[0]=7;w.time=10.1;Object.assign(a,{z:29});updateBot(w,b,a,s,.05,()=>.5);
+ assert.equal(s.memory.z,18);assert.ok(s.scanUntil>w.time);assert.equal(b.input.reload,true);assert.equal(b.input.fire,false);
+ w.time=12;updateBot(w,b,{hp:0},s,.05,()=>.5);assert.equal(s.memory,null);
+});
+test('full match soldier reacts slightly sooner but does not fire immediately',()=>{
+ const w=makeWorld('ffa');w.brains=new Map();const a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(a,{x:0,z:15,y:0,shield:0});Object.assign(b,{x:0,z:20,y:0,yaw:0,cool:0,reload:0});
+ const s=makeBotState();w.time=10;updateBot(w,b,a,s,.05,()=>.5);assert.equal(b.input.fire,false);
+ w.time=10.25;updateBot(w,b,a,s,.05,()=>.5);assert.equal(b.input.fire,false);
+ w.time=10.35;updateBot(w,b,a,s,.05,()=>.5);assert.equal(b.input.fire,true);
+});
