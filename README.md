@@ -9,6 +9,9 @@ Browser-based 3D FPS, hybrid human/bot online PvP and separate local bot practic
 
 Current alpha: Team Deathmatch and Free-for-All, four rooms per mode, 16 occupied slots per active online room. Bots fill vacant slots and are replaced by humans; practice is local 1v1. Server-authoritative movement, collision, ammunition, hits, scoring and respawn.
 
+## Privacy and legal
+[Privacy policy](https://groundfront-arena.pages.dev/privacy.html) · [Cookies and local storage](https://groundfront-arena.pages.dev/cookies.html) · [Terms of use](https://groundfront-arena.pages.dev/terms.html). The legal pages describe the checked application code; production provider settings, logging/retention and operator contact details should be verified before relying on them as a complete compliance assessment.
+
 ## Local development
 Node.js 22+; run `npm install` and `npm test`. In one terminal run `npm run server` (port 8787), and in another run `npm run dev` (port 8788). Open http://localhost:8788 in two browsers, join the same room and mode.
 

@@ -190,3 +190,6 @@ kbd,.audio-settings{background:#263524}
 .round-track i{background:var(--accent)}
 @media(max-width:850px){#lobby .brand{flex-basis:260px}.brand-logo{max-height:80px}}
 @media(max-width:480px){#lobby header{gap:8px}.brand-logo{max-height:60px}.combat-hero.brand-art{aspect-ratio:1.25}#lobby h1{font-size:clamp(48px,12vw,70px)}}
+
+/* Legal links stay accessible without adding tracking or a blocking overlay. */
+.legal-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-left:auto}.legal-links a{color:inherit;text-decoration:underline;text-underline-offset:3px}.legal-links a:hover,.legal-links a:focus-visible{color:var(--accent)}@media(max-width:650px){.legal-links{margin-left:0;width:100%;padding-top:6px}}
