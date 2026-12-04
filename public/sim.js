@@ -2,7 +2,7 @@ import {ACCURACY_VERSION,gameSpread,shotBloom,recoverBloom,spreadDirection} from
 import {advancePlatform,blockedAt,isGrounded} from './platforms.js?v=747';
 import {STANDING_EYE,eyeHeight,crouchAllowed,movementSpeed,stanceHitbox} from './stance.js?v=747';
 import {WALK_BOXES,RAY_BOXES} from './arena-layout.js?v=725';
-import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_MELEE_RANGE,ZOMBIE_MELEE_HALF_ANGLE,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=750';
+import {PREP_SECONDS,SURVIVAL_SECONDS,ZOMBIE_MELEE_RANGE,ZOMBIE_MELEE_HALF_ANGLE,validModeMap,resetInfectedPlayer,beginInfected,startInfection,turnZombie,infectedCounts,infectedOutcome,infectedRemaining,infectedState,zombieSpeed,zombieImpact,tickZombie,zombieLowPosture,separateInfected} from './infected.js?v=751';
 import {getMap,isMap} from './maps.js?v=747';
 import {chooseInfectedSpawn} from './infected-spawns.js?v=747';
 export {RAY_BOXES,getMap,isMap};
@@ -34,7 +34,7 @@ function zombieMelee(w,p){
   if(dist>ZOMBIE_MELEE_RANGE+.25||Math.abs((q.y||0)-(p.y||0))>1.15)continue;
   // Cone intersects the target's body radius, not just its exact center.
   const forwardDist=-Math.sin(p.yaw)*dx-Math.cos(p.yaw)*dz;
-  if(dist>.12&&(forwardDist<=0||Math.acos(clamp(forwardDist/dist,-1,1))>ZOMBIE_MELEE_HALF_ANGLE+Math.asin(Math.min(.85,.28/dist))))continue;
+  if(dist>.12&&(forwardDist<=0||Math.acos(clamp(forwardDist/dist,-1,1))>ZOMBIE_MELEE_HALF_ANGLE+Math.asin(Math.min(.34,.18/dist))))continue;
   const hitbox=stanceHitbox(q);
   const sx=dist>.001?dz/dist*.23:0,sz=dist>.001?-dx/dist*.23:0;
   const chest=Math.max(hitbox.floor+.2,Math.min(hitbox.top-.12,hitbox.floor+.98));

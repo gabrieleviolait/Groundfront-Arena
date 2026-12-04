@@ -1,4 +1,4 @@
-import {rayBox,cleanInput,move} from './sim.js?v=750';
+import {rayBox,cleanInput,move} from './sim.js?v=751';
 import {eyeHeight} from './stance.js?v=747';
 import {blockedAt,supportAt,isGrounded} from './platforms.js?v=747';
 import {getMap} from './maps.js?v=747';
@@ -241,7 +241,7 @@ export function updateBot(world,bot,target,state,dt,random=Math.random){
   const aimPitch=Math.atan2(eyeHeight(target)-eyeHeight(bot)-(bot.zombie?.32:.46),Math.max(.01,dist));
   if(Math.abs(delta)<.65)input.pitch=clamp(aimPitch,-1.42,1.42);
   if(bot.zombie){
-   input.fire=dist<2.2&&vertical<=1.15&&Math.abs(delta)<.75;
+   input.fire=dist<2.2&&vertical<=1.15&&Math.abs(delta)<.58;
   }else{
    const fire=distance3(bot,target)<27&&Math.abs(delta)<.09&&world.time-state.seenAt>.78&&!target.protected&&target.shield<=world.time&&world.time>=state.nextFire&&bot.cool<=.00001&&bot.reload<=0&&bot.ammo[0]>0;
    input.fire=fire;

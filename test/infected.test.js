@@ -31,7 +31,7 @@ test('all infected zombie types take full firearm body and head damage',()=>{
 test('zombie cone tolerates an off-center torso beyond ordinary knife reach',()=>{
  const w=active(),a=w.players.get('p0'),b=w.players.get('p2');w.time+=1;
  for(const p of w.players.values())if(p!==a&&p!==b)Object.assign(p,{x:43,z:40,y:0});
- Object.assign(a,{x:-44,z:-38,y:0,yaw:0,pitch:.7,cool:0});Object.assign(b,{x:-42.65,z:-39.65,y:0});
+ Object.assign(a,{x:-44,z:-38,y:0,yaw:0,pitch:.7,cool:0});Object.assign(b,{x:-42.85,z:-39.85,y:0});
  fire(w,a);assert.equal(b.zombie,true);assert.equal(w.shots.at(-1).hit,true);
 });
 test('zombie cone never reaches a human behind a wall or out of range',()=>{
@@ -41,4 +41,16 @@ test('zombie cone never reaches a human behind a wall or out of range',()=>{
  fire(w,a);assert.equal(b.zombie,false);
  Object.assign(a,{x:-41.8,z:-14,y:0,yaw:-Math.PI/2,cool:0});Object.assign(b,{x:-39.8,z:-14,y:0});
  fire(w,a);assert.equal(b.zombie,false);
+});
+
+test('narrow zombie cone rejects lateral opponents that the old wide cone accepted',()=>{
+ const w=active(),a=w.players.get('p0'),b=w.players.get('p2');w.time+=1;
+ for(const p of w.players.values())if(p!==a&&p!==b)Object.assign(p,{x:43,z:40,y:0});
+ Object.assign(a,{x:-44,z:-38,y:0,yaw:0,pitch:0,cool:0});
+ // 50 degrees off-axis, within reach, but outside the new cone including body tolerance.
+ Object.assign(b,{x:-44+2*Math.sin(50*Math.PI/180),z:-38-2*Math.cos(50*Math.PI/180),y:0});
+ fire(w,a);assert.equal(b.zombie,false);assert.equal(w.shots.at(-1).hit,false);
+ // A 30 degree off-axis target remains valid.
+ a.cool=0;Object.assign(b,{x:-43,z:-38-Math.sqrt(3),y:0});
+ fire(w,a);assert.equal(b.zombie,true);assert.equal(w.shots.at(-1).hit,true);
 });

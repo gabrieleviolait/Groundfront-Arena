@@ -1,6 +1,6 @@
 // Fictional Infected arena rules, shared by server and browser.
 import {blockedAt,isGrounded,supportAt} from './platforms.js?v=747';
-export const PREP_SECONDS=20,SURVIVAL_SECONDS=150,INFECTION_BONUS=30,ALPHA_HP=400,ZOMBIE_HP=250,ZOMBIE_MELEE_RANGE=2.25,ZOMBIE_MELEE_HALF_ANGLE=55*Math.PI/180,REGEN_DELAY=5,REGEN_RATE=25;
+export const PREP_SECONDS=20,SURVIVAL_SECONDS=150,INFECTION_BONUS=30,ALPHA_HP=400,ZOMBIE_HP=250,ZOMBIE_MELEE_RANGE=2.25,ZOMBIE_MELEE_HALF_ANGLE=35*Math.PI/180,REGEN_DELAY=5,REGEN_RATE=25;
 export const validModeMap=(mode,map)=>['tdm','ffa'].includes(mode)||mode==='infected'&&map==='steel-maze';
 export function resetInfectedPlayer(p){Object.assign(p,{zombie:false,alpha:false,maxHp:100,sprinting:false,stillSince:null,slow:1,slowUntil:0,impact:0,pushX:0,pushZ:0,convertedAt:-1});}
 export function beginInfected(w){w.infected={phase:'prep',prepUntil:w.time+PREP_SECONDS,deadline:null,conversions:0};}
