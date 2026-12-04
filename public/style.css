@@ -147,3 +147,46 @@
 
 /* Shared lobby controls and synchronized audio state. */
 .lobby-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.lobby-actions button,[data-audio-toggle]{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#182019;color:#eee;border:1px solid #8e825e;border-top:2px solid #b4a779;padding:8px 11px;font-size:11px;white-space:nowrap;line-height:18px}.lobby-actions button span,[data-audio-toggle] span{float:none}.lobby-actions button svg,[data-audio-toggle] svg{flex:none}[data-fullscreen-toggle] .fullscreen-collapse,[data-fullscreen-toggle][aria-pressed=true] .fullscreen-expand,[data-audio-toggle] .audio-cross,[data-audio-toggle][aria-pressed=true] .audio-waves{display:none}[data-fullscreen-toggle][aria-pressed=true] .fullscreen-collapse,[data-audio-toggle][aria-pressed=true] .audio-cross{display:inline}[data-audio-toggle][aria-pressed=true]{color:#e1a28e}#pause [data-audio-toggle]{width:auto;margin:0 auto}@media(max-width:850px){.lobby-actions>small{display:none}.lobby-actions button{padding:7px 9px}}@media(max-width:480px){.lobby-actions button span{display:none}.lobby-actions{gap:5px}#lobby header{gap:10px}}
+
+/* Groundfront brand refresh: olive/forest base, off-white type, signal red.
+   Keep faction/health indicators and gameplay geometry unchanged. */
+:root{--bg:#141b13;--panel:#232d20;--line:#4e6141;--text:#f4f4ef;--muted:#c3cabc;--accent:#a9ba8d;--red:#e45150;--olive:#45583b;--forest:#293b28;--signal:#bf3838;--display:'Bahnschrift SemiCondensed','Bahnschrift','Arial Narrow','Roboto Condensed',Arial,sans-serif;--body:'Segoe UI',system-ui,Arial,sans-serif;--mono:'Cascadia Mono',Consolas,monospace}
+html,body{font-family:var(--body);background-color:var(--bg);color:var(--text)}
+body{background:radial-gradient(ellipse at 75% 15%,#3a4b33 0,transparent 58%),linear-gradient(115deg,#121a12,#263324 65%,#131c13)}
+small,.eyebrow,dt,dd,kbd,label{font-family:var(--mono)}
+#lobby{--accent:#a9ba8d;min-width:0}
+#lobby header{border-color:var(--line);gap:16px}
+#lobby header::after{background:var(--signal)}
+#lobby .brand{display:flex;align-items:center;min-width:0;flex:0 1 330px;letter-spacing:.07em;font-family:var(--display)}
+.brand-logo{display:block;width:100%;max-width:330px;height:auto;max-height:100px;object-fit:contain;object-position:left center}
+.brand-fallback{color:var(--text)!important;font-size:clamp(15px,2.4vw,27px);font-weight:900}
+.brand-fallback em{color:var(--red)}
+#lobby h1{font-family:var(--display);font-weight:900;font-size:clamp(54px,6.6vw,99px);line-height:.88;letter-spacing:-.045em;color:var(--text);text-transform:uppercase}
+#lobby h1 span{color:var(--red)}
+#lobby .eyebrow,.form-kicker,.form-kicker span,.controls-title,#lobby .missionhead span,.missiontag span,.missiontag small{color:var(--accent)}
+.live-dot{background:var(--red);box-shadow:0 0 12px #e4515066}
+#lobby .intro{color:var(--text)}
+.brief-tags span{background:#263524;border-color:#53684a;color:var(--text)}
+#lobby .field{background:#202b1e;border-color:var(--line);border-left:3px solid var(--signal)}
+#lobby input,#lobby select{background:#131e14;border-color:#526649;color:var(--text)}
+#join{background:linear-gradient(110deg,#b73535,#cf4141);color:#fff;border-color:#e45150}
+.secondary{background:linear-gradient(110deg,#3b5034,#293a27);color:var(--text);border-color:#697f58}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #f4f4ef;outline-offset:3px}
+#lobby .mission{background:#233020;border-color:var(--line)}
+#lobby .missionhead{background:#1b281b;border-color:var(--line)}
+#lobby .missionvisual{background:radial-gradient(ellipse at 50% 45%,#5f7350,#202e20 75%)}
+#lobby .missiontag strong,.missionhead b,.intel h2{font-family:var(--display);font-weight:800}
+#lobby .controls-title,.controls,kbd,.audio-settings{border-color:var(--line)}
+kbd,.audio-settings{background:#263524}
+.lobby-actions button,[data-audio-toggle]{background:#293b28;border-color:#5d7350;border-top-color:#a9ba8d;color:var(--text)}
+[data-audio-toggle][aria-pressed=true]{color:var(--red)}
+.combat-hero.brand-art{aspect-ratio:1.55;min-height:0;background:#293b28 url('assets/field-operator.svg') center/cover no-repeat;border-color:var(--line)}
+.brand-art img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:center 65%}
+.combat-hero.brand-art::after{z-index:0;pointer-events:none;background:linear-gradient(0deg,#10190f55,transparent 25%)}
+#game #top>*,#game #top .top-actions button,.hud-left .session,#radar,#bottom>div:not(.hudhelp),#pause>div,.round-panel{border-color:#82996e}
+#game #top .top-actions button,#pause>div{background:#202e20ed;color:var(--text)}
+#pause h2,#notice,.round-panel h2,#roundStart,#infectedAlert,#headshot{font-family:var(--display);font-weight:800}
+#roundFinal,#roundStart,.round-next b,#accuracyStatus,#population{color:var(--text)}
+.round-track i{background:var(--accent)}
+@media(max-width:850px){#lobby .brand{flex-basis:260px}.brand-logo{max-height:80px}}
+@media(max-width:480px){#lobby header{gap:8px}.brand-logo{max-height:60px}.combat-hero.brand-art{aspect-ratio:1.25}#lobby h1{font-size:clamp(48px,12vw,70px)}}
