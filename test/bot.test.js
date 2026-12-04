@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {makeWorld,spawn,step,blocked} from '../public/sim.js';import {visible,route,makeBotState,updateBot} from '../public/bot.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {makeWorld,spawn,step,blocked} from '../public/sim.js';import {visible,canPerceive,route,makeBotState,updateBot} from '../public/bot.js';
 test('bot cannot see through solid cover',()=>{assert.equal(visible({x:0,z:-10},{x:0,z:0}),false);assert.equal(visible({x:0,z:20},{x:0,z:15}),true);});
 test('route navigates around obstacles',()=>{let p=route({x:0,z:-10},{x:0,z:0});assert.ok(p.length>0);assert.ok(p.every(q=>!blocked(q.x,q.z)));});
 test('bot participates in local simulation and moves',()=>{let w=makeWorld('ffa'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');step(w);let start=[b.x,b.z],s=makeBotState();for(let i=0;i<200;i++){updateBot(w,b,a,s,.05,()=>.9);step(w);}assert.ok(Math.hypot(b.x-start[0],b.z-start[1])>1);assert.equal(w.players.size,2);});
@@ -67,4 +67,32 @@ test('crane navigation has actual jumps and reaches the center of the boom',()=>
 test('ground to crane route includes tower ascent and bridge jump',()=>{
  const a={mapId:'steel-maze',x:-1,z:-22.8,y:0},b={mapId:'steel-maze',x:26,z:-16,y:13.55};
  const path=route(a,b);assert.ok(path.some(p=>p.y>=3.2&&p.y<12.8));assert.ok(path.some(p=>p.action==='jump'));assert.equal(path.at(-1).y,13.55);
+});
+
+test('soldiers see farther and have wider peripheral awareness without seeing through cover',()=>{
+ const w=makeWorld('ffa','steel-maze'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(b,{x:-44,z:33,y:0,yaw:0});
+ Object.assign(a,{x:-44,z:-33,y:0});
+ assert.equal(canPerceive(b,a),true);assert.equal(canPerceive({...b,zombie:true},a),false);
+ Object.assign(b,{x:-44,z:-20,y:0,yaw:Math.PI/2});Object.assign(a,{x:-44,z:-30,y:0});
+ assert.equal(canPerceive(b,a),true);assert.equal(canPerceive({...b,zombie:true},a),false);
+ Object.assign(b,{x:0,z:-10,y:0,mapId:'industrial-yard',yaw:Math.PI});Object.assign(a,{x:0,z:0,y:0,mapId:'industrial-yard'});
+ assert.equal(canPerceive(b,a),false);
+});
+test('full match soldier engages distant visible targets and retains reaction through brief obstruction',()=>{
+ const w=makeWorld('ffa','steel-maze');w.brains=new Map();
+ const a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(a,{x:-44,z:-20,y:0,shield:0});
+ Object.assign(b,{x:-44,z:15,y:0,yaw:0,cool:0,reload:0});
+ const s=makeBotState();w.time=10;updateBot(w,b,a,s,.05,()=>.5);assert.equal(b.input.fire,false);
+ w.time=10.4;updateBot(w,b,a,s,.05,()=>.5);assert.equal(b.input.fire,true);assert.equal(b.input.aim,true);
+ w.time=10.5;updateBot(w,b,{hp:0},s,.05,()=>.5);assert.equal(b.input.fire,false);
+ w.time=10.8;updateBot(w,b,a,s,.05,()=>.5);assert.equal(b.input.fire,true);
+});
+test('soldier turns toward a heard gunshot outside its field of view, without blind fire',()=>{
+ const w=makeWorld('ffa'),a=spawn(w,'a','A'),b=spawn(w,'b','BOT');
+ Object.assign(a,{x:0,z:25,y:0});Object.assign(b,{x:0,z:20,y:0,yaw:0});
+ const s=makeBotState();w.time=10;w.noises.push({id:a.id,team:a.team,x:a.x,y:a.y,z:a.z,mapId:w.mapId,time:10});
+ updateBot(w,b,a,s,.05,()=>.6);
+ assert.ok(Math.abs(b.input.yaw)>=.39);assert.equal(b.input.fire,false);
 });
