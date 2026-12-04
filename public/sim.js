@@ -8,7 +8,7 @@ import {chooseInfectedSpawn} from './infected-spawns.js?v=747';
 export {RAY_BOXES,getMap,isMap};
 export const PROTOCOL=18, TICK=0.05, LIMIT=16, HALF=32, RADIUS=.36, EYE=STANDING_EYE;
 export const BOXES=WALK_BOXES;
-export const ROUND_SECONDS=480,TDM_LIMIT=35,FFA_LIMIT=20,INTERMISSION_SECONDS=8;
+export const ROUND_SECONDS=480,TDM_LIMIT=50,FFA_LIMIT=20,INTERMISSION_SECONDS=8;
 export const killLimit=mode=>mode==='infected'?null:mode==='tdm'?TDM_LIMIT:FFA_LIMIT;
 export const GUNS=[{name:'CARBINE',damage:25,interval:.18,mag:30,reload:1.55,range:75},{name:'KNIFE',damage:100,interval:.55,mag:0,reload:0,range:1.8,melee:true}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)); const num=(v,d=0)=>typeof v==='number'&&Number.isFinite(v)?v:d;

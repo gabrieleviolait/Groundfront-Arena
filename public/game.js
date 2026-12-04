@@ -1,7 +1,7 @@
 import {SERVER_URL} from './config.js';
 import {initArenaAudio,effectOutput} from './audio-settings.js?v=748';
 import {infectedRoster,renderInfectedBoard} from './scoreboard.js?v=741';
-import {makeOnlineMatch,joinOnline,stepOnline,onlineSnapshot} from './population.js?v=752';
+import {makeOnlineMatch,joinOnline,stepOnline,onlineSnapshot} from './population.js?v=753';
 import {makeZombieArms,poseZombieArms} from './zombie-art.js?v=740';
 import {validModeMap,INFECTION_BONUS} from './infected.js?v=752';
 let zombieArms,lastZombie=null,roleUntil=0,lastConversions=null,bonusUntil=0,meleeQueued=false,lastMeleeVisual=-Infinity,zombieMotion=0,zombieRun=0;
@@ -10,7 +10,7 @@ import {decorateSteel} from './steel-art.js?v=747';
 let activeMap=getMap('industrial-yard'),arenaRoot=null;
 import {blockedAt,isGrounded,supportAt} from './platforms.js?v=747';
 import {eyeHeight,crouchAllowed} from './stance.js?v=747';
-import {AllyVision} from './ally-vision.js?v=752';
+import {AllyVision} from './ally-vision.js?v=753';
 let allyVision;
 import {ACCURACY_VERSION,gameSpread,recoverBloom,crosshairGap,visualKick} from './accuracy.js?v=729';
 import {SUN_POSITION} from './sky-industrial.js?v=712';
@@ -19,8 +19,8 @@ let shotEffects;
 import {newStreak,advanceStreak,showStreakBanner,clearStreakBanner,syncCorpse,poseCorpse} from './combat-feedback.js?v=747';
 // COMBAT_FEEDBACK_077
 let killStreak=newStreak();
-import {PROTOCOL,INTERMISSION_SECONDS,BOXES,RAY_BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=752';
-import {makeBotState,updateBot} from './bot.js?v=752';
+import {PROTOCOL,INTERMISSION_SECONDS,BOXES,RAY_BOXES,GUNS,HALF,EYE,TICK,makeWorld,spawn,setInput,step,snapshot,move,blocked,cleanInput} from './sim.js?v=753';
+import {makeBotState,updateBot} from './bot.js?v=753';
 import {decorateArena,makeWeapon} from './visuals.js?v=725';
 import {makeOperator,equipOperator,animateOperator} from './operator.js?v=740';
 import {loadAssets,applyWeapon,addIndustrialAssets,playStep} from './cc0.js?v=748';
